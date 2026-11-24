@@ -81,7 +81,7 @@
   - Emulator gotcha: rules load for namespace `<project>-default-rtdb`, not `<project>`.
   - Firmware TLS: setInsecure() removed → Google GTS Root R1 + R4 (pki.goog, fingerprints checked, valid to 2036); all 3 hosts verified with openssl (code 0). HTTPS waits for NTP clock. Build RAM 43.5 %, Flash 45.9 %; native 28/28 PASS. Real-board HTTPS untested until hardware.
   - docs/HARDWARE_START.md: owner's step-by-step hardware list (upload, each sensor, relay, pump).
-  - OWNER NEXT: `npx firebase-tools@15.37.0 login`, then scripts/firebase-setup.ps1 (test owner user → .env, members, deploy rules, live checks). Then P3 is complete.
+  - OWNER NEXT: docs/OWNER_TODO.md (A1 `firebase login`, A2 scripts/firebase-setup.ps1 (test owner user → .env, members, deploy rules, live checks). Then P3 is complete.
 - [ ] P4 App shell + dashboard + history graphs
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion
