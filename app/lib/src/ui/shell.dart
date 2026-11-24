@@ -8,6 +8,7 @@ import '../ai/ai_kit.dart';
 import 'camera_screen.dart';
 import 'dashboard.dart';
 import 'jarvis_screen.dart';
+import 'market_screen.dart';
 import 'quick_report.dart';
 import 'theme.dart';
 
@@ -228,7 +229,7 @@ class _HomeShellState extends State<HomeShell> {
           : !_visited.contains(2)
           ? const SizedBox.shrink()
           : CameraScreen(finder: ai.finder, hub: ai.hub, voice: ai.voice),
-      _Soon(Icons.storefront_outlined, s.marketSoon, 'P7'),
+      const MarketScreen(),
       _More(
         tamil: widget.tamil,
         onLanguage: widget.onLanguage,

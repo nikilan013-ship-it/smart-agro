@@ -124,6 +124,8 @@
   - NOT verified on a real phone yet (mic, Tamil TTS voice, camera, live Gemini via App Check).
   - Tamil text (Jarvis offline answers, camera, strings) NEEDS native review.
 - Exhibition kit 2026-11-25: docs/SPEECH_SCRIPT.md (IKS topic, Nikilan + Srikkash, ~2.5 min), docs/Smart-Agro-Exhibition.pptx (12 slides, validated + rendered QA), docs/circuit/Smart-Agro-Circuit.png/.svg (real wiring, make_circuit.py), video (docs/Smart-Agro-Video.mp4, Gemini TTS narration) in progress.
+- [x] P4b AI quick report (2026-11-25 night): "AI அறிக்கை" button on Home → fresh Jarvis, same tools/number guard/offline fallback, speak button. Tests added.
+- [~] P7 exhibition cut (2026-11-25 night): Market tab = owner-entered local price (no made-up prices), profit/loss + break-even + what-if slider (-50..+50 %), TNAU harvest planner (90 d, then every 75 d; full-bloom vs pre-flowering note). lib/src/market/market_calc.dart pure + 8 tests; screen tests incl. break-ui (fixed money overflow at 200 %). Live mandi prices/news still TODO (data.gov.in key).
 - [ ] P5 rest: call screen + push alerts (needs a sender; Spark has no Functions), Gemini TTS voice in app, Tamil Q&A set extension (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion
 - [ ] P7 Market + news + profit/loss

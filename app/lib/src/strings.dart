@@ -239,4 +239,31 @@ class S {
   // Quick report (P4b)
   String get reportButton => _('AI அறிக்கை', 'AI report');
   String get reportTitle => _('செடியின் AI அறிக்கை', 'AI plant report');
+
+  // Market (P7 exhibition cut)
+  String get mkHarvest => _('அறுவடை திட்டம்', 'Harvest plan');
+  String get mkPickPlanted => _('நட்ட தேதியைத் தேர்வு செய்க', 'Pick the planting date');
+  String mkPlanted(String d) => _('நட்டது: $d', 'Planted: $d');
+  String get mkHarvestHint => _('நட்ட தேதியைத் தேர்வு செய்தால் அடுத்த அறுவடை நாள் தெரியும்.',
+      'Pick the planting date to see the next harvest day.');
+  String mkNextHarvest(int n, String d) => _('அறுவடை $n: $d', 'Harvest $n: $d');
+  String get mkToday => _('இன்றே அறுவடை செய்யலாம்', 'You can harvest today');
+  String mkDaysLeft(int left, int age) =>
+      _('இன்னும் $left நாட்கள் (செடியின் வயது $age நாட்கள்)', '$left days left (plant is $age days old)');
+  String get mkHarvestNote => _('TNAU: முதல் அறுவடை 90 நாளில் (முழு பூக்கும் நிலை), பிறகு 75 நாளுக்கு ஒருமுறை. இலை தரத்துக்கு பூக்கும் முன் அறுவடை செய்யலாம்.',
+      'TNAU: first harvest at 90 days (full bloom), then every 75 days. For leaf quality you may harvest just before flowering.');
+  String get mkProfit => _('லாபம் / நஷ்டம்', 'Profit / loss');
+  String get mkPrice => _('உள்ளூர் விலை (₹ / கிலோ)', 'Local price (₹ / kg)');
+  String get mkPriceHint => _('சந்தையில் கேட்டு எழுதவும்', 'Ask at your market');
+  String get mkYield => _('விளைச்சல் (கிலோ)', 'Yield (kg)');
+  String get mkCost => _('மொத்த செலவு (₹)', 'Total cost (₹)');
+  String get mkFillIn => _('விலை மற்றும் விளைச்சலை எழுதவும்.', 'Enter the price and the yield.');
+  String get mkRevenue => _('வருமானம்', 'Revenue');
+  String get mkCostTotal => _('செலவு', 'Cost');
+  String get mkProfitWord => _('லாபம்', 'Profit');
+  String get mkLoss => _('நஷ்டம்', 'Loss');
+  String mkBreakEven(String p) => _('நஷ்டம் இல்லாமல் இருக்க குறைந்தபட்ச விலை: $p / கிலோ', 'Break-even price: $p / kg');
+  String mkWhatIf(int pct) => _('விலை $pct% மாறினால்', 'If the price changes by $pct%');
+  String get mkPriceNote => _('விலை நீங்கள் எழுதியது மட்டுமே. நேரடி சந்தை விலை இணைப்பு அடுத்த கட்டத்தில்.',
+      'Prices are only what you enter. Live mandi prices come in the next version.');
 }
