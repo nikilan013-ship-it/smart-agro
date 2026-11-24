@@ -47,3 +47,6 @@ Also: read the Tamil in the app and in `docs/SPEECH_SCRIPT.md` and tell me any o
 
 ## Practise the speech
 `docs/SPEECH_SCRIPT.md` — 2½ minutes, Nikilan + Srikkash, with demo steps and judge answers.
+
+## Note about the video
+`docs/Smart-Agro-Video.mp4` (4 min, narrated) still says "every two seconds" on slide 4; the real board updates every 6-10 s. Gemini free voice limit was used up at night, so it could not be re-recorded. Use it as a silent/background loop, or ask Claude to rebuild it after the limit resets.
