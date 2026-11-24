@@ -23,7 +23,7 @@ Tick each box. When a step is done, tell Claude "step N done" (or paste the erro
 - [x] **B3.** Soil sensor on A0 calibrated: dry air 803, in water 313 (water now = 100 %).
 - [x] **B4.** Rain plate on D5: wet → leaf_wet 1 (wet hours counting), dry → 0. Tested on real board.
 - [x] **B5.** Relay on D1: no click at boot; 5 s test → ON then OFF after 5.3 s; 2nd command → refused:cooldown (553 s left). Tested on real board. Pump test: `twin/tools/send_test_pump.py 5`.
-- [ ] **B6.** Pump test (empty container first): 5 s command → runs ~5 s.
+- [x] **B6.** Pump (18650 battery via relay COM/NO): 5 s command with water → ran 5 s, stopped by itself (result done).
 - [ ] **B7.** Wi-Fi setup hotspot checklist (`docs/HARDWARE.md`).
 
 ## C. Other
