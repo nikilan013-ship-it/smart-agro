@@ -1,0 +1,63 @@
+# ===== SECRETS (never commit) =====
+.env
+.env.*
+!.env.example
+secrets.h
+**/secrets.h
+!**/secrets.h.example
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+firebase-adminsdk*.json
+.claude/settings.local.json
+
+# ===== Flutter / Dart =====
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/android/local.properties
+**/android/.gradle/
+**/android/app/release/
+**/ios/Pods/
+**/ios/Flutter/Generated.xcconfig
+*.iml
+.idea/
+
+# ===== Firmware (PlatformIO / Arduino) =====
+.pio/
+.pioenvs/
+.piolibdeps/
+*.bin
+*.elf
+
+# ===== Python (digital twin) =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Node / Firebase tools =====
+node_modules/
+firebase-debug.log
+firebase-debug.*.log
+database-debug.log
+.firebase/
+
+# ===== OS / editor =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json

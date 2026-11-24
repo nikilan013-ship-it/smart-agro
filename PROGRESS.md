@@ -1,0 +1,55 @@
+# Smart Agro — Progress
+
+## Setup Gate
+- [x] S1 Environment check — DONE 2026-11-24 (`flutter doctor`: No issues found)
+  - OK: Git 2.56.0, Node v26.6.0 / npm 11.18.0, Python 3.14.3, Java 17 (Temurin)
+  - OK, added to user PATH (end): Android SDK platform-tools (adb 1.0.41), PlatformIO Core 6.1.19 (penv\Scripts appended last so system Python 3.14 stays default)
+  - Flutter 3.50.1 stable (Dart 3.14.0) installed at C:\Users\USER\develop\flutter (sha256 verified)
+  - Flutter bin added to top of user PATH (verified)
+  - Android toolchain OK: SDK 36.0.0, platform android-37.0, all licenses accepted (new Android CLI replaces sdkmanager)
+- [x] S2 Folder + git — DONE 2026-11-24 (git init -b main; .gitignore covers secrets, Flutter, PlatformIO, Python, Node; verified with git check-ignore). Nothing committed yet.
+- [x] S3 Skills install — DONE 2026-11-24. Built-in anthropic-skills:* available AND plugins installed (project scope, recorded in .claude/settings.json): marketplace anthropic-agent-skills (anthropics/skills) -> example-skills (has skill-creator) + document-skills (docx/pptx/pdf/xlsx), both enabled, version e4bb5d960d87. Docs read (code.claude.com/docs/en/skills, github.com/anthropics/skills, Apache-2.0). skill-creator = example-skills plugin; docx/pptx/pdf/xlsx = document-skills plugin (marketplace anthropic-agent-skills). These are already available in this desktop session as built-in `anthropic-skills:*`. .claude/skills/ created (with .gitkeep).
+  - 2026-11-24 user widened skill rule: vetted 3rd-party plugins allowed (ask first each time). Installed (project scope):
+    dart-flutter@dart-flutter 1.0.7 (flutter/agent-plugins, BSD-3; MCP: `dart mcp-server`),
+    gemini-skills@gemini-skills 2.8.0 (google-gemini/gemini-skills, Apache-2.0; skills only),
+    firebase@firebase 1.1.0 (firebase/agent-skills, Apache-2.0/MIT; MCP: `npx -y firebase-tools@15.32.1 mcp`),
+    ui-ux-pro-max@ui-ux-pro-max-skill 2.15.0 (MIT; no hooks).
+  - Skipped: wokwi skills (ESP32/ESP-IDF only, needs token), caveman + ponytail (always-on hooks that change answer style), unvetted community Flutter/Arduino skills.
+- [x] S4 Skills visibility test — SKILLS OK 2026-11-24: all plugin skills visible in session (example-skills, document-skills, dart-flutter, gemini-skills, firebase, ui-ux-pro-max).
+  - MCP servers failed at load: dart-mcp-server (app started before Flutter was on PATH -> restart Claude app), firebase (first-run npx timeout; firebase-tools 15.32.1 now cached). Re-check after app restart.
+- [x] S5 Custom skills — DONE 2026-11-24 via skill-creator: .claude/skills/tulsi-disease-engine (+ references/conditions.md, thresholds UNVERIFIED until P1 sources), agro-safety-rules, tamil-voice-style. quick_validate: all "Skill is valid!". Visible in session immediately (SKILLS OK). Tamil text needs native-speaker review. Formal skill evals (with/without-skill runs) not done — optional, costly.
+  - 2026-11-24: disease thresholds researched -> docs/SOURCES.md (H/M/L confidence) + conditions.md updated. Note: TNAU says harvest at full bloom (90 d, then every 75 d) vs spec "pre-flowering".
+  - Skill evals (slim, sonnet, 1 run each): with skills 18/18, without 12/18. Biggest win: pump safety (baseline allowed 300 s runs, no duplicate/stale command checks).
+  - Voice research: best free natural Tamil = Gemini 3.8 Flash TTS (free tier, Tamil supported, model id gemini-3.8-flash-tts, v1beta, WAV out); offline fallback = flutter_tts (Android on-device); optional open-source = AI4Bharat IndicF5 / Indic Parler-TTS (heavy, PC-only, for pre-made clips). Test needs Gemini key (S7).
+  - AI4Bharat try (user chose): PC = i5-8250U, 16 GB RAM, no GPU, only 5.5 GB free on C:. Both models gated on Hugging Face (user must sign up, accept terms, run `hf auth login` themselves). IndicF5: MIT, 0.4B (~1.6 GB), needs reference clip + Python 3.10. Indic Parler-TTS: Apache-2.0, 0.9B (~3.6 GB), speaker "Jaya" for Tamil. -> DROPPED by user 2026-11-24.
+  - DECISION (voice): Gemini TTS (`gemini-3.8-flash-tts`, free tier) for online Jarvis voice; flutter_tts (Android on-device ta-IN) as offline fallback. Verify model ID + free limits again in P5. First sample test after S7 (Gemini key).
+- [x] S6 Project memory — DONE 2026-11-24: CLAUDE.md (incl. Jarvis-must-converse rule, ESP8266-first), .claude/commands verify/handoff/phase, docs/SOURCES.md. Hooks DEFERRED: add `pio test` hook in P2 (when firmware/ exists) and `flutter analyze` hook in P4 (when app/ exists) — check hooks docs then.
+  - MCP recheck after restart: firebase OK; dart-mcp-server timed out on first start (recheck in P4).
+- [x] S7 Accounts checklist + .example files — DONE 2026-11-24: docs/ACCOUNTS.md (Firebase, Gemini, data.gov.in, Telegram), .env.example, firmware/include/secrets.h.example; git check-ignore confirms real files ignored. Decision: app uses Firebase AI Logic (no Gemini key in app).
+  - OWNER TODO (at home): create accounts, fill .env + secrets.h, say "keys added". Needed before P3 live tests (P1/P2 can run without keys).
+  - Unverified (data.gov.in blocked to fetch): Agmarknet resource ID + whether tulsi is listed → check in P7.
+- [x] S8 Setup report + P1 plan — DONE 2026-11-24. P1 plan shown; WAITING FOR GO.
+  - P1 deps checked: pytest 9.2.0 (MIT, py>=3.10), jsonschema 4.26.0 (MIT), dart test 1.33.0 (BSD-3, dart.dev, sdk ^3.11), lints 6.1.0. Tooling: uv 0.13.5, Python 3.12.10, Dart 3.14.0.
+  - Python venv will live OUTSIDE the synced folder (UV_PROJECT_ENVIRONMENT under %LOCALAPPDATA%\smart-agro).
+
+## Open items (carry forward)
+- OWNER: create accounts + fill .env / secrets.h (docs/ACCOUNTS.md) — needed by P3.
+- OWNER: Tamil text review by a native speaker before exhibition.
+- OWNER (optional): delete 2 old Flutter zips in Downloads (~1.9 GB; C: has ~5.5 GB free).
+- Hooks: pio test hook in P2, flutter analyze hook in P4 (check hooks docs then).
+- dart-mcp-server timed out at startup → recheck in P4.
+- Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
+- Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
+- data.gov.in resource ID + tulsi availability unverified → P7.
+- Nothing committed yet → first step of P1 commits the setup baseline.
+
+## Phases
+- [ ] P1 Disease JSON + rule engine + tests
+- [ ] P2 Firmware + safety tests + simulator files
+- [ ] P3 Digital twin + Firebase layout + security rules
+- [ ] P4 App shell + dashboard + history graphs
+- [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
+- [ ] P6 Camera detection + sensor fusion
+- [ ] P7 Market + news + profit/loss
+- [ ] P8 Community map + Telegram + weekly summary
+- [ ] P9 Hardware checklist + calibration + demo + poster/slides/report

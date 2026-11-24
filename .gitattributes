@@ -1,0 +1,5 @@
+# Same line endings everywhere (Python + Dart read the same shared files)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.wav binary
