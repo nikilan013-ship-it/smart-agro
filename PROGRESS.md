@@ -53,7 +53,10 @@
 - data.gov.in resource ID + tulsi availability unverified → P7.
 
 - 2026-11-25 owner: live data faster. Firmware now PUTs `latest` every **2 s** (DHT minimum) and still POSTs history every 60 s (branch fw-live-2s). Pump code untouched; 100 ms Ticker guard keeps pump OFF timing independent of HTTPS. pio 28/28, build RAM 43.6 % / Flash 45.9 %, SIM OK, full /verify green. Real-board 2 s timing UNTESTED until owner re-uploads (each BearSSL request ~1–2 s, so real rate may be ~2–4 s).
-**Next item: P4a phone test (owner: USB debugging → flutter run), then P4b AI quick report (plan shown; wait for GO).**
+**Next item: P4b AI quick report (run /phase P4b: plan, wait for GO). Owner chose 2026-11-25: fresh chat per phase, priority order P4b → P5 Jarvis → P7 Market → P6 Camera → P8 (each: build, tests, break-ui + unslop audit, new APK).**
+- OWNER TODO before/while P4b: (1) Firebase console → AI Logic → Get started → Gemini Developer API; (2) phone with USB debugging for the App Check debug token (AI Logic enforces App Check since 2026-11-02 → 403 without it); (3) upload fw-live-2s firmware: `pio run -e nodemcuv2 -t upload --upload-port COM8`, check app updates every ~2–4 s; (4) install Smart-Agro.apk and log in (owner-test account in .env).
+- Later owner keys: Telegram bot token + chat id (P8), data.gov.in key (P7). Real push "call" alerts need a sender; Spark has no Cloud Functions → design choice in P5.
+- Tool notes: NDK 28.2 installed via `android sdk install` (sdkmanager.bat breaks on ';'); release APK: `flutter build apk --release` → copy to Smart-Agro.apk (gitignored). Dev data toggle: `flutter run --dart-define=FIXTURE=worst`.
 
 ## Phases
 - [x] P1 Disease JSON + rule engine + tests — DONE 2026-11-24 (branch p1-disease-engine)
@@ -94,7 +97,7 @@
   - DHT11 (owner's sensor) on D4 via SMART_AGRO_DHT_TYPE; soil cal dry 803 / wet 313; rain DO on D5; relay VCC on **VV** (VIN gives no 5 V), OFF = pin released.
   - Proven live: readings in Firebase latest + history; pump 5 s with water → done; 2nd cmd → refused:cooldown; Wi-Fi setup hotspot works (B7 pass).
   - Tools: twin/tools/send_test_pump.py N (one test command as test owner).
-- [ ] P4 App shell + dashboard + history graphs + AI "quick report" (owner 2026-11-24: Gemini analyses 24 h/7 d data + risks → short Tamil report, numbers from data only). Split by owner: P4a then P4b.
+- [ ] P4 (P4a done, P4b open) App shell + dashboard + history graphs + AI "quick report" (owner 2026-11-24: Gemini analyses 24 h/7 d data + risks → short Tamil report, numbers from data only). Split by owner: P4a then P4b.
   - [x] P4a App shell + dashboard + graphs — 2026-11-24 (branch p4a-app-shell). Pump button NOT added (owner chose GO P4a; pump control waits for Jarvis P5).
     - app/ (Flutter 3.50.1, Android only, org com.smartagro, package com.smartagro.smart_agro). Deps: firebase_core 5.2.0, firebase_auth 7.1.0, firebase_database 13.1.0 (BSD-3), fl_chart 1.3.1 (MIT), material_ui (flutter.dev, BSD-3; Flutter 3.50 template — has its own GlobalMaterialLocalizations incl. Tamil, so no flutter_localizations), agro_engine (path).
     - Firebase Android app registered in owner's project by scripts/app_firebase_config.py → writes app/lib/firebase_options.dart (gitignored; rerun on fresh checkout). No google-services plugin needed.
