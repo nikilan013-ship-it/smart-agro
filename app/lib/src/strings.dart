@@ -163,4 +163,76 @@ class S {
   String get noHistory =>
       _('இந்த நேரத்தில் தரவு இல்லை', 'No data in this time range');
   String rainHours(String h) => _('மழை: $h மணி நேரம்', 'Rain: $h hours');
+
+  // Jarvis
+  String get jarvisHint => _('மைக்கை அழுத்தி தமிழில் கேளுங்கள்', 'Tap the mic and ask in Tamil');
+  String get listening => _('கேட்கிறேன்…', 'Listening…');
+  String get thinking => _('யோசிக்கிறேன்…', 'Thinking…');
+  String get speaking => _('பேசுகிறேன்…', 'Speaking…');
+  String get typeHere => _('இங்கே எழுதவும்', 'Type here');
+  String get send => _('அனுப்பு', 'Send');
+  String get stop => _('நிறுத்து', 'Stop');
+  String get askAgainAuto => _('பதிலுக்குப் பின் மீண்டும் கேட்கும்', 'Listen again after answering');
+  String get offlineAnswer => _('இணையம் இல்லாத பதில்', 'Offline answer');
+  String get aiOnline => _('Gemini AI இணைப்பில் உள்ளது', 'Gemini AI connected');
+  String get aiOffline => _('இணையம் இல்லாமல் அடிப்படை பதில்கள்', 'Basic answers without internet');
+  String get noMic => _('இந்த போனில் குரல் உள்ளீடு இல்லை. எழுதிக் கேளுங்கள்.', 'Voice input is not available on this phone. Type your question.');
+  String get noTamilVoice => _('தமிழ் குரல் நிறுவப்படவில்லை: அமைப்புகள் > உரை-குரல் > தமிழ்', 'Tamil voice not installed: Settings > Text-to-speech > Tamil');
+  List<String> get suggestions => ta
+      ? const ['செடிக்கு தண்ணீர் தேவையா?', 'என் செடி நலமாக இருக்கிறதா?', 'இலை ஏன் மஞ்சளாக உள்ளது?', 'இப்போது வெப்பநிலை என்ன?']
+      : const ['Does the plant need water?', 'Is my plant okay?', 'Why are the leaves yellow?', 'What is the temperature now?'];
+  String pumpConfirm(int sec) => _('பம்பை $sec விநாடி இயக்கவா?', 'Run the pump for $sec seconds?');
+  String get pumpConfirmNote => _('பலகை அதிகபட்சம் 20 விநாடி, 10 நிமிட இடைவெளி விதிகளைப் பின்பற்றும்.',
+      'The board keeps its limits: max 20 seconds, 10 minute gap.');
+  String get yesRun => _('ஆம், இயக்கு', 'Yes, run');
+  String get no => _('வேண்டாம்', 'No');
+  String get pumpSent => _('பம்ப் இயக்கக் கோரிக்கை அனுப்பினேன். பலகையின் பதிலுக்காக காத்திருக்கிறேன்.',
+      'I sent the pump request. Waiting for the board.');
+  String get pumpCancelled => _('சரி, பம்பை இயக்கவில்லை.', 'Okay, I did not run the pump.');
+  String get pumpFailed => _('கோரிக்கையை அனுப்ப முடியவில்லை. இணையத்தைச் சரிபார்க்கவும்.',
+      'Could not send the request. Check the internet.');
+  String get pumpNoReply => _('பலகையிடமிருந்து பதில் வரவில்லை. பலகை இயங்குகிறதா என்று பாருங்கள்.',
+      'No reply from the board. Check that it is on.');
+  String pumpSays(String r) => _('பலகை: $r', 'Board: $r');
+
+  // Disease finder (camera)
+  String get camIntro => _('இலையை அருகில், நல்ல வெளிச்சத்தில் படம் எடுங்கள். AI பார்த்து, சென்சார் தரவுடன் சேர்த்து சொல்லும்.',
+      'Photograph one leaf up close in good light. The AI checks it together with the sensor data.');
+  String get camTake => _('படம் எடு', 'Take photo');
+  String get camGallery => _('கேலரி', 'Gallery');
+  String get camChecking => _('இலையைப் பார்க்கிறேன்…', 'Checking the leaf…');
+  String get camSpeak => _('கேட்க', 'Listen');
+  String get camConfidence => _('நம்பிக்கை', 'Confidence');
+  String get camSeen => _('படத்தில் தெரிவது', 'Seen in the photo');
+  String get camWhatToDo => _('என்ன செய்யலாம்', 'What to do');
+  String get camNote => _('இது வாய்ப்பு மட்டும், நோய் கண்டறிதல் அல்ல. சந்தேகம் இருந்தால் வேளாண்மை அலுவலரிடம் கேளுங்கள்',
+      'This is a possibility, not a diagnosis. If unsure, ask an agriculture officer');
+  String camPossible(String name) => _('$name ஆக இருக்கலாம்', 'Possibly $name');
+  String camSensorAgrees(String level) => _('சென்சார்களும் இந்த அபாயத்தைக் காட்டுகின்றன ($level)',
+      'The sensors also show this risk ($level)');
+  String camTitle(String status) => switch (status) {
+        'healthy' => _('இலை நலமாகத் தெரிகிறது', 'The leaf looks healthy'),
+        'retake' => _('மீண்டும் படம் எடுங்கள்', 'Please retake the photo'),
+        'not_tulsi' => _('இது துளசி இலையாகத் தெரியவில்லை', 'This does not look like a tulsi leaf'),
+        'offline' => _('AI இப்போது கிடைக்கவில்லை', 'AI is not available now'),
+        _ => _('உறுதியாகச் சொல்ல முடியவில்லை', 'Not sure from this photo'),
+      };
+  String get camHealthy => _('இலை நலமாகத் தெரிகிறது. நோய் அறிகுறி எதுவும் தெரியவில்லை.',
+      'The leaf looks healthy. No signs of disease are visible.');
+  String get camRetake => _('படம் தெளிவாக இல்லை. நல்ல வெளிச்சத்தில், இலையை அருகில் வைத்து மீண்டும் எடுங்கள்.',
+      'The photo is not clear. Retake it close up in good light.');
+  String get camNotTulsi => _('இது துளசி இலையாகத் தெரியவில்லை. ஒரு துளசி இலையைப் படம் எடுங்கள்.',
+      'This does not look like a tulsi leaf. Please photograph a tulsi leaf.');
+  String get camOffline => _('AI இப்போது கிடைக்கவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.',
+      'The AI is not available now. Check the internet and try again.');
+  String get camUnknown => _('இந்தப் படத்திலிருந்து உறுதியாகச் சொல்ல முடியவில்லை. வேறு கோணத்தில் எடுங்கள்.',
+      'I cannot tell from this photo. Try another angle.');
+  String camSpokenPossible(String name, int pct, String advice, {required bool sensor, required bool serious}) =>
+      ta
+          ? 'இது $name ஆக இருக்கலாம். நம்பிக்கை $pct சதவீதம். '
+              '${sensor ? 'சென்சார்களும் இதே அபாயத்தைக் காட்டுகின்றன. ' : ''}$advice'
+              '${serious ? ' அருகில் உள்ள வேளாண்மை அலுவலரிடமும் கேளுங்கள்.' : ''}'
+          : 'This may be $name, about $pct percent sure. '
+              '${sensor ? 'The sensors show the same risk. ' : ''}'
+              '${serious ? 'Please also ask a local agriculture officer.' : ''}';
 }

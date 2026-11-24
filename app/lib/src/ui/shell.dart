@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../strings.dart';
+import '../ai/ai_kit.dart';
+import 'camera_screen.dart';
 import 'dashboard.dart';
+import 'jarvis_screen.dart';
 import 'theme.dart';
 
 /// Email/password sign-in for the owner account (must be a device member).
@@ -184,10 +187,12 @@ class HomeShell extends StatefulWidget {
     required this.tamil,
     required this.onLanguage,
     required this.onSignOut,
+    this.ai,
   });
 
   final SensorRepo repo;
   final RiskService risk;
+  final AiKit? ai; // null = Jarvis/Camera show "coming soon"
   final bool tamil;
   final ValueChanged<bool> onLanguage;
   final VoidCallback onSignOut;
@@ -198,14 +203,30 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  final _visited = <int>{0}; // build a tab only when first opened (mic permission etc.)
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final ai = widget.ai;
     final pages = [
       DashboardScreen(repo: widget.repo, risk: widget.risk),
-      _Soon(Icons.mic_none, s.jarvisSoon, 'P5'),
-      _Soon(Icons.photo_camera_outlined, s.cameraSoon, 'P6'),
+      ai == null
+          ? _Soon(Icons.mic_none, s.jarvisSoon, 'P5')
+          : !_visited.contains(1)
+          ? const SizedBox.shrink()
+          : JarvisScreen(
+              jarvis: ai.jarvis,
+              voice: ai.voice,
+              pump: ai.pump,
+              pumpResults: ai.hub.pumpResults,
+              online: ai.online,
+            ),
+      ai == null
+          ? _Soon(Icons.photo_camera_outlined, s.cameraSoon, 'P6')
+          : !_visited.contains(2)
+          ? const SizedBox.shrink()
+          : CameraScreen(finder: ai.finder, hub: ai.hub, voice: ai.voice),
       _Soon(Icons.storefront_outlined, s.marketSoon, 'P7'),
       _More(
         tamil: widget.tamil,
@@ -219,7 +240,10 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) => setState(() {
+          _tab = i;
+          _visited.add(i);
+        }),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.spa_outlined),

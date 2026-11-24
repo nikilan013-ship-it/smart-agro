@@ -9,13 +9,20 @@ environment:
 dependencies:
   agro_engine:
     path: ../packages/agro_engine
+  firebase_ai: 5.2.0
+  firebase_app_check: 0.5.2
   firebase_auth: 7.1.0
   firebase_core: 5.2.0
   firebase_database: 13.1.0
   fl_chart: 1.3.1
   flutter:
     sdk: flutter
+  flutter_tts: 4.2.5
+  image: 4.13.1
+  image_picker: 1.2.4
   material_ui: ^1.1.0
+  speech_to_text: 7.5.0
+  uuid: 4.6.0
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +33,5 @@ flutter:
   uses-material-design: true
   assets:
     - assets/disease_rules.json
+    - assets/jarvis_prompt.md
+    - assets/jarvis_tools.json

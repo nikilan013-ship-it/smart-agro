@@ -70,3 +70,4 @@ app/lib/firebase_options.dart
 # Built app files (share by hand, never commit)
 *.apk
 *.aab
+app/lib/app_check_token.dart
