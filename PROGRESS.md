@@ -85,7 +85,7 @@
   - docs/HARDWARE_START.md: owner's step-by-step hardware list (upload, each sensor, relay, pump).
   - LIVE: owner did `firebase login`; scripts/firebase-setup.ps1 → test owner user (pw in .env), members set, rules deployed to smart-agro-10ae4-default-rtdb, live checks 8/8 PASS (exit 0).
   - Fixes during live run: device email @example.test is the REAL device login (check now only flags `your-` placeholders); Node 26 crashes on exit after a successful deploy (libuv async.c assertion) → script trusts the "Deploy complete!" line.
-- [ ] P4 App shell + dashboard + history graphs
+- [ ] P4 App shell + dashboard + history graphs + AI "quick report" (owner 2026-11-24: Gemini analyses 24 h/7 d data + risks → short Tamil report, numbers from data only)
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion
 - [ ] P7 Market + news + profit/loss
