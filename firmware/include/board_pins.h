@@ -18,6 +18,10 @@ constexpr uint8_t PIN_RELAY = D1;  // GPIO5, safe at boot (no boot glitch)
 constexpr uint8_t PIN_SETUP_BTN = D3;
 #endif
 
+// Temperature/humidity sensor model: DHT11 (owner's prototype) or DHT22 (better: reads
+// 0-100 % humidity; DHT11 stops near 90 %, so high-humidity fungal alerts may not fire).
+#define SMART_AGRO_DHT_TYPE DHT11
+
 // Most cheap relay modules switch ON when the input is LOW.
 // If your relay clicks ON at boot, flip this to false.
 constexpr bool RELAY_ACTIVE_LOW = true;

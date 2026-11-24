@@ -64,7 +64,7 @@ constexpr uint32_t kTokenRefreshMs = 50UL * 60UL * 1000UL;  // ID token lasts 60
 constexpr uint32_t kWifiRetryMs = 10000;
 
 // ---------- state ----------
-DHT dht(PIN_DHT, DHT22);
+DHT dht(PIN_DHT, SMART_AGRO_DHT_TYPE);  // set in include/board_pins.h
 pump::Controller pumpCtl;
 sensors::WetnessTracker wetness;
 
