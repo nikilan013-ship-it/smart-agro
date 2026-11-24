@@ -34,7 +34,7 @@
 
 ## Open items (carry forward)
 - DONE 2026-11-24: device user created in Firebase Auth from file credentials (signUp), device login test OK; random SETUP_AP_PASSWORD (tulsi-xxxx-xxxx) added to secrets.h by Claude (owner reads it there); real-secrets build SUCCESS. Keys ready for P3.
-- OWNER: create accounts + fill .env / secrets.h (docs/ACCOUNTS.md) — needed by P3.
+- Still OWNER: Gemini/data.gov.in/Telegram keys only when P5/P7/P8 need them (Firebase done).
 - OWNER: Tamil text review — owner is a native Tamil speaker and will review it.
 - DONE: old Flutter zip deleted (C: 9.1 GB free).
 - Hooks: flutter analyze hook in P4 (pio test hook DONE in P2).
@@ -45,12 +45,13 @@
 - firebase MCP server timed out at start (2026-11-24); CLI via npx works.
 - HARDWARE 2026-11-24: NodeMCU 1.0 (ESP-12E, CH340 on COM8) flashed; Wi-Fi changed via setup hotspot (worked); signs in over verified HTTPS; DHT11 on D4 (owner's sensor; setting SMART_AGRO_DHT_TYPE in board_pins.h) → readings reach Firebase latest + history (checked). DHT11 caps ~90 % RH → fungal alerts may not fire; DHT22 recommended for exhibition.
 - DONE 2026-11-24: soil calibration on owner's capacitive sensor (3.3 V): dry 803 / wet 313 (kDefaultSoilCal); firmware logs `[soil] raw N` to serial only. DONE 2026-11-24: relay active-LOW confirmed (no click at boot); real-board pump safety: 5 s run → OFF after 5297 ms, 2nd cmd → refused:cooldown 553 s (twin/tools/send_test_pump.py).
-- HARDWARE 2026-11-24 relay: board's VIN gives no USB 5 V (CH340 board) → relay VCC on the **VV** pin (USB 5 V). LOW-trigger 5 V relay stayed ON with 3.3 V HIGH → firmware RELAY_OFF_RELEASES_PIN (OFF = pin released/input, ON = drive LOW); boot/reset/loose wire = OFF. Verified: SW LED off at boot, 5 s test on then off. NOTE: cooldown resets on reboot (RAM only) — consider persisting in P9.
+- HARDWARE 2026-11-24 relay: board's VIN gives no USB 5 V (CH340 board) → relay VCC on the **VV** pin (USB 5 V). LOW-trigger 5 V relay stayed ON with 3.3 V HIGH → firmware RELAY_OFF_RELEASES_PIN (OFF = pin released/input, ON = drive LOW); boot/reset/loose wire = OFF. Verified: SW LED off at boot, 5 s test on then off. NOTE (open): cooldown resets on reboot (RAM only) — persist last-run time in P9 (each run still max 20 s; Firebase allows 1 cmd/30 s).
 - OWNER 2026-11-24: rain sensor (D5) is for "is it raining or not" → app/Jarvis show it as Rain yes/no (field stays leaf_wet for now; rename only with owner OK).
 - Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
 - data.gov.in resource ID + tulsi availability unverified → P7.
-- Nothing committed yet → first step of P1 commits the setup baseline.
+
+**Next item: P4 — app shell + dashboard + history graphs + AI quick report (run /phase P4, plan only, wait for GO).**
 
 ## Phases
 - [x] P1 Disease JSON + rule engine + tests — DONE 2026-11-24 (branch p1-disease-engine)
@@ -86,6 +87,11 @@
   - docs/HARDWARE_START.md: owner's step-by-step hardware list (upload, each sensor, relay, pump).
   - LIVE: owner did `firebase login`; scripts/firebase-setup.ps1 → test owner user (pw in .env), members set, rules deployed to smart-agro-10ae4-default-rtdb, live checks 8/8 PASS (exit 0).
   - Fixes during live run: device email @example.test is the REAL device login (check now only flags `your-` placeholders); Node 26 crashes on exit after a successful deploy (libuv async.c assertion) → script trusts the "Deploy complete!" line.
+- [x] HW Real-board bring-up (owner, guided) — DONE 2026-11-24 (branches hw-*, merged). Checklist docs/OWNER_TODO.md B1–B7 all ticked.
+  - Board: NodeMCU 1.0 ESP-12E, CH340, COM8. Upload: `pio run -e nodemcuv2 -t upload --upload-port COM8`.
+  - DHT11 (owner's sensor) on D4 via SMART_AGRO_DHT_TYPE; soil cal dry 803 / wet 313; rain DO on D5; relay VCC on **VV** (VIN gives no 5 V), OFF = pin released.
+  - Proven live: readings in Firebase latest + history; pump 5 s with water → done; 2nd cmd → refused:cooldown; Wi-Fi setup hotspot works (B7 pass).
+  - Tools: twin/tools/send_test_pump.py N (one test command as test owner).
 - [ ] P4 App shell + dashboard + history graphs + AI "quick report" (owner 2026-11-24: Gemini analyses 24 h/7 d data + risks → short Tamil report, numbers from data only)
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion

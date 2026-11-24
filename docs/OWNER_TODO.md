@@ -24,7 +24,7 @@ Tick each box. When a step is done, tell Claude "step N done" (or paste the erro
 - [x] **B4.** Rain plate on D5: wet → leaf_wet 1 (wet hours counting), dry → 0. Tested on real board.
 - [x] **B5.** Relay on D1: no click at boot; 5 s test → ON then OFF after 5.3 s; 2nd command → refused:cooldown (553 s left). Tested on real board. Pump test: `twin/tools/send_test_pump.py 5`.
 - [x] **B6.** Pump (18650 battery via relay COM/NO): 5 s command with water → ran 5 s, stopped by itself (result done).
-- [ ] **B7.** Wi-Fi setup hotspot checklist (`docs/HARDWARE.md`).
+- [x] **B7.** Wi-Fi setup hotspot checklist (`docs/HARDWARE.md`).
 
 ## C. Other
 - [ ] **C1.** You (native Tamil speaker) review all Tamil text (before the exhibition).
