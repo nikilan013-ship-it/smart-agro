@@ -14,7 +14,7 @@ Tick each box. When a step is done, tell Claude "step N done" (or paste the erro
   cd "C:\Users\USER\WPS Cloud Files\smart-agro"
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/firebase-setup.ps1
   ```
-  - **Check:** the last line says `[live] 9/9 checks passed`. Copy the output to Claude.
+  - **Check:** the last line says `[live] 8/8 checks passed`. Copy the output to Claude.
   - If it says "wait 30 s", wait and run it again (safety limit: 1 pump command per 30 s).
 
 ## B. Hardware (when you have the parts) — full steps in `docs/HARDWARE_START.md`
