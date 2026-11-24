@@ -1,0 +1,357 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/risk.dart';
+import '../data/sensor_repo.dart';
+import '../strings.dart';
+import 'dashboard.dart';
+import 'theme.dart';
+
+/// Email/password sign-in for the owner account (must be a device member).
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _email = TextEditingController();
+  final _pw = TextEditingController();
+  bool _busy = false;
+  String? _failure; // shown under the form; says what went wrong
+  bool _hide = true;
+
+  Future<void> _signIn() async {
+    final s = S.of(context); // read before the network wait
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _email.text.trim(),
+        password: _pw.text,
+      );
+    } on FirebaseAuthException catch (e) {
+      // unslop copy pass: the error says what happened, not a guess.
+      final msg = switch (e.code) {
+        'network-request-failed' => s.noInternet,
+        'too-many-requests' => s.tooManyTries,
+        _ => s.signInFailed,
+      };
+      if (mounted) setState(() => _failure = msg);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _pw.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AgroColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Container(
+            color: c.band,
+            child: CustomPaint(
+              painter: KolamPainter(c.bandInk.withValues(alpha: 0.13)),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 40, 24, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.spa_outlined, size: 36, color: c.turmeric),
+                      const SizedBox(height: 16),
+                      Text(
+                        s.appName,
+                        style: TextStyle(
+                          color: c.bandInk,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        s.tagline,
+                        style: TextStyle(
+                          color: c.bandInk.withValues(alpha: 0.85),
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AutofillGroup(
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        decoration: InputDecoration(
+                          labelText: s.email,
+                          prefixIcon: const Icon(Icons.mail_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: _pw,
+                        obscureText: _hide,
+                        autofillHints: const [AutofillHints.password],
+                        decoration: InputDecoration(
+                          labelText: s.password,
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            tooltip: _hide ? s.showPw : s.hidePw,
+                            icon: Icon(
+                              _hide
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                            ),
+                            onPressed: () => setState(() => _hide = !_hide),
+                          ),
+                        ),
+                        onSubmitted: (_) => _signIn(),
+                      ),
+                    ],
+                  ),
+                ),
+                if (_failure != null) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(Icons.error_outline, color: c.bad, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _failure!,
+                          style: TextStyle(color: c.bad),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: _busy ? null : _signIn,
+                  child: _busy
+                      ? SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: scheme.onPrimary,
+                          ),
+                        )
+                      : Text(s.signIn),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom tabs. Only Home works in P4; others are labelled with their phase.
+class HomeShell extends StatefulWidget {
+  const HomeShell({
+    super.key,
+    required this.repo,
+    required this.risk,
+    required this.tamil,
+    required this.onLanguage,
+    required this.onSignOut,
+  });
+
+  final SensorRepo repo;
+  final RiskService risk;
+  final bool tamil;
+  final ValueChanged<bool> onLanguage;
+  final VoidCallback onSignOut;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final pages = [
+      DashboardScreen(repo: widget.repo, risk: widget.risk),
+      _Soon(Icons.mic_none, s.jarvisSoon, 'P5'),
+      _Soon(Icons.photo_camera_outlined, s.cameraSoon, 'P6'),
+      _Soon(Icons.storefront_outlined, s.marketSoon, 'P7'),
+      _More(
+        tamil: widget.tamil,
+        onLanguage: widget.onLanguage,
+        onSignOut: widget.onSignOut,
+      ),
+    ];
+    final titles = [s.appName, s.jarvis, s.camera, s.market, s.more];
+    return Scaffold(
+      appBar: AppBar(title: Text(titles[_tab])),
+      body: IndexedStack(index: _tab, children: pages),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.spa_outlined),
+            selectedIcon: const Icon(Icons.spa),
+            label: s.home,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.mic_none),
+            selectedIcon: const Icon(Icons.mic),
+            label: s.jarvis,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.photo_camera_outlined),
+            selectedIcon: const Icon(Icons.photo_camera),
+            label: s.camera,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.storefront_outlined),
+            selectedIcon: const Icon(Icons.storefront),
+            label: s.market,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.menu),
+            selectedIcon: const Icon(Icons.menu_open),
+            label: s.more,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Friendly "coming soon" page for tabs built in later phases.
+class _Soon extends StatelessWidget {
+  const _Soon(this.icon, this.text, this.phase);
+  final IconData icon;
+  final String text;
+  final String phase;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 44, color: scheme.primary),
+            const SizedBox(height: 20),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              s.comingSoon(phase),
+              style: TextStyle(color: AgroColors.of(context).muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _More extends StatelessWidget {
+  const _More({
+    required this.tamil,
+    required this.onLanguage,
+    required this.onSignOut,
+  });
+  final bool tamil;
+  final ValueChanged<bool> onLanguage;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AgroColors.of(context);
+    Widget group(List<Widget> tiles) => Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(children: tiles),
+    );
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        group([
+          ListTile(
+            leading: const Icon(Icons.coronavirus_outlined),
+            title: Text(s.diseases),
+            subtitle: Text(s.comingSoon('P5')),
+          ),
+          ListTile(
+            leading: const Icon(Icons.map_outlined),
+            title: Text(s.community),
+            subtitle: Text(s.comingSoon('P8')),
+          ),
+        ]),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            s.settings,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        group([
+          SwitchListTile(
+            secondary: const Icon(Icons.translate_outlined),
+            title: Text(s.language),
+            subtitle: Text(tamil ? 'தமிழ்' : 'English'),
+            value: tamil,
+            onChanged: onLanguage,
+          ),
+          ListTile(
+            leading: Icon(Icons.logout_outlined, color: c.bad),
+            title: Text(s.signOut, style: TextStyle(color: c.bad)),
+            onTap: onSignOut,
+          ),
+        ]),
+        const SizedBox(height: 24),
+        Center(
+          child: Text(
+            'Smart Agro v0.1',
+            style: TextStyle(color: c.muted, fontSize: 12),
+          ),
+        ),
+      ],
+    );
+  }
+}

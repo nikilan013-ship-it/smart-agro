@@ -63,3 +63,10 @@ desktop.ini
 !.vscode/extensions.json
 database-debug.log
 firebase-debug.log
+
+# ===== Smart Agro app (generated, holds project API key) =====
+app/lib/firebase_options.dart
+
+# Built app files (share by hand, never commit)
+*.apk
+*.aab
