@@ -33,7 +33,7 @@
   - Python venv will live OUTSIDE the synced folder (UV_PROJECT_ENVIRONMENT under %LOCALAPPDATA%\smart-agro).
 
 ## Open items (carry forward)
-- OWNER: fix DEVICE_EMAIL (match Firebase Auth device user) in .env + secrets.h; add `#define SETUP_AP_PASSWORD "..."` to secrets.h (real build fails without it, by design).
+- DONE 2026-11-24: device user created in Firebase Auth from file credentials (signUp), device login test OK; random SETUP_AP_PASSWORD (tulsi-xxxx-xxxx) added to secrets.h by Claude (owner reads it there); real-secrets build SUCCESS. Keys ready for P3.
 - OWNER: create accounts + fill .env / secrets.h (docs/ACCOUNTS.md) — needed by P3.
 - OWNER: Tamil text review by a native speaker before exhibition.
 - OWNER (optional): delete 2 old Flutter zips in Downloads (~1.9 GB; C: has ~5.5 GB free).
