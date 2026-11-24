@@ -223,6 +223,7 @@ class _HomeShellState extends State<HomeShell> {
               pump: ai.pump,
               pumpResults: ai.hub.pumpResults,
               online: ai.online,
+              activeModel: ai.activeModel,
             ),
       ai == null
           ? _Soon(Icons.photo_camera_outlined, s.cameraSoon, 'P6')

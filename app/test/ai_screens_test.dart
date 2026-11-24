@@ -58,7 +58,7 @@ class FakeVoice implements VoiceIO {
   Future<void> stopSpeaking() async {}
 }
 
-class FakeBackend implements LlmBackend {
+class FakeBackend extends LlmBackend {
   FakeBackend(this.turns);
   final List<LlmTurn> turns;
   String vision = '{}';

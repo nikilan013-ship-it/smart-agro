@@ -79,12 +79,31 @@ class SmartAgroApp extends StatefulWidget {
   State<SmartAgroApp> createState() => _SmartAgroAppState();
 }
 
-class _SmartAgroAppState extends State<SmartAgroApp> {
+class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver {
   bool _tamil = true; // Tamil first
   String? _uid;
   SensorRepo? _repo;
   AiKit? _kit;
   late final RiskService _risk = RiskService(widget.assets.rules);
+  FirebaseLlmBackend? _backend;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Every time the app comes back to the front: find a working model again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _backend?.warmUp();
+  }
 
   /// One repo + AI kit per signed-in user (not rebuilt on language change).
   void _ensure(String uid) {
@@ -98,6 +117,10 @@ class _SmartAgroAppState extends State<SmartAgroApp> {
       toolsJson: widget.assets.tools,
     );
     _repo = repo;
+    _backend = backend;
+    // App start: quietly connect to the first Gemini model that answers,
+    // whether or not Jarvis is opened (owner request 2026-11-25).
+    backend.warmUp();
     _kit = AiKit(
       hub: hub,
       jarvis: Jarvis(backend: backend, snapshot: hub.snapshot),
@@ -106,6 +129,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> {
       pump: FirebasePumpController(deviceId),
       online: true,
       newJarvis: () => Jarvis(backend: backend, snapshot: hub.snapshot),
+      activeModel: backend.active,
     );
   }
 

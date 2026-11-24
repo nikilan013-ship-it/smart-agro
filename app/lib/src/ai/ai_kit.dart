@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../data/plant_hub.dart';
 import 'disease_finder.dart';
 import 'jarvis.dart';
@@ -13,6 +15,7 @@ class AiKit {
     required this.pump,
     required this.online,
     required this.newJarvis,
+    required this.activeModel,
   });
 
   final PlantHub hub;
@@ -22,4 +25,5 @@ class AiKit {
   final PumpController pump;
   final bool online; // Gemini backend present (else offline answers only)
   final Jarvis Function() newJarvis; // fresh, history-free Jarvis (quick report)
+  final ValueListenable<String?> activeModel; // which Gemini model answers now
 }

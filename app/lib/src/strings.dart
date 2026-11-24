@@ -266,4 +266,7 @@ class S {
   String mkWhatIf(int pct) => _('விலை $pct% மாறினால்', 'If the price changes by $pct%');
   String get mkPriceNote => _('விலை நீங்கள் எழுதியது மட்டுமே. நேரடி சந்தை விலை இணைப்பு அடுத்த கட்டத்தில்.',
       'Prices are only what you enter. Live mandi prices come in the next version.');
+
+  String get aiConnecting => _('Gemini AI உடன் இணைக்கிறது…', 'Connecting to Gemini AI…');
+  String aiModel(String m) => _('Gemini AI இணைப்பில் உள்ளது ($m)', 'Gemini AI connected ($m)');
 }

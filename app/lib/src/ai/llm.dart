@@ -1,9 +1,9 @@
 // Small model-neutral chat types + the Firebase AI Logic backend.
 // The Jarvis loop only sees these types, so tests use a fake backend.
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:firebase_ai/firebase_ai.dart' as fai;
+import 'package:flutter/foundation.dart';
 
 class ToolCall {
   const ToolCall(this.name, this.args);
@@ -38,6 +38,13 @@ class LlmTurn {
 }
 
 abstract class LlmBackend {
+  /// The model that answered last (null = none yet / offline). The Jarvis
+  /// screen shows it.
+  final ValueNotifier<String?> active = ValueNotifier<String?>(null);
+
+  /// Called at app start: finds a working model before the first question.
+  Future<String?> warmUp() async => null;
+
   Future<LlmTurn> chat(List<Msg> history);
 
   /// One image + prompt -> JSON text (disease finder).
@@ -46,7 +53,7 @@ abstract class LlmBackend {
 
 /// Gemini through Firebase AI Logic (no API key in the app; App Check protects it).
 /// Tries the models in order: a busy (503) or quota error moves to the next one.
-class FirebaseLlmBackend implements LlmBackend {
+class FirebaseLlmBackend extends LlmBackend {
   FirebaseLlmBackend({
     required this.systemPrompt,
     required this.toolsJson,
@@ -110,14 +117,27 @@ class FirebaseLlmBackend implements LlmBackend {
           },
       ];
 
-  late final ModelRotation _rotation = ModelRotation(models);
+  late final ModelRotation _rotation =
+      ModelRotation(models, onActive: (m) => active.value = m);
+
+  /// A model that hangs is abandoned after this and the next one is tried.
+  static const chatTimeout = Duration(seconds: 20);
+  static const visionTimeout = Duration(seconds: 40);
+
+  /// Tiny request to each model in turn until one answers (no tools, 1 token).
+  @override
+  Future<String?> warmUp() => _rotation.probe((m) => _model(
+        m,
+        tools: false,
+        config: fai.GenerationConfig(maxOutputTokens: 4, temperature: 0),
+      ).generateContent([fai.Content.text('Reply OK')]).timeout(const Duration(seconds: 10)));
 
   Future<T> _withFallback<T>(Future<T> Function(String model) run) =>
       _rotation.run(run);
 
   @override
   Future<LlmTurn> chat(List<Msg> history) => _withFallback((name) async {
-        final res = await _model(name).generateContent(toContents(history));
+        final res = await _model(name).generateContent(toContents(history)).timeout(chatTimeout);
         final calls = [
           for (final c in res.functionCalls)
             ToolCall(c.name, Map<String, Object?>.from(c.args)),
@@ -140,7 +160,7 @@ class FirebaseLlmBackend implements LlmBackend {
             fai.TextPart('$prompt\n\nReturn JSON matching this schema:\n${jsonEncode(schema)}'),
             fai.InlineDataPart('image/jpeg', jpeg),
           ]),
-        ]);
+        ]).timeout(visionTimeout);
         return res.text ?? '{}';
       });
 }
@@ -149,10 +169,15 @@ class FirebaseLlmBackend implements LlmBackend {
 /// skipped for [cooldown], so the next questions don't wait on it again.
 /// If every model is cooling down, they are all tried anyway (oldest first).
 class ModelRotation {
-  ModelRotation(this.models, {this.cooldown = const Duration(minutes: 5), DateTime Function()? clock})
+  ModelRotation(this.models,
+      {this.cooldown = const Duration(minutes: 5), DateTime Function()? clock, this.onActive})
       : _clock = clock ?? DateTime.now;
 
   final List<String> models;
+  final void Function(String model)? onActive;
+
+  /// Last model that worked: tried first next time ("stick with what works").
+  String? preferred;
   final Duration cooldown;
   final DateTime Function() _clock;
   final _busyUntil = <String, DateTime>{};
@@ -163,7 +188,31 @@ class ModelRotation {
     bool ready(String m) => !(_busyUntil[m]?.isAfter(now) ?? false);
     final cooling = [for (final m in models) if (!ready(m)) m]
       ..sort((a, b) => _busyUntil[a]!.compareTo(_busyUntil[b]!));
-    return [for (final m in models) if (ready(m)) m, ...cooling];
+    final readyList = [for (final m in models) if (ready(m)) m];
+    final p = preferred;
+    if (p != null && readyList.remove(p)) readyList.insert(0, p);
+    return [...readyList, ...cooling];
+  }
+
+  void _ok(String m) {
+    _busyUntil.remove(m);
+    preferred = m;
+    onActive?.call(m);
+  }
+
+  /// App start: ping models in order; the first that answers becomes
+  /// [preferred]. Returns it, or null if none answered (offline mode).
+  Future<String?> probe(Future<Object?> Function(String model) ping) async {
+    for (final m in order()) {
+      try {
+        await ping(m);
+        _ok(m);
+        return m;
+      } catch (_) {
+        _busyUntil[m] = _clock().add(cooldown);
+      }
+    }
+    return null;
   }
 
   Future<T> run<T>(Future<T> Function(String model) call) async {
@@ -171,7 +220,7 @@ class ModelRotation {
     for (final m in order()) {
       try {
         final r = await call(m);
-        _busyUntil.remove(m);
+        _ok(m);
         return r;
       } catch (e) {
         last = e;

@@ -34,7 +34,7 @@ JarvisData data({Reading? latest, List<Reading>? history, List<RiskAlert> alerts
 const live = Reading(t: now - 4, tempC: 33.4, humidityPct: 81, soilPct: 22, raining: false, pumpOn: false);
 
 /// Scripted Gemini: returns the queued turns in order, records what it saw.
-class FakeBackend implements LlmBackend {
+class FakeBackend extends LlmBackend {
   FakeBackend(this.turns);
   final List<Object> turns; // LlmTurn or Exception
   final seen = <List<Msg>>[];
@@ -315,8 +315,22 @@ void rotationTests() {
       expect(tried, ['a', 'b']);
       expect(r.order(), ['b', 'c', 'a']); // a cooling down, tried last
       now = now.add(const Duration(minutes: 6));
-      expect(r.order(), ['a', 'b', 'c']); // back in priority order
+      expect(r.order(), ['b', 'a', 'c']); // a is back, but the model that works stays first
     });
+    test('app start probe picks the first model that answers and sticks with it', () async {
+      final active = <String>[];
+      final r = ModelRotation(['lite', 'flash', 'hydrogen'], onActive: active.add);
+      final got = await r.probe((m) async {
+        if (m == 'lite') throw Exception('503 busy');
+        return 'OK';
+      });
+      expect(got, 'flash');
+      expect(r.order().first, 'flash'); // preferred first
+      expect(r.order().last, 'lite'); // cooling down
+      expect(active, ['flash']);
+      expect(await ModelRotation(['a']).probe((m) async => throw Exception('x')), isNull);
+    });
+
     test('all fail -> error, so Jarvis falls back to offline', () async {
       final r = ModelRotation(['a', 'b']);
       expect(() => r.run<String>((m) async => throw Exception('busy')), throwsException);

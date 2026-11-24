@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ai/jarvis.dart';
@@ -26,6 +27,7 @@ class JarvisScreen extends StatefulWidget {
     required this.pump,
     required this.pumpResults,
     this.online = true,
+    this.activeModel,
   });
 
   final Jarvis jarvis;
@@ -33,6 +35,7 @@ class JarvisScreen extends StatefulWidget {
   final PumpController pump;
   final Stream<String?> pumpResults;
   final bool online; // Gemini configured (else offline answers only)
+  final ValueListenable<String?>? activeModel; // shown next to the status dot
 
   @override
   State<JarvisScreen> createState() => _JarvisScreenState();
@@ -238,9 +241,16 @@ class _JarvisScreenState extends State<JarvisScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              widget.online ? s.aiOnline : s.aiOffline,
-              style: TextStyle(color: c.muted, fontSize: 13),
+            child: ValueListenableBuilder<String?>(
+              valueListenable: widget.activeModel ?? ValueNotifier<String?>(null),
+              builder: (_, model, _) => Text(
+                !widget.online
+                    ? s.aiOffline
+                    : model == null
+                    ? s.aiConnecting
+                    : s.aiModel(model),
+                style: TextStyle(color: c.muted, fontSize: 13),
+              ),
             ),
           ),
         ],
