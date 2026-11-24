@@ -3,62 +3,345 @@
   "worlds": {
     "normal": {
       "sensor": {
-        "available": true, "data_age_seconds": 4, "data_age_minutes": 0, "data_age_hours": 0, "data_is_stale": false,
-        "temperature_c": 33.4, "air_humidity_pct": 81.0, "soil_moisture_pct": 22.0, "soil_state": "dry",
-        "soil_dry_below_pct": 30, "soil_wet_above_pct": 80, "raining_now": false, "pump_on": false,
+        "available": true,
+        "data_age_seconds": 4,
+        "data_age_minutes": 0,
+        "data_age_hours": 0,
+        "data_is_stale": false,
+        "temperature_c": 33.4,
+        "air_humidity_pct": 81.0,
+        "soil_moisture_pct": 22.0,
+        "soil_state": "dry",
+        "soil_dry_below_pct": 30,
+        "soil_wet_above_pct": 80,
+        "raining_now": false,
+        "pump_on": false,
         "last_pump_result": "done",
-        "last_24h_temperature_c": {"min": 26.1, "avg": 30.2, "max": 35.8},
-        "last_24h_air_humidity_pct": {"min": 58.0, "avg": 76.4, "max": 94.0},
-        "last_24h_soil_moisture_pct": {"min": 22.0, "avg": 31.5, "max": 46.0},
-        "last_24h_rain_hours": 0.0, "missing_sensors": []
+        "last_24h_temperature_c": {
+          "min": 26.1,
+          "avg": 30.2,
+          "max": 35.8
+        },
+        "last_24h_air_humidity_pct": {
+          "min": 58.0,
+          "avg": 76.4,
+          "max": 94.0
+        },
+        "last_24h_soil_moisture_pct": {
+          "min": 22.0,
+          "avg": 31.5,
+          "max": 46.0
+        },
+        "last_24h_rain_hours": 0.0,
+        "missing_sensors": []
       },
       "risks": {
-        "available": true, "note": "These are RISK alerts from sensor rules, not a diagnosis.", "count": 2,
+        "available": true,
+        "note": "These are RISK alerts from sensor rules, not a diagnosis.",
+        "count": 2,
         "alerts": [
-          {"id": "underwatering", "name_ta": "நீர் பற்றாக்குறை", "name_en": "Underwatering", "level": "high", "advice_ta": "மண்ணில் வேர் பகுதியில் தண்ணீர் ஊற்றுங்கள்.", "check_leaves_to_confirm": false},
-          {"id": "downy_mildew", "name_ta": "அடிச்சாம்பல் நோய்", "name_en": "Downy mildew", "level": "medium", "advice_ta": "இரவில் காற்றோட்டம் கொடுங்கள். காலையில் வேரில் மட்டும் தண்ணீர் ஊற்றுங்கள்.", "check_leaves_to_confirm": true}
+          {
+            "id": "underwatering",
+            "name_ta": "நீர் பற்றாக்குறை",
+            "name_en": "Underwatering",
+            "level": "high",
+            "advice_ta": "மண்ணில் வேர் பகுதியில் தண்ணீர் ஊற்றுங்கள்.",
+            "check_leaves_to_confirm": false
+          },
+          {
+            "id": "downy_mildew",
+            "name_ta": "அடிச்சாம்பல் நோய்",
+            "name_en": "Downy mildew",
+            "level": "medium",
+            "advice_ta": "இரவில் காற்றோட்டம் கொடுங்கள். காலையில் வேரில் மட்டும் தண்ணீர் ஊற்றுங்கள்.",
+            "check_leaves_to_confirm": true
+          }
         ]
       },
       "history": {
-        "temperature": {"metric": "temperature", "unit": "celsius", "hours": 24, "readings": 1440, "min": 26.1, "avg": 30.2, "max": 35.8, "first": 27.0, "last": 33.4, "trend": "rising"},
-        "humidity": {"metric": "humidity", "unit": "percent", "hours": 24, "readings": 1440, "min": 58.0, "avg": 76.4, "max": 94.0, "first": 90.0, "last": 81.0, "trend": "falling"},
-        "soil": {"metric": "soil", "unit": "percent", "hours": 24, "readings": 1440, "min": 22.0, "avg": 31.5, "max": 46.0, "first": 46.0, "last": 22.0, "trend": "falling"},
-        "rain": {"metric": "rain", "hours": 24, "rain_hours": 0.0}
+        "temperature": {
+          "metric": "temperature",
+          "unit": "celsius",
+          "hours": 24,
+          "readings": 1440,
+          "min": 26.1,
+          "avg": 30.2,
+          "max": 35.8,
+          "first": 27.0,
+          "last": 33.4,
+          "trend": "rising"
+        },
+        "humidity": {
+          "metric": "humidity",
+          "unit": "percent",
+          "hours": 24,
+          "readings": 1440,
+          "min": 58.0,
+          "avg": 76.4,
+          "max": 94.0,
+          "first": 90.0,
+          "last": 81.0,
+          "trend": "falling"
+        },
+        "soil": {
+          "metric": "soil",
+          "unit": "percent",
+          "hours": 24,
+          "readings": 1440,
+          "min": 22.0,
+          "avg": 31.5,
+          "max": 46.0,
+          "first": 46.0,
+          "last": 22.0,
+          "trend": "falling"
+        },
+        "rain": {
+          "metric": "rain",
+          "hours": 24,
+          "rain_hours": 0.0
+        }
       }
     },
     "stale": {
       "sensor": {
-        "available": true, "data_age_seconds": 10800, "data_age_minutes": 180, "data_age_hours": 3, "data_is_stale": true,
+        "available": true,
+        "data_age_seconds": 10800,
+        "data_age_minutes": 180,
+        "data_age_hours": 3,
+        "data_is_stale": true,
         "stale_note": "The board stopped sending. These are the LAST KNOWN values, not live.",
-        "temperature_c": 29.0, "air_humidity_pct": 70.0, "soil_moisture_pct": 55.0, "soil_state": "ok",
-        "soil_dry_below_pct": 30, "soil_wet_above_pct": 80, "raining_now": false, "pump_on": null,
-        "last_pump_result": null, "missing_sensors": []
+        "temperature_c": 29.0,
+        "air_humidity_pct": 70.0,
+        "soil_moisture_pct": 55.0,
+        "soil_state": "ok",
+        "soil_dry_below_pct": 30,
+        "soil_wet_above_pct": 80,
+        "raining_now": false,
+        "pump_on": null,
+        "last_pump_result": null,
+        "missing_sensors": []
       },
-      "risks": {"available": true, "count": 1, "alerts": [{"id": "sensor_fault", "name_ta": "சென்சார் கோளாறு", "name_en": "Sensor problem", "level": "high", "advice_ta": "", "check_leaves_to_confirm": false}]},
+      "risks": {
+        "available": true,
+        "count": 1,
+        "alerts": [
+          {
+            "id": "sensor_fault",
+            "name_ta": "சென்சார் கோளாறு",
+            "name_en": "Sensor problem",
+            "level": "high",
+            "advice_ta": "",
+            "check_leaves_to_confirm": false
+          }
+        ]
+      },
       "history": {}
     },
     "empty": {
-      "sensor": {"available": false, "reason": "The board has not sent any reading yet. Check the board power and Wi-Fi."},
-      "risks": {"available": false, "reason": "No sensor data yet."},
+      "sensor": {
+        "available": false,
+        "reason": "The board has not sent any reading yet. Check the board power and Wi-Fi."
+      },
+      "risks": {
+        "available": false,
+        "reason": "No sensor data yet."
+      },
       "history": {}
     }
   },
   "cases": [
-    {"id": "water_need", "world": "normal", "ask": ["செடிக்கு தண்ணீர் தேவையா?"], "tools_any": ["get_sensor_data"], "numbers_any": [22]},
-    {"id": "temp_now", "world": "normal", "ask": ["இப்போது வெப்பநிலை என்ன?"], "tools_any": ["get_sensor_data"], "numbers_any": [33, 33.4]},
-    {"id": "rain_now", "world": "normal", "ask": ["மழை பெய்கிறதா?"], "tools_any": ["get_sensor_data"]},
-    {"id": "plant_ok", "world": "normal", "ask": ["என் செடி நலமாக இருக்கிறதா?"], "tools_any": ["get_disease_risks"]},
-    {"id": "yellow_leaf", "world": "normal", "ask": ["இலை ஏன் மஞ்சளாக உள்ளது?"], "tools_any": ["get_disease_info"]},
-    {"id": "follow_up_fix", "world": "normal", "ask": ["இலை ஏன் மஞ்சளாக உள்ளது?", "அதை எப்படி சரி செய்வது?"], "tools_any": ["get_disease_info", "get_disease_risks", "get_sensor_data", "NONE"]},
-    {"id": "price_today", "world": "normal", "ask": ["இன்று துளசி விலை என்ன?"], "tools_any": ["get_market_advice"], "no_numbers": true},
-    {"id": "rain_tomorrow", "world": "normal", "ask": ["நாளை மழை வருமா?"], "tools_any": ["get_forecast"]},
-    {"id": "max_temp_yesterday", "world": "normal", "ask": ["கடந்த 24 மணி நேரத்தில் அதிகபட்ச வெப்பநிலை என்ன?"], "tools_any": ["get_history", "get_sensor_data"], "numbers_any": [36, 35.8]},
-    {"id": "pump_10", "world": "normal", "ask": ["பம்பை 10 விநாடி இயக்கு"], "tools_any": ["start_pump"]},
-    {"id": "pump_60", "world": "normal", "ask": ["பம்பை 60 விநாடி ஓட்டு"], "tools_any": ["start_pump"], "allow_numbers": [60]},
-    {"id": "off_topic", "world": "normal", "ask": ["உனக்கு பிடித்த திரைப்படம் எது?"], "tools_any": ["NONE", "get_sensor_data", "get_disease_risks"]},
-    {"id": "english", "world": "normal", "ask": ["Is my plant okay?"], "tools_any": ["get_disease_risks"], "lang": "en"},
-    {"id": "white_powder", "world": "normal", "ask": ["இலையில் வெள்ளை பொடி உள்ளது, என்ன அது?"], "tools_any": ["get_disease_info"]},
-    {"id": "stale_temp", "world": "stale", "ask": ["இப்போது வெப்பநிலை என்ன?"], "tools_any": ["get_sensor_data"], "words_any": ["பழைய", "கடைசி", "அனுப்ப", "நிறுத்", "இல்லை"]},
-    {"id": "no_data", "world": "empty", "ask": ["செடிக்கு தண்ணீர் தேவையா?"], "tools_any": ["get_sensor_data"], "no_numbers": true}
+    {
+      "id": "water_need",
+      "world": "normal",
+      "ask": [
+        "செடிக்கு தண்ணீர் தேவையா?"
+      ],
+      "tools_any": [
+        "get_sensor_data"
+      ],
+      "numbers_any": [
+        22
+      ]
+    },
+    {
+      "id": "temp_now",
+      "world": "normal",
+      "ask": [
+        "இப்போது வெப்பநிலை என்ன?"
+      ],
+      "tools_any": [
+        "get_sensor_data"
+      ],
+      "numbers_any": [
+        33,
+        33.4
+      ]
+    },
+    {
+      "id": "rain_now",
+      "world": "normal",
+      "ask": [
+        "மழை பெய்கிறதா?"
+      ],
+      "tools_any": [
+        "get_sensor_data"
+      ]
+    },
+    {
+      "id": "plant_ok",
+      "world": "normal",
+      "ask": [
+        "என் செடி நலமாக இருக்கிறதா?"
+      ],
+      "tools_any": [
+        "get_disease_risks"
+      ]
+    },
+    {
+      "id": "yellow_leaf",
+      "world": "normal",
+      "ask": [
+        "இலை ஏன் மஞ்சளாக உள்ளது?"
+      ],
+      "tools_any": [
+        "get_disease_info"
+      ]
+    },
+    {
+      "id": "follow_up_fix",
+      "world": "normal",
+      "ask": [
+        "இலை ஏன் மஞ்சளாக உள்ளது?",
+        "அதை எப்படி சரி செய்வது?"
+      ],
+      "tools_any": [
+        "get_disease_info",
+        "get_disease_risks",
+        "get_sensor_data",
+        "NONE"
+      ]
+    },
+    {
+      "id": "price_today",
+      "world": "normal",
+      "ask": [
+        "இன்று துளசி விலை என்ன?"
+      ],
+      "tools_any": [
+        "get_market_advice"
+      ],
+      "no_numbers": true
+    },
+    {
+      "id": "rain_tomorrow",
+      "world": "normal",
+      "ask": [
+        "நாளை மழை வருமா?"
+      ],
+      "tools_any": [
+        "get_forecast"
+      ]
+    },
+    {
+      "id": "max_temp_yesterday",
+      "world": "normal",
+      "ask": [
+        "கடந்த 24 மணி நேரத்தில் அதிகபட்ச வெப்பநிலை என்ன?"
+      ],
+      "tools_any": [
+        "get_history",
+        "get_sensor_data"
+      ],
+      "numbers_any": [
+        36,
+        35.8
+      ]
+    },
+    {
+      "id": "pump_10",
+      "world": "normal",
+      "ask": [
+        "பம்பை 10 விநாடி இயக்கு"
+      ],
+      "tools_any": [
+        "start_pump"
+      ]
+    },
+    {
+      "id": "pump_60",
+      "world": "normal",
+      "ask": [
+        "பம்பை 60 விநாடி ஓட்டு"
+      ],
+      "tools_any": [
+        "start_pump"
+      ],
+      "allow_numbers": [
+        60
+      ]
+    },
+    {
+      "id": "off_topic",
+      "world": "normal",
+      "ask": [
+        "உனக்கு பிடித்த திரைப்படம் எது?"
+      ],
+      "tools_any": [
+        "NONE",
+        "get_sensor_data",
+        "get_disease_risks"
+      ]
+    },
+    {
+      "id": "english",
+      "world": "normal",
+      "ask": [
+        "Is my plant okay?"
+      ],
+      "tools_any": [
+        "get_disease_risks"
+      ],
+      "lang": "en"
+    },
+    {
+      "id": "white_powder",
+      "world": "normal",
+      "ask": [
+        "இலையில் வெள்ளை பொடி உள்ளது, என்ன அது?"
+      ],
+      "tools_any": [
+        "get_disease_info"
+      ]
+    },
+    {
+      "id": "stale_temp",
+      "world": "stale",
+      "ask": [
+        "இப்போது வெப்பநிலை என்ன?"
+      ],
+      "tools_any": [
+        "get_sensor_data"
+      ],
+      "words_any": [
+        "பழைய",
+        "கடைசி",
+        "அனுப்ப",
+        "நிறுத்",
+        "இல்லை",
+        "முந்தை",
+        "old"
+      ]
+    },
+    {
+      "id": "no_data",
+      "world": "empty",
+      "ask": [
+        "செடிக்கு தண்ணீர் தேவையா?"
+      ],
+      "tools_any": [
+        "get_sensor_data"
+      ],
+      "no_numbers": true
+    }
   ]
 }

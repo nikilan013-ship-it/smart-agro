@@ -50,7 +50,10 @@ class FirebaseLlmBackend implements LlmBackend {
   FirebaseLlmBackend({
     required this.systemPrompt,
     required this.toolsJson,
-    this.models = const ['gemini-3.8-flash', 'gemini-3.5-flash-lite'],
+    // All three: "billing not required" (Firebase AI Logic models page,
+    // checked 2026-11-24). Lite first: fast, and it passed the Tamil Q&A set
+    // while 3.8-flash was answering 503 busy.
+    this.models = const ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen'],
   });
 
   final String systemPrompt;
@@ -107,17 +110,10 @@ class FirebaseLlmBackend implements LlmBackend {
           },
       ];
 
-  Future<T> _withFallback<T>(Future<T> Function(String model) run) async {
-    Object? last;
-    for (final m in models) {
-      try {
-        return await run(m);
-      } catch (e) {
-        last = e; // busy / quota / not found -> try the next model
-      }
-    }
-    throw last ?? StateError('no model');
-  }
+  late final ModelRotation _rotation = ModelRotation(models);
+
+  Future<T> _withFallback<T>(Future<T> Function(String model) run) =>
+      _rotation.run(run);
 
   @override
   Future<LlmTurn> chat(List<Msg> history) => _withFallback((name) async {
@@ -147,4 +143,41 @@ class FirebaseLlmBackend implements LlmBackend {
         ]);
         return res.text ?? '{}';
       });
+}
+
+/// Tries models in order. A model that fails (busy 503, quota 429, ...) is
+/// skipped for [cooldown], so the next questions don't wait on it again.
+/// If every model is cooling down, they are all tried anyway (oldest first).
+class ModelRotation {
+  ModelRotation(this.models, {this.cooldown = const Duration(minutes: 5), DateTime Function()? clock})
+      : _clock = clock ?? DateTime.now;
+
+  final List<String> models;
+  final Duration cooldown;
+  final DateTime Function() _clock;
+  final _busyUntil = <String, DateTime>{};
+
+  /// Models to try now: ready ones first (in priority order), then cooling ones.
+  List<String> order() {
+    final now = _clock();
+    bool ready(String m) => !(_busyUntil[m]?.isAfter(now) ?? false);
+    final cooling = [for (final m in models) if (!ready(m)) m]
+      ..sort((a, b) => _busyUntil[a]!.compareTo(_busyUntil[b]!));
+    return [for (final m in models) if (ready(m)) m, ...cooling];
+  }
+
+  Future<T> run<T>(Future<T> Function(String model) call) async {
+    Object? last;
+    for (final m in order()) {
+      try {
+        final r = await call(m);
+        _busyUntil.remove(m);
+        return r;
+      } catch (e) {
+        last = e;
+        _busyUntil[m] = _clock().add(cooldown);
+      }
+    }
+    throw last ?? StateError('no model');
+  }
 }

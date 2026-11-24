@@ -20,7 +20,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 J = ROOT / "shared" / "jarvis"
-MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]  # same order as the app
 API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
 NUM = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?")
 
@@ -144,7 +144,8 @@ def main():
         world = qa["worlds"][case["world"]]
         contents, facts, used, reply, model = [], [], [], "", "?"
         for q in case["ask"]:
-            contents.append({"role": "user", "parts": [{"text": q}]})
+            tagged = q if re.search(r"[஀-௿]", q) else q + "\n[Reply in English]"  # same as the app
+            contents.append({"role": "user", "parts": [{"text": tagged}]})
             facts.append(q)
             used_now = []
             for _ in range(5):

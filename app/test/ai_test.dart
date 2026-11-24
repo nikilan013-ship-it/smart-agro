@@ -77,6 +77,7 @@ Uint8List blurryJpeg() {
 }
 
 void main() {
+  rotationTests();
   group('shared Jarvis files', () {
     test('app assets are identical to shared/jarvis', () {
       expect(File('assets/jarvis_prompt.md').readAsStringSync(),
@@ -295,6 +296,30 @@ void main() {
     test('no AI backend -> offline status (sensor tab still works)', () async {
       final r = await DiseaseFinder(backend: null, rulesDoc: rulesDoc).analyze(sharpJpeg(), data(latest: live));
       expect(r.status, 'offline');
+    });
+  });
+}
+
+void rotationTests() {
+  group('model rotation', () {
+    test('busy model is skipped for 5 min, then tried again', () async {
+      var now = DateTime(2026, 11, 25, 2);
+      final r = ModelRotation(['a', 'b', 'c'], clock: () => now);
+      final tried = <String>[];
+      final out = await r.run((m) async {
+        tried.add(m);
+        if (m == 'a') throw Exception('503');
+        return m;
+      });
+      expect(out, 'b');
+      expect(tried, ['a', 'b']);
+      expect(r.order(), ['b', 'c', 'a']); // a cooling down, tried last
+      now = now.add(const Duration(minutes: 6));
+      expect(r.order(), ['a', 'b', 'c']); // back in priority order
+    });
+    test('all fail -> error, so Jarvis falls back to offline', () async {
+      final r = ModelRotation(['a', 'b']);
+      expect(() => r.run<String>((m) async => throw Exception('busy')), throwsException);
     });
   });
 }

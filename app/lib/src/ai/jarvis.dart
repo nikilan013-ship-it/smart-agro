@@ -32,7 +32,9 @@ class Jarvis {
     if (b == null) return _offline(question, tools);
 
     final start = history.length;
-    history.add(Msg.user(question));
+    // Gemini sometimes answers Tamil to an English question: tag it.
+    final english = !RegExp(r'[஀-௿]').hasMatch(question);
+    history.add(Msg.user(english ? '$question\n[Reply in English]' : question));
     _facts.add(question);
     final used = <String>[];
     var corrected = false;
