@@ -24,6 +24,14 @@
 - You get "… ஆக இருக்கலாம்" + confidence % + what to do, spoken in Tamil.
 - Blurry photo → it asks you to retake (that is correct behaviour).
 
+## 4b. New features added overnight (2 min each)
+- **AI report** — Home tab, top-right button "AI அறிக்கை": a short Tamil report from real data + speak button.
+- **Market** tab — type YOUR local tulsi price, yield and cost → profit/loss, what-if price slider,
+  and the harvest planner (pick planting date → next harvest day, TNAU 90 / 75 days).
+- **Community map** — More tab → சமூகம்: map of Tamil Nadu with SAMPLE growers (clearly marked sample).
+- **Jarvis top line** now shows which Gemini model is connected, e.g. "(gemini-3.5-flash-lite)".
+  The app picks a working model by itself when it opens; if one is busy it switches.
+
 ## 5. Only if Jarvis shows "offline answer": finish App Check (3 min)
 1. https://console.firebase.google.com/project/smart-agro-10ae4/appcheck → tab **Apps**.
 2. Row **Smart Agro** → **Register** → **Play Integrity** → if it asks for SHA-256, paste:
