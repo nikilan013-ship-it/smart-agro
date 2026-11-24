@@ -45,6 +45,7 @@
 - firebase MCP server timed out at start (2026-11-24); CLI via npx works.
 - HARDWARE 2026-11-24: NodeMCU 1.0 (ESP-12E, CH340 on COM8) flashed; Wi-Fi changed via setup hotspot (worked); signs in over verified HTTPS; DHT11 on D4 (owner's sensor; setting SMART_AGRO_DHT_TYPE in board_pins.h) → readings reach Firebase latest + history (checked). DHT11 caps ~90 % RH → fungal alerts may not fire; DHT22 recommended for exhibition.
 - DONE 2026-11-24: soil calibration on owner's capacitive sensor (3.3 V): dry 803 / wet 313 (kDefaultSoilCal); firmware logs `[soil] raw N` to serial only. P9: relay active-LOW check on real module.
+- OWNER 2026-11-24: rain sensor (D5) is for "is it raining or not" → app/Jarvis show it as Rain yes/no (field stays leaf_wet for now; rename only with owner OK).
 - Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
 - data.gov.in resource ID + tulsi availability unverified → P7.
