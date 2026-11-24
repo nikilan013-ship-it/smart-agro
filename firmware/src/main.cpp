@@ -29,13 +29,23 @@
 #include "safety_config.h"
 #include "sensor_logic.h"
 
-#if __has_include("secrets.h")
+#include "setup_portal.h"
+#include "wifi_config.h"
+
+// SMART_AGRO_EXAMPLE_SECRETS: build check with fake values (used by Claude/CI).
+#if __has_include("secrets.h") && !defined(SMART_AGRO_EXAMPLE_SECRETS)
 #include "secrets.h"
 #else
 // Lets the code build before the owner fills in real values. It will not connect.
-#warning "secrets.h missing: building with FAKE values from secrets.h.example"
+#warning "Building with FAKE values from secrets.h.example"
 #include "secrets.h.example"
 #endif
+
+#ifndef SETUP_AP_PASSWORD
+#error "Add this line to firmware/include/secrets.h:  #define SETUP_AP_PASSWORD \"choose-8+-letters\""
+#endif
+static_assert(sizeof(SETUP_AP_PASSWORD) - 1 >= 8 && sizeof(SETUP_AP_PASSWORD) - 1 <= 63,
+              "SETUP_AP_PASSWORD must be 8 to 63 characters");
 
 #ifdef SMART_AGRO_ESP32
 // The ESP32 build is only for the Wokwi simulator, which has its own open Wi-Fi.
@@ -66,6 +76,10 @@ bool seededLastId = false;
 uint32_t lastWetMs = 0, lastCmdMs = 0, lastSensorMs = 0, lastWifiTryMs = 0;
 uint32_t runStartedMs = 0;
 String runningId;
+
+portal::Saved savedNet;           // network saved from the setup page (board flash)
+wificfg::Creds wifiCreds;         // network in use (saved one, else secrets.h)
+wificfg::PortalTrigger setupTrigger;
 
 // ---------- relay ----------
 void writeRelay(bool on) {
@@ -272,8 +286,24 @@ void sendSensors() {
 // ---------- Wi-Fi ----------
 void startWifi() {
   WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WiFi.begin(wifiCreds.ssid, wifiCreds.pass);
   lastWifiTryMs = millis();
+}
+
+void chooseWifi() {
+  portal::loadSaved(savedNet);
+  wifiCreds = wificfg::choose(savedNet.ok, savedNet.ssid, savedNet.pass, WIFI_SSID, WIFI_PASSWORD);
+  Serial.printf("[wifi] using %s network: %s\n",
+                wifiCreds.fromSaved ? "saved" : "secrets.h", wifiCreds.ssid);  // name only
+}
+
+void pumpOffNow(uint32_t now, const char* why) {
+  if (pumpCtl.isOn()) {
+    pumpCtl.forceOff(now);
+    Serial.printf("[pump] OFF: %s\n", why);
+  }
+  guardArmed = false;
+  writeRelay(false);
 }
 
 // ---------- setup / loop ----------
@@ -286,9 +316,13 @@ void setup() {
   Serial.begin(115200);
   Serial.println("\n[boot] Smart Agro firmware, pump OFF");
   pinMode(PIN_RAIN, INPUT);
+  pinMode(PIN_SETUP_BTN, INPUT_PULLUP);
   dht.begin();
   guardTicker.attach_ms(100, guardCheck);
   configTime(0, 0, "pool.ntp.org", "time.google.com");  // UTC
+  WiFi.persistent(false);  // we store Wi-Fi ourselves (setup page), not the SDK
+  portal::beginStorage();
+  chooseWifi();
   startWifi();
 }
 
@@ -305,14 +339,29 @@ void loop() {
   // Keep the pin in sync; the guard may already have switched it OFF.
   writeRelay(pumpCtl.isOn() && guardArmed);
 
-  // 2. Wi-Fi lost -> pump OFF immediately, retry connection.
-  if (WiFi.status() != WL_CONNECTED) {
-    if (pumpCtl.isOn()) {
-      pumpCtl.forceOff(now);
-      guardArmed = false;
-      writeRelay(false);
-      Serial.println("[pump] OFF: Wi-Fi lost");
+  // 2. Wi-Fi setup hotspot: pump OFF, no commands, nothing else runs.
+  if (portal::active()) {
+    pumpOffNow(now, "setup mode");
+    portal::loop();
+    if (!portal::active()) {  // closed after 5 min idle -> try Wi-Fi again
+      setupTrigger.reset(millis());
+      chooseWifi();
+      startWifi();
     }
+    delay(2);
+    return;
+  }
+  bool wifiUp = WiFi.status() == WL_CONNECTED;
+  if (setupTrigger.update(digitalRead(PIN_SETUP_BTN) == LOW, wifiUp, now)) {
+    pumpOffNow(now, "setup mode");
+    loggedIn = false;
+    portal::begin(wifiCreds.ssid, SETUP_AP_PASSWORD);
+    return;
+  }
+
+  // 3. Wi-Fi lost -> pump OFF immediately, retry connection.
+  if (!wifiUp) {
+    pumpOffNow(now, "Wi-Fi lost");
     loggedIn = false;
     if (now - lastWifiTryMs >= kWifiRetryMs) startWifi();
     delay(10);

@@ -33,6 +33,7 @@
   - Python venv will live OUTSIDE the synced folder (UV_PROJECT_ENVIRONMENT under %LOCALAPPDATA%\smart-agro).
 
 ## Open items (carry forward)
+- OWNER: fix DEVICE_EMAIL (match Firebase Auth device user) in .env + secrets.h; add `#define SETUP_AP_PASSWORD "..."` to secrets.h (real build fails without it, by design).
 - OWNER: create accounts + fill .env / secrets.h (docs/ACCOUNTS.md) — needed by P3.
 - OWNER: Tamil text review by a native speaker before exhibition.
 - OWNER (optional): delete 2 old Flutter zips in Downloads (~1.9 GB; C: has ~5.5 GB free).
@@ -63,6 +64,12 @@
   - Build dirs moved out of synced folder (%LOCALAPPDATA%\smart-agro\pio).
   - Hook added: PostToolUse Edit|Write on firmware lib/src/test → scripts/hook-pio-test.sh runs `pio test -e native` (verified it fires).
   - docs/HARDWARE.md: wiring, Firebase device paths, commands, gaps.
+- [x] P2b Wi-Fi setup hotspot (owner request) — DONE 2026-11-24 (branch p2b-wifi-setup)
+  - Hold FLASH 3 s or 2 min offline → AP "SmartAgro-Setup" (password SETUP_AP_PASSWORD in secrets.h) → http://192.168.4.1 → try new Wi-Fi 20 s → save to LittleFS + restart, else keep old. Forget button. Pump OFF while open; closes after 5 min idle.
+  - No new libraries (ESP8266 core WebServer/DNSServer/LittleFS). Flash layout pinned: eagle.flash.4m1m.ld.
+  - lib/wifi_config: validation, saved-vs-default choice, trigger timing, HTML escaping (Wi-Fi names are untrusted) — 8 tests. Total native: 28/28 PASS.
+  - Build (fake secrets): RAM 40.2 %, Flash 45.1 %. Portal itself untested until real board (checklist in docs/HARDWARE.md).
+  - Keys check 2026-11-24: .env + secrets.h filled; Gemini key works (HTTP 200, new "AQ." key style); Firebase key/URL consistent; DEVICE_EMAIL still example → device login INVALID_LOGIN_CREDENTIALS (owner fixing).
 - [ ] P3 Digital twin + Firebase layout + security rules
 - [ ] P4 App shell + dashboard + history graphs
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)

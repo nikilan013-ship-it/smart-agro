@@ -27,6 +27,36 @@ commands older than **60 s** ignored. Two layers enforce the 20 s:
 Wi-Fi lost → pump OFF at once. A reboot never repeats a command (last id is read back
 from Firebase before any command is accepted).
 
+## Change Wi-Fi without re-uploading (setup hotspot)
+
+First boot uses `WIFI_SSID` / `WIFI_PASSWORD` from `secrets.h`. To change network later:
+
+1. Start setup mode: **hold the FLASH button 3 s** while the board runs, or just wait —
+   it starts by itself if no Wi-Fi works for **2 minutes**.
+2. On your phone, join Wi-Fi **`SmartAgro-Setup`** (password = `SETUP_AP_PASSWORD` in `secrets.h`).
+3. Open **http://192.168.4.1** (many phones open it by themselves).
+4. Pick or type the new network + password → **Try & Save**.
+   - Works → saved in the board's flash memory, board restarts on the new network.
+   - Fails → "old network kept", nothing changes.
+5. **Forget saved Wi-Fi** → back to the `secrets.h` network.
+
+Notes: only 2.4 GHz Wi-Fi. **Pump is OFF** and pump commands are ignored while setup mode is
+open. Setup mode closes after 5 min with no activity. Saved Wi-Fi is NOT written to
+`secrets.h`; it lives in the board (LittleFS file `/wifi.json`).
+Don't hold FLASH while pressing RESET (that is upload mode).
+
+### Real-board test checklist (P9 — no simulator supports the ESP8266)
+- [ ] Hold FLASH 3 s → serial shows `[setup] hotspot SmartAgro-Setup open`.
+- [ ] Phone joins with the password; a wrong password is rejected.
+- [ ] Page shows current network name, never a password.
+- [ ] Wrong password for the new Wi-Fi → "Could not connect… old network kept"; after 5 min idle
+      it reconnects to the old network.
+- [ ] Correct new Wi-Fi → "Connected and saved", restart, serial shows `using saved network`.
+- [ ] Power off/on → still uses the saved network.
+- [ ] Forget → restart, serial shows `using secrets.h network`.
+- [ ] Router off for 2 min → hotspot opens by itself.
+- [ ] Send a pump command while the hotspot is open → pump stays OFF.
+
 ## Firebase paths used by the device (final layout + security rules in P3)
 
 | Path | Who writes | Content |

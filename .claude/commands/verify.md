@@ -14,7 +14,9 @@ part whose folder or config is missing — never pretend it passed.
 2. Firmware logic: if `firmware/platformio.ini` exists → `pio test -e native` (from `firmware/`).
    (g++ = WinLibs; if not on PATH, prepend
    `%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin`.)
-2b. Firmware build: `pio run -e nodemcuv2` (from `firmware/`) → must say SUCCESS; report RAM/Flash %.
+2b. Firmware build: `pio run -e nodemcuv2` (from `firmware/`) with env
+   `PLATFORMIO_BUILD_FLAGS=-DSMART_AGRO_EXAMPLE_SECRETS` (fake secrets, so the check never
+   depends on the owner's secrets.h) → must say SUCCESS; report RAM/Flash %.
 2c. Firmware simulator: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sim-firmware.ps1`
    → last line must be `SIM OK (0 failed checks)`.
 3. Shared data: if `shared/*.json` exist → check every file parses as JSON.

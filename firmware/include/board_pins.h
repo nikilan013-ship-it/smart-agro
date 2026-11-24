@@ -7,11 +7,15 @@ constexpr uint8_t PIN_DHT = 15;
 constexpr uint8_t PIN_SOIL = 34;   // ADC1 (12-bit, scaled to 0..1023 in code)
 constexpr uint8_t PIN_RAIN = 27;
 constexpr uint8_t PIN_RELAY = 26;
+constexpr uint8_t PIN_SETUP_BTN = 0;  // BOOT button
 #else
 constexpr uint8_t PIN_DHT = D4;    // GPIO2, 10k pull-up to 3.3 V (also a boot pin: pull-up is OK)
 constexpr uint8_t PIN_SOIL = A0;   // only analog pin on the NodeMCU
 constexpr uint8_t PIN_RAIN = D5;   // GPIO14, rain board digital out (LOW = wet)
 constexpr uint8_t PIN_RELAY = D1;  // GPIO5, safe at boot (no boot glitch)
+// On-board FLASH button (GPIO0). Hold 3 s while running -> Wi-Fi setup hotspot.
+// (Holding it while pressing RESET enters upload mode instead — don't do that.)
+constexpr uint8_t PIN_SETUP_BTN = D3;
 #endif
 
 // Most cheap relay modules switch ON when the input is LOW.
