@@ -14,6 +14,7 @@
     gemini-skills@gemini-skills 2.8.0 (google-gemini/gemini-skills, Apache-2.0; skills only),
     firebase@firebase 1.1.0 (firebase/agent-skills, Apache-2.0/MIT; MCP: `npx -y firebase-tools@15.32.1 mcp`),
     ui-ux-pro-max@ui-ux-pro-max-skill 2.15.0 (MIT; no hooks).
+  - 2026-11-24 owner asked for emilkowalski/skills (MIT, 20 text-only skills, no hooks/scripts). Copied only the 2 that fit a Flutter app into .claude/skills (with LICENSE): break-ui (+CATALOG.md, worst-case data stress test) and emil-design-eng (UI polish). Rest are React web / Expo / Swift / Sonner → not installed. taste-skill (Leonxlnx, MIT) NOT installed: websites only + always-on Stop hook running node.
   - Skipped: wokwi skills (ESP32/ESP-IDF only, needs token), caveman + ponytail (always-on hooks that change answer style), unvetted community Flutter/Arduino skills.
 - [x] S4 Skills visibility test — SKILLS OK 2026-11-24: all plugin skills visible in session (example-skills, document-skills, dart-flutter, gemini-skills, firebase, ui-ux-pro-max).
   - MCP servers failed at load: dart-mcp-server (app started before Flutter was on PATH -> restart Claude app), firebase (first-run npx timeout; firebase-tools 15.32.1 now cached). Re-check after app restart.
@@ -51,7 +52,7 @@
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
 - data.gov.in resource ID + tulsi availability unverified → P7.
 
-**Next item: P4 — app shell + dashboard + history graphs + AI quick report (run /phase P4, plan only, wait for GO).**
+**Next item: P4a phone test (owner: USB debugging → flutter run), then P4b AI quick report (plan shown; wait for GO).**
 
 ## Phases
 - [x] P1 Disease JSON + rule engine + tests — DONE 2026-11-24 (branch p1-disease-engine)
@@ -92,7 +93,22 @@
   - DHT11 (owner's sensor) on D4 via SMART_AGRO_DHT_TYPE; soil cal dry 803 / wet 313; rain DO on D5; relay VCC on **VV** (VIN gives no 5 V), OFF = pin released.
   - Proven live: readings in Firebase latest + history; pump 5 s with water → done; 2nd cmd → refused:cooldown; Wi-Fi setup hotspot works (B7 pass).
   - Tools: twin/tools/send_test_pump.py N (one test command as test owner).
-- [ ] P4 App shell + dashboard + history graphs + AI "quick report" (owner 2026-11-24: Gemini analyses 24 h/7 d data + risks → short Tamil report, numbers from data only)
+- [ ] P4 App shell + dashboard + history graphs + AI "quick report" (owner 2026-11-24: Gemini analyses 24 h/7 d data + risks → short Tamil report, numbers from data only). Split by owner: P4a then P4b.
+  - [x] P4a App shell + dashboard + graphs — 2026-11-24 (branch p4a-app-shell). Pump button NOT added (owner chose GO P4a; pump control waits for Jarvis P5).
+    - app/ (Flutter 3.50.1, Android only, org com.smartagro, package com.smartagro.smart_agro). Deps: firebase_core 5.2.0, firebase_auth 7.1.0, firebase_database 13.1.0 (BSD-3), fl_chart 1.3.1 (MIT), material_ui (flutter.dev, BSD-3; Flutter 3.50 template — has its own GlobalMaterialLocalizations incl. Tamil, so no flutter_localizations), agro_engine (path).
+    - Firebase Android app registered in owner's project by scripts/app_firebase_config.py → writes app/lib/firebase_options.dart (gitignored; rerun on fresh checkout). No google-services plugin needed.
+    - Screens: login (owner email/password), bottom tabs Home/Jarvis/Camera/Market/More (others "coming soon Pn"), More = language switch (Tamil default) + sign out.
+    - Dashboard: live latest (temp, humidity, soil, Rain yes/no, pump on/off + last pump_result), "Live · N min ago" / "Board not sending" (>180 s), risk alerts from shared rules (asset copy; test checks identical) with "risk alert, not diagnosis", 24 h (15-min avg) / 7 d (hourly avg) graphs with gaps, min/avg/max + rain hours. Reads readings only by time range (72 h at start, 7 d only when picked).
+    - Tests: flutter test 19/19 PASS (data/stats/NaN-safe/6 engine scenarios = P1 results; 4 widget tests with fake repo). Mutation (stale > → >=) caught. flutter analyze clean.
+    - Hook: PostToolUse → scripts/hook-flutter-analyze.sh (dart analyze on app/lib|test edits), tested by hand.
+    - UI redesign (owner asked "/taste" → not installed; used ui-ux-pro-max design system "Organic Biophilic"): theme tokens in app/lib/src/ui/theme.dart (green #15803D, gold #A16207, bg #F0FDF4, 20 px cards, light + dark follow phone). Font = Android system (Roboto + Noto Sans Tamil; Fira from the skill has no Tamil). Hero header (plant, live pill, risk summary), tinted stat tiles, pump chip, risk cards with level text chip (not colour only), curved gradient chart + tooltips, polished login + "coming soon" pages + More/settings.
+    - Small-phone test (360 dp, Tamil, dark) caught 2 text overflows → fixed. flutter test 20/20 PASS, analyze clean. Analyze hook fired live during edits (works).
+    - Android: label "Smart Agro", INTERNET permission added (release manifest lacked it), adaptive leaf icon (vector, Material "eco" Apache-2.0; old Android <8 keeps Flutter PNG). NDK 28.2.13676358 installed via `android sdk install` (sdkmanager.bat breaks on ';'); C: ~6.5 GB free after.
+    - Design review with frontend-design (Anthropic) 2026-11-24: removed "AI-made" tells (identical rounded card kit, gradient hero, Tailwind stock greens, middle-dot meta text, repeated "no risk"). New: subject palette (leaf #2E6B3F, band #1E4A2B, paper #F2F5F0, turmeric #B8860B, soil, sky), one bold element = flat leaf band with a pulli-kolam lattice (KolamPainter) + plain Tamil plant sentence; readings + pump in one divided instrument panel; light tabular numbers; quiet risk line. Login uses the same band. Tests 20/20, analyze clean. taste-skill checked and NOT installed (websites only, always-on Stop hook).
+    - break-ui audit (2026-11-24): fixtures in app/lib/src/dev/fixtures.dart (demo/worst/empty/one/week, enter via SensorRepo), dev-only toggle `flutter run --dart-define=FIXTURE=worst` (ignored in release), regression test test/break_ui_test.dart (5 fixtures x 320dp/200%/ta/dark + en + 412dp, shell tabs, login). Fixed: pump row + risk title overflow at 200% Tamil, stale board showed pump ON (now "last known", dimmed, pump unknown), "4320 min" -> "3 days", raw pump codes -> words, "sensor problem" before first data -> "waiting", single reading invisible on chart -> dot, risk engine re-ran on every rebuild -> cached. Decision kept: advice is Tamil-only in English mode (rules have no advice_en; add in P5).
+    - unslop (heydamir, CC-BY-4.0; text files only copied to .claude/skills/unslop, scripts not installed) polish mode: 4 px spacing grid, icons muted + one outlined set, no 700 weights, status pills -> dot + text, muted tabular chart axes, no trailing periods on one-line labels, login error now says no-internet / too-many-tries instead of always "check password". Tests 41/41, analyze clean.
+    - Release APK signed with the DEBUG key (Flutter template) — fine for side-loading at the exhibition; real signing key only if Play Store later.
+    - NOT yet tested on the owner's phone (needs USB debugging). AI report = P4b (needs App Check debug token + AI Logic enabled in console).
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion
 - [ ] P7 Market + news + profit/loss

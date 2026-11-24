@@ -26,8 +26,10 @@ part whose folder or config is missing — never pretend it passed.
 3. Shared data: if `shared/*.json` exist → check every file (and `database.rules.json`,
    `firebase.json`) parses as JSON.
 4. App: if `app/pubspec.yaml` exists → `flutter analyze` then `flutter test` (from `app/`).
+   If `app/lib/firebase_options.dart` is missing, first run `python scripts/app_firebase_config.py`
+   (gitignored, generated from the owner's Firebase project).
 5. Secrets guard: `git status --porcelain` must not show `.env`, `secrets.h`,
-   `google-services.json`; and grep tracked files for obvious keys (e.g. `AIza`, `AAAA`
+   `google-services.json`, `app/lib/firebase_options.dart`; and grep tracked files for obvious keys (e.g. `AIza`, `AAAA`
    bot-token patterns). Report file names only, never print a secret.
 
 Then print a short table: check | command | PASS / FAIL / SKIPPED, followed by the first

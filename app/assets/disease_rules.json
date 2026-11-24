@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "notes": "Risk alerts only, never a diagnosis. Thresholds: docs/SOURCES.md. Spec: shared/ENGINE_SPEC.md. Tamil text needs native-speaker review.",
+  "engine": {
+    "max_gap_minutes": 15,
+    "current_max_age_minutes": 30,
+    "min_coverage": 0.5,
+    "soil_dry_pct": 30,
+    "soil_wet_pct": 80,
+    "stuck_hours": 6,
+    "valid_ranges": {
+      "temp_c": [-10, 60],
+      "humidity_pct": [0, 100],
+      "soil_pct": [0, 100]
+    },
+    "sensor_fault": {
+      "watch": ["temp_c", "humidity_pct", "soil_moisture_pct", "leaf_wet"],
+      "stuck": ["temp_c_stuck", "humidity_pct_stuck"],
+      "name_en": "Sensor problem",
+      "name_ta": "சென்சார் கோளாறு",
+      "advice_en": "A sensor is not sending good data. Check its wiring and power. Alerts that need it are paused.",
+      "advice_ta": "சென்சாரிலிருந்து சரியான தகவல் வரவில்லை. இணைப்பைச் சரிபார்க்கவும்."
+    }
+  },
+  "rules": [
+    {
+      "id": "downy_mildew",
+      "name_en": "Downy mildew",
+      "name_ta": "அடிச்சாம்பல் நோய்",
+      "kind": "oomycete",
+      "confidence": "H*",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "leaf_wet_hours_24h", "op": ">=", "value": 4, "weight": 2 },
+        { "feature": "hours_rh95_24h", "op": ">=", "value": 7.5, "weight": 2 },
+        { "feature": "avg_temp_24h", "op": "between", "value": [10, 25], "weight": 1 }
+      ],
+      "levels": { "medium": 3, "high": 5 },
+      "cause": "A water mould (Peronospora) that needs wet leaves to infect and very humid nights to make spores.",
+      "spread": "Spores blow in the air and splash between leaves; spreads fast in cool, humid weather.",
+      "effect": "Yellow patches on top of leaves, grey-purple fuzz underneath; leaves drop.",
+      "organic_cure": [
+        "Give airflow at night (space plants, a small fan helps)",
+        "Water the soil in the morning, not the leaves",
+        "Remove spotted leaves and keep them away from the plant",
+        "If it spreads, ask a local agriculture officer"
+      ],
+      "advice_ta": "இரவில் காற்றோட்டம் கொடுங்கள். காலையில் வேரில் மட்டும் தண்ணீர் ஊற்றுங்கள்.",
+      "source": "docs/SOURCES.md#downy_mildew"
+    },
+    {
+      "id": "botrytis",
+      "name_en": "Grey mould (Botrytis)",
+      "name_ta": "சாம்பல் பூஞ்சை அழுகல்",
+      "kind": "fungal",
+      "confidence": "M",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "hours_rh90_24h", "op": ">=", "value": 8, "weight": 1 },
+        { "feature": "leaf_wet_hours_24h", "op": ">=", "value": 8, "weight": 1 },
+        { "feature": "avg_temp_24h", "op": "between", "value": [15, 25], "weight": 1 }
+      ],
+      "levels": { "medium": 2, "high": 3 },
+      "cause": "The Botrytis fungus, which grows on soft or damaged tissue in cool, very humid air.",
+      "spread": "Spores in the air; needs several hours of wet leaves or humidity above 90%.",
+      "effect": "Soft brown rot with grey fuzzy growth on leaves and stems.",
+      "organic_cure": [
+        "Remove dead, soft or rotting parts",
+        "Improve airflow and reduce watering",
+        "If it spreads, ask a local agriculture officer"
+      ],
+      "advice_ta": "அழுகிய இலைகளை அகற்றுங்கள். தண்ணீரைக் குறையுங்கள்.",
+      "source": "docs/SOURCES.md#botrytis"
+    },
+    {
+      "id": "leaf_spot",
+      "name_en": "Leaf spot",
+      "name_ta": "இலைப்புள்ளி நோய்",
+      "kind": "bacterial",
+      "confidence": "M",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "leaf_wet_hours_24h", "op": ">=", "value": 4, "weight": 1 },
+        { "feature": "avg_humidity_24h", "op": ">=", "value": 85, "weight": 1 },
+        { "feature": "leaf_wet", "op": ">=", "value": 1, "weight": 1 }
+      ],
+      "levels": { "medium": 2, "high": 3 },
+      "cause": "Bacteria (e.g. Pseudomonas) favoured by long leaf wetness and high humidity. Numbers here are a project assumption.",
+      "spread": "Splashing water from rain or watering.",
+      "effect": "Dark, water-soaked spots on leaves.",
+      "organic_cure": [
+        "Do not water from above; water early in the day",
+        "Remove spotted leaves",
+        "If it spreads, ask a local agriculture officer"
+      ],
+      "advice_ta": "இலைகளின் மேல் தண்ணீர் ஊற்ற வேண்டாம். புள்ளி உள்ள இலைகளை அகற்றுங்கள்.",
+      "source": "docs/SOURCES.md#leaf_spot"
+    },
+    {
+      "id": "powdery_mildew",
+      "name_en": "Powdery mildew",
+      "name_ta": "சாம்பல் நோய்",
+      "kind": "fungal",
+      "confidence": "L",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "avg_humidity_24h", "op": ">=", "value": 90, "weight": 2 },
+        { "feature": "leaf_wet_hours_24h", "op": "<", "value": 1, "weight": 0, "required": true },
+        { "feature": "avg_temp_24h", "op": "between", "value": [20, 27], "weight": 1 }
+      ],
+      "levels": { "medium": 2, "high": 3 },
+      "cause": "A fungus that likes humid air but dry leaf surfaces.",
+      "spread": "Spores in the air.",
+      "effect": "White powdery patches on leaves.",
+      "organic_cure": [
+        "Improve airflow and remove affected leaves",
+        "Wettable sulphur 0.3% spray (TNAU) — adult help needed",
+        "If it spreads, ask a local agriculture officer"
+      ],
+      "advice_ta": "காற்றோட்டம் கொடுங்கள். பாதித்த இலைகளை அகற்றுங்கள்.",
+      "source": "docs/SOURCES.md#powdery_mildew"
+    },
+    {
+      "id": "root_rot",
+      "name_en": "Root rot",
+      "name_ta": "வேர் அழுகல் நோய்",
+      "kind": "fungal",
+      "confidence": "M",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "hours_soil_saturated_72h", "op": ">=", "value": 24, "weight": 2 },
+        { "feature": "hours_soil_saturated_72h", "op": ">=", "value": 48, "weight": 2 }
+      ],
+      "levels": { "medium": 2, "high": 4 },
+      "cause": "Water moulds (e.g. Pythium) that thrive when soil stays soaked for days. Hours are a project assumption for 'several days'.",
+      "spread": "Through wet soil and water.",
+      "effect": "Brown, soft roots; plant wilts even though soil is wet.",
+      "organic_cure": [
+        "Stop watering until the soil dries",
+        "Improve drainage; repot in fresh, well-drained soil if needed",
+        "If it spreads, ask a local agriculture officer"
+      ],
+      "advice_ta": "தண்ணீர் ஊற்றுவதை நிறுத்துங்கள். வடிகால் சரியாக உள்ளதா என்று பாருங்கள்.",
+      "source": "docs/SOURCES.md#root_rot"
+    },
+    {
+      "id": "fusarium_wilt",
+      "name_en": "Fusarium wilt (inspect)",
+      "name_ta": "வாடல் நோய்",
+      "kind": "fungal",
+      "confidence": "L",
+      "inspect_only": true,
+      "conditions": [
+        { "feature": "avg_temp_24h", "op": ">=", "value": 25, "weight": 1, "required": true },
+        { "feature": "hours_soil_saturated_72h", "op": ">=", "value": 24, "weight": 1, "required": true }
+      ],
+      "levels": { "medium": 2 },
+      "cause": "A soil fungus favoured by warm, wet conditions. Sensors cannot confirm it — please look for wilting.",
+      "spread": "Soil, infected plants and tools.",
+      "effect": "Sudden wilting and brown streaks in the stem.",
+      "organic_cure": [
+        "Check if the plant wilts even with wet soil",
+        "If an agriculture officer says it is wilt, remove the plant and do not reuse the soil",
+        "Clean tools; ask a local agriculture officer"
+      ],
+      "advice_ta": "செடி வாடுகிறதா என்று பாருங்கள். வாடினால் வேளாண்மை அலுவலரிடம் கேளுங்கள்.",
+      "source": "docs/SOURCES.md#fusarium_wilt"
+    },
+    {
+      "id": "spider_mites_thrips",
+      "name_en": "Spider mites / thrips",
+      "name_ta": "சிலந்திப்பேன் மற்றும் இலைப்பேன்",
+      "kind": "pest",
+      "confidence": "M",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "avg_temp_24h", "op": "between", "value": [20, 30], "weight": 1 },
+        { "feature": "max_temp_24h", "op": ">=", "value": 27, "weight": 1 },
+        { "feature": "avg_humidity_24h", "op": "<=", "value": 50, "weight": 2 }
+      ],
+      "levels": { "medium": 3, "high": 4 },
+      "cause": "Tiny pests that multiply fast in warm, dry air.",
+      "spread": "Wind, nearby plants, hands and clothes.",
+      "effect": "Tiny yellow dots, fine webbing, silvery or curled leaves.",
+      "organic_cure": [
+        "Spray plain water under the leaves",
+        "Neem-based spray (TNAU) — adult help needed",
+        "Check the undersides of leaves every few days"
+      ],
+      "advice_ta": "இலைகளின் அடியில் தண்ணீர் தெளியுங்கள். சிறு பூச்சிகள் உள்ளனவா என்று பாருங்கள்.",
+      "source": "docs/SOURCES.md#spider_mites_thrips"
+    },
+    {
+      "id": "sap_suckers",
+      "name_en": "Sap-sucking insects (inspect)",
+      "name_ta": "சாறு உறிஞ்சும் பூச்சிகள்",
+      "kind": "pest",
+      "confidence": "L",
+      "inspect_only": true,
+      "conditions": [
+        { "feature": "avg_temp_24h", "op": "between", "value": [24, 30], "weight": 1 },
+        { "feature": "avg_humidity_24h", "op": "between", "value": [50, 80], "weight": 1 }
+      ],
+      "levels": { "low": 2 },
+      "cause": "Mealybugs, whiteflies and aphids like warm weather. Sensors cannot see insects — please look.",
+      "spread": "Flying adults, ants and nearby plants.",
+      "effect": "Sticky leaves, white cotton-like spots, curled or yellow leaves.",
+      "organic_cure": [
+        "Wash insects off with water",
+        "Yellow sticky traps",
+        "Neem-based or fish-oil resin soap spray (TNAU) — adult help needed"
+      ],
+      "advice_ta": "இலைகளின் அடியில் பூச்சிகள் உள்ளனவா என்று பாருங்கள்.",
+      "source": "docs/SOURCES.md#sap_suckers"
+    },
+    {
+      "id": "heat_stress",
+      "name_en": "Heat stress",
+      "name_ta": "வெப்ப அழுத்தம்",
+      "kind": "abiotic",
+      "confidence": "L",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "max_temp_24h", "op": ">=", "value": 35, "weight": 1 },
+        { "feature": "hours_temp_ge35_24h", "op": ">=", "value": 3, "weight": 2 }
+      ],
+      "levels": { "medium": 1, "high": 3 },
+      "cause": "Tulsi grows best at 22–28 °C; long hours above 35 °C (project assumption) stress the plant.",
+      "spread": "Not infectious.",
+      "effect": "Drooping, scorched or curled leaves.",
+      "organic_cure": [
+        "Give shade in the afternoon",
+        "Water early in the morning"
+      ],
+      "advice_ta": "மதிய வெயிலில் நிழல் கொடுங்கள். காலையில் தண்ணீர் ஊற்றுங்கள்.",
+      "source": "docs/SOURCES.md#heat_stress"
+    },
+    {
+      "id": "cold_stress",
+      "name_en": "Cold stress",
+      "name_ta": "குளிர் அழுத்தம்",
+      "kind": "abiotic",
+      "confidence": "L",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "min_temp_24h", "op": "<=", "value": 15, "weight": 1 },
+        { "feature": "min_temp_24h", "op": "<=", "value": 10, "weight": 2 }
+      ],
+      "levels": { "medium": 1, "high": 3 },
+      "cause": "Tulsi is frost-sensitive; growth slows below 15 °C and damage starts near 10 °C.",
+      "spread": "Not infectious.",
+      "effect": "Dark, limp or blackened leaves.",
+      "organic_cure": [
+        "Cover the plant or move it indoors at night"
+      ],
+      "advice_ta": "இரவில் செடியை மூடி வையுங்கள் அல்லது உள்ளே வையுங்கள்.",
+      "source": "docs/SOURCES.md#cold_stress"
+    },
+    {
+      "id": "underwatering",
+      "name_en": "Too dry (underwatering)",
+      "name_ta": "நீர் பற்றாக்குறை",
+      "kind": "abiotic",
+      "confidence": "M",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "hours_soil_dry_24h", "op": ">=", "value": 6, "weight": 2 },
+        { "feature": "soil_is_dry", "op": ">=", "value": 1, "weight": 1 }
+      ],
+      "levels": { "medium": 2, "high": 3 },
+      "cause": "Soil has been below the dry level for hours. Dry level comes from sensor calibration.",
+      "spread": "Not infectious.",
+      "effect": "Drooping, dull or crispy leaves.",
+      "organic_cure": [
+        "Water at the base (the pump follows safety limits)"
+      ],
+      "advice_ta": "மண் காய்ந்துள்ளது. வேரில் தண்ணீர் ஊற்றுங்கள்.",
+      "source": "docs/SOURCES.md#underwatering"
+    },
+    {
+      "id": "overwatering",
+      "name_en": "Too wet (overwatering)",
+      "name_ta": "அதிக நீர்ப்பாசனம்",
+      "kind": "abiotic",
+      "confidence": "M",
+      "inspect_only": false,
+      "conditions": [
+        { "feature": "hours_soil_saturated_24h", "op": ">=", "value": 6, "weight": 2 },
+        { "feature": "leaf_wet_hours_24h", "op": "<", "value": 1, "weight": 0, "required": true }
+      ],
+      "levels": { "medium": 2 },
+      "cause": "Soil stayed soaked for hours without rain. Tulsi does not tolerate waterlogging.",
+      "spread": "Not infectious, but leads to root rot.",
+      "effect": "Yellow lower leaves, soft stems.",
+      "organic_cure": [
+        "Pause watering",
+        "Check that the pot drains well"
+      ],
+      "advice_ta": "சிறிது நேரம் தண்ணீர் ஊற்ற வேண்டாம். வடிகாலைச் சரிபாருங்கள்.",
+      "source": "docs/SOURCES.md#overwatering"
+    }
+  ]
+}

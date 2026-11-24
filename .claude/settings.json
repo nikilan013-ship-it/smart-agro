@@ -9,6 +9,12 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/hook-pio-test.sh\"",
             "timeout": 240,
             "statusMessage": "Running firmware safety tests..."
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/scripts/hook-flutter-analyze.sh\"",
+            "timeout": 180,
+            "statusMessage": "Analyzing app code..."
           }
         ]
       }
