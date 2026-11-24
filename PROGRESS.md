@@ -128,6 +128,7 @@
 - Auto-connect (owner 2026-11-25): app start + every resume -> warmUp() pings models in order (no tools, 4 tokens, 10 s timeout); first answer = preferred model, used first afterwards ("stick with what works"); chat timeout 20 s, vision 40 s -> next model; Jarvis header shows "Gemini AI connected (model)". Tests 88/88.
 - [x] P4b AI quick report (2026-11-25 night): "AI அறிக்கை" button on Home → fresh Jarvis, same tools/number guard/offline fallback, speak button. Tests added.
 - [~] P7 exhibition cut (2026-11-25 night): Market tab = owner-entered local price (no made-up prices), profit/loss + break-even + what-if slider (-50..+50 %), TNAU harvest planner (90 d, then every 75 d; full-bloom vs pre-flowering note). lib/src/market/market_calc.dart pure + 8 tests; screen tests incl. break-ui (fixed money overflow at 200 %). Live mandi prices/news still TODO (data.gov.in key).
+- [~] P8 exhibition cut (2026-11-25 night): Community map (More → Community) with flutter_map 8.3.2 (BSD-3) + latlong2 0.10.1 (Apache-2.0), OpenStreetMap tiles (userAgent com.smartagro.smart_agro, attribution label), 5 SAMPLE growers clearly labelled. break-ui fixed attribution overflow. Telegram bot (needs owner token) + weekly summary still TODO.
 - [ ] P5 rest: call screen + push alerts (needs a sender; Spark has no Functions), Gemini TTS voice in app, Tamil Q&A set extension (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion
 - [ ] P7 Market + news + profit/loss

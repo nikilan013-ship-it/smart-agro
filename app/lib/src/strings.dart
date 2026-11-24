@@ -269,4 +269,11 @@ class S {
 
   String get aiConnecting => _('Gemini AI உடன் இணைக்கிறது…', 'Connecting to Gemini AI…');
   String aiModel(String m) => _('Gemini AI இணைப்பில் உள்ளது ($m)', 'Gemini AI connected ($m)');
+
+  // Community map (P8 exhibition cut)
+  String get sampleNote => _('மாதிரி தரவு: இவை உண்மையான விவசாயிகள் அல்ல. எதிர்காலத்தில் அருகிலுள்ள துளசி வளர்ப்பவர்கள் இங்கே தெரிவார்கள்.',
+      'Sample data: these are not real growers. In future, nearby tulsi growers will appear here.');
+  String get sampleWord => _('மாதிரி', 'sample');
+  String sampleRisk(String level) => _('அபாயம்: $level (மாதிரி)', 'Risk: $level (sample)');
+  String get close => _('மூடு', 'Close');
 }

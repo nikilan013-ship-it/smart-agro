@@ -6,6 +6,7 @@ import '../data/sensor_repo.dart';
 import '../strings.dart';
 import '../ai/ai_kit.dart';
 import 'camera_screen.dart';
+import 'community_screen.dart';
 import 'dashboard.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
@@ -356,7 +357,10 @@ class _More extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.map_outlined),
             title: Text(s.community),
-            subtitle: Text(s.comingSoon('P8')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const CommunityScreen()),
+            ),
           ),
         ]),
         const SizedBox(height: 16),
