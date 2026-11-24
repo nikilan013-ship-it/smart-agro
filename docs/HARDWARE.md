@@ -94,6 +94,5 @@ Optional ESP32 Wokwi demo: `firmware/sim/wokwi/README.md`.
 - ~~TLS check~~ DONE in P3: HTTPS now trusts only Google's GTS Root R1/R4
   (`include/google_roots.h`, valid to 2036). The board waits for the internet clock before any
   HTTPS call (`-2` = clock not set yet).
-- **Soil calibration**: `kDefaultSoilCal = {620, 310}` is a placeholder. Measure dry-in-air
-  and in-water readings on the real sensor (P9).
+- ~~Soil calibration~~ DONE: dry 803 / wet 313 raw (`kDefaultSoilCal`). Re-measure if you change the sensor: serial log shows `[soil] raw N`.
 - Building with no `secrets.h` uses fake values (compile warning) — it builds but won't connect.

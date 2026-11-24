@@ -23,7 +23,9 @@ struct SoilCal {
   int dry_raw;
   int wet_raw;
 };
-constexpr SoilCal kDefaultSoilCal = {620, 310};  // placeholder until P9 calibration
+// Measured on the owner's capacitive sensor (3.3 V, NodeMCU A0), 2026-11-24:
+// dry air = 801-807 raw, dipped in water to the line = 313 raw.
+constexpr SoilCal kDefaultSoilCal = {803, 313};
 constexpr int kSoilRawMinValid = 20;
 constexpr int kSoilRawMaxValid = 1000;
 Value soilPercent(int raw, SoilCal cal = kDefaultSoilCal);

@@ -267,7 +267,9 @@ int readSoilRaw() {
 void sendSensors() {
   sensors::Value t = sensors::checkTemp(dht.readTemperature());
   sensors::Value h = sensors::checkHumidity(dht.readHumidity());
-  sensors::Value s = sensors::soilPercent(readSoilRaw());
+  int soilRaw = readSoilRaw();
+  sensors::Value s = sensors::soilPercent(soilRaw);
+  Serial.printf("[soil] raw %d (for calibration; serial only)\n", soilRaw);
 
   JsonDocument doc;
   int64_t now = epochNow();
