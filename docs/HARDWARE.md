@@ -65,7 +65,7 @@ Full layout + who-can-write table: `shared/FIREBASE_LAYOUT.md` (rules: `database
 
 | Path | Who writes | Content |
 |---|---|---|
-| `/devices/{DEVICE_ID}/latest` | device (PUT, every 60 s) | `{t, temp_c, humidity_pct, soil_pct, leaf_wet, leaf_wet_hours, pump_on}` — bad readings are `null` |
+| `/devices/{DEVICE_ID}/latest` | device (PUT, every 2 s — live values) | `{t, temp_c, humidity_pct, soil_pct, leaf_wet, leaf_wet_hours, pump_on}` — bad readings are `null` |
 | `/devices/{DEVICE_ID}/readings` | device (POST, every 60 s) | same, history for graphs + disease engine (only when the clock is set) |
 | `/devices/{DEVICE_ID}/pump_cmd` | app / Jarvis | `{id, seconds, requested_at, source}` — `requested_at` = Firebase server time in **ms** (`{".sv":"timestamp"}`) |
 | `/devices/{DEVICE_ID}/pump_result` | device | `{id, result, run_s, cooldown_s, at}` |
