@@ -61,3 +61,5 @@ Thumbs.db
 desktop.ini
 .vscode/*
 !.vscode/extensions.json
+database-debug.log
+firebase-debug.log

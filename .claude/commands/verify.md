@@ -11,6 +11,10 @@ part whose folder or config is missing — never pretend it passed.
 1b. Dart engine: if `packages/agro_engine/` exists →
    `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-engine-dart.ps1`
    (dart analyze + dart test incl. Python↔Dart parity vectors).
+1c. Firebase security rules: if `database.rules.json` exists →
+   `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-rules.ps1`
+   (local emulators, pretend project demo-smart-agro; needs portable Java 21 in
+   %LOCALAPPDATA%\smart-agro\jre21). Count the dots / "passed"; exit code must be 0.
 2. Firmware logic: if `firmware/platformio.ini` exists → `pio test -e native` (from `firmware/`).
    (g++ = WinLibs; if not on PATH, prepend
    `%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin`.)
@@ -19,7 +23,8 @@ part whose folder or config is missing — never pretend it passed.
    depends on the owner's secrets.h) → must say SUCCESS; report RAM/Flash %.
 2c. Firmware simulator: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sim-firmware.ps1`
    → last line must be `SIM OK (0 failed checks)`.
-3. Shared data: if `shared/*.json` exist → check every file parses as JSON.
+3. Shared data: if `shared/*.json` exist → check every file (and `database.rules.json`,
+   `firebase.json`) parses as JSON.
 4. App: if `app/pubspec.yaml` exists → `flutter analyze` then `flutter test` (from `app/`).
 5. Secrets guard: `git status --porcelain` must not show `.env`, `secrets.h`,
    `google-services.json`; and grep tracked files for obvious keys (e.g. `AIza`, `AAAA`

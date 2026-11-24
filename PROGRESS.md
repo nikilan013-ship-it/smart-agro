@@ -39,8 +39,10 @@
 - OWNER (optional): delete 2 old Flutter zips in Downloads (~1.9 GB; C: has ~5.5 GB free).
 - Hooks: flutter analyze hook in P4 (pio test hook DONE in P2).
 - dart-mcp-server + firebase MCP both connected 2026-11-24 (P2 session) → recheck in P4.
-- P3: firmware HTTPS uses setInsecure() → add Google root-CA check during live Firebase tests.
-- P3: Firebase rules must match device paths in docs/HARDWARE.md (pump_cmd.requested_at = server ms).
+- DONE P3: firmware HTTPS now checks Google root CAs; rules match device paths (tested).
+- P4: app reads readings with orderBy t + startAt (never whole history); app owner user must be added to members (firebase-setup style).
+- MCP `21st` appeared in session config (not approved by owner) → not used; owner to decide.
+- firebase MCP server timed out at start (2026-11-24); CLI via npx works.
 - P9: soil sensor calibration (placeholder 620 dry / 310 wet); relay active-LOW check on real module.
 - Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
@@ -70,7 +72,16 @@
   - lib/wifi_config: validation, saved-vs-default choice, trigger timing, HTML escaping (Wi-Fi names are untrusted) — 8 tests. Total native: 28/28 PASS.
   - Build (fake secrets): RAM 40.2 %, Flash 45.1 %. Portal itself untested until real board (checklist in docs/HARDWARE.md).
   - Keys check 2026-11-24: .env + secrets.h filled; Gemini key works (HTTP 200, new "AQ." key style); Firebase key/URL consistent; DEVICE_EMAIL still example → device login INVALID_LOGIN_CREDENTIALS (owner fixing).
-- [ ] P3 Digital twin + Firebase layout + security rules
+- [~] P3 Digital twin + Firebase layout + security rules — BUILT + TESTED LOCALLY 2026-11-24 (branch p3-twin-firebase). Only the live step waits for owner `firebase login`.
+  - shared/FIREBASE_LAYOUT.md (tree, who-can-write table, record shapes, Spark budget), database.rules.json, firebase.json (emulators auth 9099 / database 9000).
+  - Roles via devices/{id}/members/{uid} = "device"|"owner" (only CLI/console can set). Device: latest/readings (append-only)/pump_result. Owner: pump_cmd (1–20 whole s, server-time stamp, by = own uid, max 1 per 30 s). users/{uid} private. Everything else closed.
+  - twin: smart_agro/rtdb_rest.py (stdlib only, no new deps), smart_agro/virtual_device.py (virtual board; pump logic copy of firmware, constants cross-checked by test), tools/firebase_live.py.
+  - Tests: offline 128 pass (incl. 27 new: pump twin + layout/firmware agreement); emulator rules 54/54 pass (scripts/test-rules.ps1, pretend project demo-smart-agro). Mutation check: allowing 300 s → 2 tests fail.
+  - Found: firebase-tools 15.37.0 (MIT) needs **Java 21** (docs page still says 11) → portable Temurin 21.0.13.1 JRE (GPLv2+CE, SHA-256 verified) in %LOCALAPPDATA%\smart-agro\jre21, used only by test-rules.ps1. Java 17 unchanged for Flutter.
+  - Emulator gotcha: rules load for namespace `<project>-default-rtdb`, not `<project>`.
+  - Firmware TLS: setInsecure() removed → Google GTS Root R1 + R4 (pki.goog, fingerprints checked, valid to 2036); all 3 hosts verified with openssl (code 0). HTTPS waits for NTP clock. Build RAM 43.5 %, Flash 45.9 %; native 28/28 PASS. Real-board HTTPS untested until hardware.
+  - docs/HARDWARE_START.md: owner's step-by-step hardware list (upload, each sensor, relay, pump).
+  - OWNER NEXT: `npx firebase-tools@15.37.0 login`, then scripts/firebase-setup.ps1 (test owner user → .env, members, deploy rules, live checks). Then P3 is complete.
 - [ ] P4 App shell + dashboard + history graphs
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion

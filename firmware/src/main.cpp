@@ -25,6 +25,7 @@
 #endif
 
 #include "board_pins.h"
+#include "google_roots.h"
 #include "pump_logic.h"
 #include "safety_config.h"
 #include "sensor_logic.h"
@@ -119,16 +120,21 @@ int64_t epochNow() {
 
 // ---------- HTTPS helper ----------
 // Returns HTTP status (negative = connection error). Body goes into `out`.
+// -2 = clock not set yet: certificates can't be checked without the date, so we wait for NTP.
 int httpsRequest(const char* method, const String& url, const String& body,
                  const char* contentType, String& out) {
+  int64_t clock = epochNow();
+  if (clock <= 0) return -2;
 #ifdef SMART_AGRO_ESP32
   WiFiClientSecure client;
+  client.setCACert(kGoogleRootsPem);  // only servers signed by Google's roots are trusted
 #else
+  static BearSSL::X509List googleRoots(kGoogleRootsPem);  // parsed once, kept
   BearSSL::WiFiClientSecure client;
   client.setBufferSizes(4096, 1024);  // save RAM on the ESP8266
+  client.setTrustAnchors(&googleRoots);  // only servers signed by Google's roots are trusted
+  client.setX509Time(static_cast<time_t>(clock));
 #endif
-  // TODO(P3): verify Google's root certificate instead of skipping the check.
-  client.setInsecure();
   HTTPClient http;
   http.setTimeout(8000);
   if (!http.begin(client, url)) return -1;

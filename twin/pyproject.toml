@@ -15,3 +15,4 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q"
+markers = ["emulator: needs the Firebase emulators (scripts/test-rules.ps1)"]

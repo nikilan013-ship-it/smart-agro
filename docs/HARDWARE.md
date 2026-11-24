@@ -2,6 +2,8 @@
 
 Real board: **ESP8266 NodeMCU v2**. Firmware: `firmware/` (PlatformIO).
 
+**Owner's step-by-step build list: `docs/HARDWARE_START.md`.**
+
 ## Wiring
 
 | Part | NodeMCU pin | Notes |
@@ -57,7 +59,9 @@ Don't hold FLASH while pressing RESET (that is upload mode).
 - [ ] Router off for 2 min → hotspot opens by itself.
 - [ ] Send a pump command while the hotspot is open → pump stays OFF.
 
-## Firebase paths used by the device (final layout + security rules in P3)
+## Firebase paths used by the device
+
+Full layout + who-can-write table: `shared/FIREBASE_LAYOUT.md` (rules: `database.rules.json`).
 
 | Path | Who writes | Content |
 |---|---|---|
@@ -87,8 +91,9 @@ PC "fake board" simulator (Wokwi cannot simulate the ESP8266):
 Optional ESP32 Wokwi demo: `firmware/sim/wokwi/README.md`.
 
 ## Known gaps (to do later)
-- **TLS check**: firmware uses `setInsecure()` for HTTPS today. Add Google root-CA checking
-  in P3 when live Firebase tests are possible.
+- ~~TLS check~~ DONE in P3: HTTPS now trusts only Google's GTS Root R1/R4
+  (`include/google_roots.h`, valid to 2036). The board waits for the internet clock before any
+  HTTPS call (`-2` = clock not set yet).
 - **Soil calibration**: `kDefaultSoilCal = {620, 310}` is a placeholder. Measure dry-in-air
   and in-water readings on the real sensor (P9).
 - Building with no `secrets.h` uses fake values (compile warning) — it builds but won't connect.
