@@ -21,10 +21,10 @@
     },
     {
       "name": "get_history",
-      "description": "Summary of one sensor over the last N hours (1 to 72): min, average, max, first and last value and trend. Use for questions about yesterday, the last days, trends or highest/lowest values.",
+      "description": "Summary of one sensor over the last N hours (1 to 168, i.e. up to 7 days): min, average, max, first and last value and trend. Use for questions about yesterday, the last days, trends, this week or highest/lowest values.",
       "parameters": {
         "metric": { "type": "string", "enum": ["temperature", "humidity", "soil", "rain"], "description": "Which sensor" },
-        "hours": { "type": "integer", "description": "How many hours back, 1 to 72" }
+        "hours": { "type": "integer", "description": "How many hours back, 1 to 168" }
       },
       "required": ["metric", "hours"]
     },

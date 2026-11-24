@@ -239,6 +239,8 @@ class S {
   // Quick report (P4b)
   String get reportButton => _('AI அறிக்கை', 'AI report');
   String get reportTitle => _('செடியின் AI அறிக்கை', 'AI plant report');
+  String get weeklyTitle => _('இந்த வார சுருக்கம்', "This week's summary");
+  String get weeklyButton => _('இந்த வார சுருக்கம்', "This week's summary");
 
   // Market (P7 exhibition cut)
   String get mkHarvest => _('அறுவடை திட்டம்', 'Harvest plan');

@@ -125,7 +125,7 @@ void main() {
       final h = JarvisTools(data(latest: live)).history('temperature', 24);
       expect(h['readings'], greaterThan(200));
       expect(h['max'], greaterThanOrEqualTo(h['min'] as num));
-      expect(JarvisTools(data()).history('rain', 500)['hours'], 72); // clamped
+      expect(JarvisTools(data()).history('rain', 500)['hours'], 168); // clamped
     });
 
     test('start_pump: clamps to 20 s, only asks for confirmation', () {

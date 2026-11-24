@@ -49,4 +49,10 @@ Also: read the Tamil in the app and in `docs/SPEECH_SCRIPT.md` and tell me any o
 `docs/SPEECH_SCRIPT.md` — 2½ minutes, Nikilan + Srikkash, with demo steps and judge answers.
 
 ## Note about the video
-`docs/Smart-Agro-Video.mp4` (4 min, narrated) still says "every two seconds" on slide 4; the real board updates every 6-10 s. Gemini free voice limit was used up at night, so it could not be re-recorded. Use it as a silent/background loop, or ask Claude to rebuild it after the limit resets.
+`docs/Smart-Agro-Video.mp4` (3 min 4 s, narrated) is fixed: slide 4 now says "sends live values to the cloud"
+(no "two seconds"), and the style instruction that was wrongly read aloud at the start of every slide is cut out.
+Please watch it once before the exhibition.
+
+## New: weekly Tamil summary
+Home → "AI அறிக்கை" → at the bottom tap **"இந்த வார சுருக்கம்"** → a 7-day Tamil summary from real data.
+(Jarvis can now also answer questions about "this week", up to 7 days back.)

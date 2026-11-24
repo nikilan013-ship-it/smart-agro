@@ -128,6 +128,34 @@ void main() {
     expect(voice.spoken.single, contains('22'));
   });
 
+  testWidgets('weekly summary: opened from the report, 7-day history tool, Tamil', (t) async {
+    tall(t);
+    late BuildContext ctx;
+    await t.pumpWidget(wrap(Builder(builder: (c) {
+      ctx = c;
+      return const SizedBox();
+    })));
+    var n = 0;
+    showQuickReport(
+        ctx,
+        () => Jarvis(
+              backend: FakeBackend(n++ == 0
+                  ? [const LlmTurn(text: 'செடி நலமாக உள்ளது.')]
+                  : [
+                      LlmTurn(calls: const [ToolCall('get_history', {'metric': 'soil', 'hours': 168})]),
+                      const LlmTurn(text: 'இந்த வாரம் செடி நலமாக இருந்தது.'),
+                    ]),
+              snapshot: snap,
+            ),
+        FakeVoice());
+    await t.pumpAndSettle();
+    await t.tap(find.text('இந்த வார சுருக்கம்'));
+    await t.pumpAndSettle();
+    expect(find.text('இந்த வார சுருக்கம்'), findsOneWidget); // title; no second weekly button
+    expect(find.text('இந்த வாரம் செடி நலமாக இருந்தது.'), findsOneWidget);
+    expect(find.text('இணையம் இல்லாத பதில்'), findsNothing);
+  });
+
   testWidgets('AI quick report offline: labelled, still from data', (t) async {
     tall(t);
     late BuildContext ctx;

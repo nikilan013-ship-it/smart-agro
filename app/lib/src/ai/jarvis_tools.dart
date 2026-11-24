@@ -17,7 +17,7 @@ class JarvisData {
 
   final int now; // unix seconds
   final Reading? latest;
-  final List<Reading> history; // last 72 h, oldest first
+  final List<Reading> history; // last 7 days, oldest first
   final List<RiskAlert> alerts;
   final Map<String, dynamic> rulesDoc;
   final String? pumpResult;
@@ -225,7 +225,7 @@ class JarvisTools {
   }
 
   Map<String, Object?> history(String metric, Object? hoursArg) {
-    final hours = (hoursArg is num ? hoursArg.round() : 24).clamp(1, 72);
+    final hours = (hoursArg is num ? hoursArg.round() : 24).clamp(1, 168);
     final from = data.now - hours * 3600;
     if (metric == 'rain') {
       return {

@@ -12,7 +12,7 @@ import 'sensor_repo.dart';
 
 /// Live plant data shared by Jarvis and the disease finder.
 /// History is fetched only when asked and cached for 5 minutes, so voice
-/// questions don't re-download 72 h of readings every time (Spark budget).
+/// questions don't re-download 7 days of readings every time (Spark budget).
 class PlantHub {
   PlantHub({required this.repo, required this.risk, required this.rulesJson, int Function()? clock})
       : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch ~/ 1000) {
@@ -45,7 +45,7 @@ class PlantHub {
     final n = now;
     if (_history == null || n - _historyAt > 300) {
       try {
-        _history = await repo.history(n - 72 * 3600);
+        _history = await repo.history(n - 168 * 3600);
         _historyAt = n;
       } catch (_) {
         _history ??= const [];
@@ -61,7 +61,10 @@ class PlantHub {
       now: n,
       latest: latest,
       history: h,
-      alerts: h.isEmpty && latest == null ? const [] : risk.assess(h, n),
+      // Rules look at the last 72 h only (same as the dashboard).
+      alerts: h.isEmpty && latest == null
+          ? const []
+          : risk.assess([for (final r in h) if (r.t == null || r.t! >= n - 72 * 3600) r], n),
       rulesDoc: rulesDoc,
       pumpResult: pumpResult,
     );
