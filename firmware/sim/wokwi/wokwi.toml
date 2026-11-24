@@ -1,0 +1,6 @@
+# Optional Wokwi demo (ESP32 stand-in; Wokwi cannot simulate the ESP8266).
+# 1) pio run -e esp32   2) copy firmware.bin + firmware.elf here (see README.md)
+[wokwi]
+version = 1
+firmware = 'firmware.bin'
+elf = 'firmware.elf'

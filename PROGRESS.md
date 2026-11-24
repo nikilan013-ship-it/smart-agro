@@ -36,8 +36,11 @@
 - OWNER: create accounts + fill .env / secrets.h (docs/ACCOUNTS.md) — needed by P3.
 - OWNER: Tamil text review by a native speaker before exhibition.
 - OWNER (optional): delete 2 old Flutter zips in Downloads (~1.9 GB; C: has ~5.5 GB free).
-- Hooks: pio test hook in P2, flutter analyze hook in P4 (check hooks docs then).
-- dart-mcp-server timed out at startup → recheck in P4.
+- Hooks: flutter analyze hook in P4 (pio test hook DONE in P2).
+- dart-mcp-server + firebase MCP both connected 2026-11-24 (P2 session) → recheck in P4.
+- P3: firmware HTTPS uses setInsecure() → add Google root-CA check during live Firebase tests.
+- P3: Firebase rules must match device paths in docs/HARDWARE.md (pump_cmd.requested_at = server ms).
+- P9: soil sensor calibration (placeholder 620 dry / 310 wet); relay active-LOW check on real module.
 - Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
 - data.gov.in resource ID + tulsi availability unverified → P7.
@@ -50,7 +53,16 @@
   - packages/agro_engine: Dart port, dart analyze clean, 57 tests PASS incl. Python↔Dart parity. Mutation check (>= → >) caught by 22 tests.
   - scripts/test-twin.ps1, scripts/test-engine-dart.ps1; /verify updated.
   - Rule tweak during P1: spider mites need dry air (medium 3) so warm weather alone gives no alert.
-- [ ] P2 Firmware + safety tests + simulator files
+- [x] P2 Firmware + safety tests + simulator files — DONE 2026-11-24 (branch p2-firmware)
+  - Deps (PlatformIO registry): espressif8266 4.2.1 (Apache-2.0), native 1.2.1 (Apache-2.0), DHT sensor library 1.4.7 (MIT), Adafruit Unified Sensor 1.1.15 (Apache-2.0), ArduinoJson 7.4.3 (MIT), Unity 2.6.1 (MIT). Optional esp32 8.0.0 (not downloaded).
+  - Installed WinLibs GCC 16.2.0 (winget BrechtSanders.WinLibs.POSIX.UCRT, hash verified) for PC tests; on user PATH after app restart.
+  - firmware/: lib/pump_logic (+ safety_config.h: 20 s / 10 min / 60 s stale), lib/sensor_logic (NaN-safe, soil %, wet-spell hours), src/main.cpp (Auth REST sign-in + refresh, RTDB REST, 100 ms Ticker backstop, Wi-Fi loss → OFF, last-id seed before commands).
+  - `pio test -e native`: 20/20 PASS (12 pump incl. all 9 required + 8 sensor). Mutation check: breaking >= limits → 6 tests fail.
+  - `pio run -e nodemcuv2`: SUCCESS, RAM 37.1 %, Flash 38.9 % (built with fake secrets).
+  - Wokwi does NOT support ESP8266 → PC simulator scripts/sim-firmware.ps1 (healthy, drought, fungal_risk, sensor_fault, wifi_drop): SIM OK. Optional ESP32 Wokwi files in firmware/sim/wokwi (untested, needs ~1.5 GB toolchain + free Wokwi account).
+  - Build dirs moved out of synced folder (%LOCALAPPDATA%\smart-agro\pio).
+  - Hook added: PostToolUse Edit|Write on firmware lib/src/test → scripts/hook-pio-test.sh runs `pio test -e native` (verified it fires).
+  - docs/HARDWARE.md: wiring, Firebase device paths, commands, gaps.
 - [ ] P3 Digital twin + Firebase layout + security rules
 - [ ] P4 App shell + dashboard + history graphs
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)

@@ -1,0 +1,350 @@
+// Smart Agro firmware — ESP8266 NodeMCU (ESP32 only for the Wokwi demo).
+//
+// Every loop:   pump.tick() -> relay pin mirrors pump.isOn()
+// Every 2 s:    leaf-wetness sensor -> wet-spell hours
+// Every 5 s:    GET pump command from Firebase -> pump.handle() -> PUT result
+// Every 60 s:   DHT22 + soil -> PUT latest + POST to readings history
+//
+// SAFETY: the pump limits live in lib/pump_logic (20 s max, 10 min gap).
+// Nothing from the network can change them. Wi-Fi loss / errors -> pump OFF.
+
+#include <Arduino.h>
+#include <ArduinoJson.h>
+#include <DHT.h>
+#include <Ticker.h>
+#include <time.h>
+
+#ifdef SMART_AGRO_ESP32
+#include <HTTPClient.h>
+#include <WiFi.h>
+#include <WiFiClientSecure.h>
+#else
+#include <ESP8266HTTPClient.h>
+#include <ESP8266WiFi.h>
+#include <WiFiClientSecureBearSSL.h>
+#endif
+
+#include "board_pins.h"
+#include "pump_logic.h"
+#include "safety_config.h"
+#include "sensor_logic.h"
+
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+// Lets the code build before the owner fills in real values. It will not connect.
+#warning "secrets.h missing: building with FAKE values from secrets.h.example"
+#include "secrets.h.example"
+#endif
+
+#ifdef SMART_AGRO_ESP32
+// The ESP32 build is only for the Wokwi simulator, which has its own open Wi-Fi.
+#undef WIFI_SSID
+#undef WIFI_PASSWORD
+#define WIFI_SSID "Wokwi-GUEST"
+#define WIFI_PASSWORD ""
+#endif
+
+// ---------- timing ----------
+constexpr uint32_t kWetEveryMs = 2000;
+constexpr uint32_t kCmdEveryMs = 5000;
+constexpr uint32_t kSensorEveryMs = 60000;
+constexpr uint32_t kTokenRefreshMs = 50UL * 60UL * 1000UL;  // ID token lasts 60 min
+constexpr uint32_t kWifiRetryMs = 10000;
+
+// ---------- state ----------
+DHT dht(PIN_DHT, DHT22);
+pump::Controller pumpCtl;
+sensors::WetnessTracker wetness;
+
+String idToken;
+String refreshToken;
+uint32_t tokenAtMs = 0;
+bool loggedIn = false;
+bool seededLastId = false;
+
+uint32_t lastWetMs = 0, lastCmdMs = 0, lastSensorMs = 0, lastWifiTryMs = 0;
+uint32_t runStartedMs = 0;
+String runningId;
+
+// ---------- relay ----------
+void writeRelay(bool on) {
+  bool level = RELAY_ACTIVE_LOW ? !on : on;
+  digitalWrite(PIN_RELAY, level ? HIGH : LOW);
+}
+
+// ---------- backstop timer ----------
+// A slow HTTPS call can block loop() for seconds. This timer runs every 100 ms
+// even then, and forces the relay OFF once the run time (max 20 s) is over.
+Ticker guardTicker;
+volatile bool guardArmed = false;
+volatile uint32_t guardStartMs = 0;
+volatile uint32_t guardRunMs = 0;
+
+void guardCheck() {
+  if (!guardArmed) return;
+  uint32_t elapsed = millis() - guardStartMs;
+  if (elapsed >= guardRunMs || elapsed >= safety::kMaxRunMs) {
+    writeRelay(false);
+    guardArmed = false;
+  }
+}
+
+void relayOnGuarded(uint32_t runMs) {
+  guardStartMs = millis();
+  guardRunMs = runMs;
+  guardArmed = true;
+  writeRelay(true);
+}
+
+// ---------- time ----------
+int64_t epochNow() {
+  time_t t = time(nullptr);
+  return t > 1700000000 ? static_cast<int64_t>(t) : 0;  // 0 = clock not set yet
+}
+
+// ---------- HTTPS helper ----------
+// Returns HTTP status (negative = connection error). Body goes into `out`.
+int httpsRequest(const char* method, const String& url, const String& body,
+                 const char* contentType, String& out) {
+#ifdef SMART_AGRO_ESP32
+  WiFiClientSecure client;
+#else
+  BearSSL::WiFiClientSecure client;
+  client.setBufferSizes(4096, 1024);  // save RAM on the ESP8266
+#endif
+  // TODO(P3): verify Google's root certificate instead of skipping the check.
+  client.setInsecure();
+  HTTPClient http;
+  http.setTimeout(8000);
+  if (!http.begin(client, url)) return -1;
+  if (contentType) http.addHeader("Content-Type", contentType);
+  int code = http.sendRequest(method, body);
+  out = code > 0 ? http.getString() : String();
+  http.end();
+  return code;
+}
+
+String dbUrl(const String& path) {
+  return String("https://") + FIREBASE_DB_HOST + "/devices/" + DEVICE_ID + path +
+         ".json?auth=" + idToken;
+}
+
+// ---------- Firebase Auth (REST) ----------
+bool signIn() {
+  JsonDocument req;
+  req["email"] = DEVICE_EMAIL;
+  req["password"] = DEVICE_PASSWORD;
+  req["returnSecureToken"] = true;
+  String body, out;
+  serializeJson(req, body);
+  int code = httpsRequest(
+      "POST",
+      String("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=") +
+          FIREBASE_API_KEY,
+      body, "application/json", out);
+  if (code != 200) {
+    Serial.printf("[auth] sign-in failed, HTTP %d\n", code);  // never print secrets
+    return false;
+  }
+  JsonDocument res;
+  if (deserializeJson(res, out)) return false;
+  idToken = res["idToken"].as<String>();
+  refreshToken = res["refreshToken"].as<String>();
+  tokenAtMs = millis();
+  Serial.println("[auth] signed in");
+  return idToken.length() > 0;
+}
+
+bool refreshIdToken() {
+  String out;
+  int code = httpsRequest(
+      "POST", String("https://securetoken.googleapis.com/v1/token?key=") + FIREBASE_API_KEY,
+      "grant_type=refresh_token&refresh_token=" + refreshToken,
+      "application/x-www-form-urlencoded", out);
+  if (code != 200) {
+    Serial.printf("[auth] refresh failed, HTTP %d\n", code);
+    return false;
+  }
+  JsonDocument res;
+  if (deserializeJson(res, out)) return false;
+  idToken = res["id_token"].as<String>();
+  refreshToken = res["refresh_token"].as<String>();
+  tokenAtMs = millis();
+  Serial.println("[auth] token refreshed");
+  return idToken.length() > 0;
+}
+
+// ---------- pump result ----------
+void putPumpResult(const String& id, const char* result) {
+  JsonDocument doc;
+  doc["id"] = id;
+  doc["result"] = result;
+  doc["run_s"] = pumpCtl.runMs() / 1000;
+  doc["cooldown_s"] = pumpCtl.cooldownRemainingMs(millis()) / 1000;
+  doc["at"][".sv"] = "timestamp";  // Firebase server time (ms)
+  String body, out;
+  serializeJson(doc, body);
+  int code = httpsRequest("PUT", dbUrl("/pump_result"), body, "application/json", out);
+  Serial.printf("[pump] result %s for %s (HTTP %d)\n", result, id.c_str(), code);
+}
+
+// On boot: remember the last handled command so a reboot never repeats it.
+void seedLastId() {
+  String out;
+  int code = httpsRequest("GET", dbUrl("/pump_result/id"), "", nullptr, out);
+  if (code != 200) return;
+  JsonDocument doc;
+  if (!deserializeJson(doc, out) && doc.is<const char*>()) {
+    pumpCtl.rememberId(doc.as<const char*>());
+  }
+  seededLastId = true;
+}
+
+// ---------- pump command ----------
+// Command record: { id, seconds, requested_at (server ms), source }
+void pollPumpCommand() {
+  String out;
+  int code = httpsRequest("GET", dbUrl("/pump_cmd"), "", nullptr, out);
+  if (code != 200 || out == "null") return;
+
+  JsonDocument doc;
+  if (deserializeJson(doc, out) || !doc.is<JsonObject>()) return;  // bad JSON -> nothing
+
+  String id = doc["id"] | "";
+  pump::Command cmd;
+  cmd.id = id.c_str();
+  cmd.seconds_is_int = doc["seconds"].is<int32_t>();
+  cmd.seconds = cmd.seconds_is_int ? doc["seconds"].as<int32_t>() : 0;
+  cmd.requested_at_s = doc["requested_at"].is<int64_t>()
+                           ? doc["requested_at"].as<int64_t>() / 1000  // ms -> s
+                           : 0;
+
+  pump::Result r = pumpCtl.handle(cmd, millis(), epochNow());
+  if (r == pump::Result::IgnoredDuplicate) return;  // already reported
+  if (r == pump::Result::Started || r == pump::Result::Clamped) {
+    relayOnGuarded(pumpCtl.runMs());
+    runningId = id;
+    runStartedMs = millis();
+  }
+  putPumpResult(id, pump::resultText(r));
+}
+
+// ---------- sensors ----------
+void addOrNull(JsonDocument& doc, const char* key, const sensors::Value& v) {
+  if (v.ok) doc[key] = v.v;
+  else doc[key] = nullptr;  // missing data is null, never a guess
+}
+
+int readSoilRaw() {
+#ifdef SMART_AGRO_ESP32
+  return analogRead(PIN_SOIL) >> 2;  // 12-bit -> 10-bit
+#else
+  return analogRead(PIN_SOIL);
+#endif
+}
+
+void sendSensors() {
+  sensors::Value t = sensors::checkTemp(dht.readTemperature());
+  sensors::Value h = sensors::checkHumidity(dht.readHumidity());
+  sensors::Value s = sensors::soilPercent(readSoilRaw());
+
+  JsonDocument doc;
+  int64_t now = epochNow();
+  if (now > 0) doc["t"] = now;
+  else doc["t"] = nullptr;
+  addOrNull(doc, "temp_c", t);
+  addOrNull(doc, "humidity_pct", h);
+  addOrNull(doc, "soil_pct", s);
+  doc["leaf_wet"] = wetness.wet() ? 1 : 0;
+  doc["leaf_wet_hours"] = wetness.hours();
+  doc["pump_on"] = pumpCtl.isOn();
+
+  String body, out;
+  serializeJson(doc, body);
+  Serial.println("[sensors] " + body);
+  httpsRequest("PUT", dbUrl("/latest"), body, "application/json", out);
+  if (now > 0) {  // history only with a real timestamp (the engine needs it)
+    httpsRequest("POST", dbUrl("/readings"), body, "application/json", out);
+  }
+}
+
+// ---------- Wi-Fi ----------
+void startWifi() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  lastWifiTryMs = millis();
+}
+
+// ---------- setup / loop ----------
+void setup() {
+  // Relay OFF before the pin even becomes an output.
+  writeRelay(false);
+  pinMode(PIN_RELAY, OUTPUT);
+  writeRelay(false);
+
+  Serial.begin(115200);
+  Serial.println("\n[boot] Smart Agro firmware, pump OFF");
+  pinMode(PIN_RAIN, INPUT);
+  dht.begin();
+  guardTicker.attach_ms(100, guardCheck);
+  configTime(0, 0, "pool.ntp.org", "time.google.com");  // UTC
+  startWifi();
+}
+
+void loop() {
+  const uint32_t now = millis();
+
+  // 1. Pump timing first, every loop.
+  if (pumpCtl.tick(now)) {
+    guardArmed = false;
+    writeRelay(false);
+    Serial.printf("[pump] OFF after %lu ms\n", (unsigned long)(now - runStartedMs));
+    if (WiFi.status() == WL_CONNECTED && loggedIn) putPumpResult(runningId, "done");
+  }
+  // Keep the pin in sync; the guard may already have switched it OFF.
+  writeRelay(pumpCtl.isOn() && guardArmed);
+
+  // 2. Wi-Fi lost -> pump OFF immediately, retry connection.
+  if (WiFi.status() != WL_CONNECTED) {
+    if (pumpCtl.isOn()) {
+      pumpCtl.forceOff(now);
+      guardArmed = false;
+      writeRelay(false);
+      Serial.println("[pump] OFF: Wi-Fi lost");
+    }
+    loggedIn = false;
+    if (now - lastWifiTryMs >= kWifiRetryMs) startWifi();
+    delay(10);
+    return;
+  }
+
+  // 3. Leaf wetness (local, fast).
+  if (now - lastWetMs >= kWetEveryMs) {
+    lastWetMs = now;
+    wetness.update(sensors::leafIsWet(digitalRead(PIN_RAIN)), now);
+  }
+
+  // 4. Login / token refresh.
+  if (!loggedIn) {
+    loggedIn = signIn();
+    if (!loggedIn) { delay(2000); return; }
+  } else if (now - tokenAtMs >= kTokenRefreshMs) {
+    if (!refreshIdToken()) loggedIn = false;
+  }
+  if (!seededLastId) seedLastId();
+
+  // 5. Pump command (only after we know the last handled id, so a reboot
+  //    can never repeat a command).
+  if (seededLastId && now - lastCmdMs >= kCmdEveryMs) {
+    lastCmdMs = now;
+    pollPumpCommand();
+  }
+
+  // 6. Sensors.
+  if (lastSensorMs == 0 || now - lastSensorMs >= kSensorEveryMs) {
+    lastSensorMs = now;
+    sendSensors();
+  }
+  delay(10);
+}

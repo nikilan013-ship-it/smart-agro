@@ -12,6 +12,11 @@ part whose folder or config is missing — never pretend it passed.
    `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-engine-dart.ps1`
    (dart analyze + dart test incl. Python↔Dart parity vectors).
 2. Firmware logic: if `firmware/platformio.ini` exists → `pio test -e native` (from `firmware/`).
+   (g++ = WinLibs; if not on PATH, prepend
+   `%LOCALAPPDATA%\Microsoft\WinGet\Packages\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\mingw64\bin`.)
+2b. Firmware build: `pio run -e nodemcuv2` (from `firmware/`) → must say SUCCESS; report RAM/Flash %.
+2c. Firmware simulator: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sim-firmware.ps1`
+   → last line must be `SIM OK (0 failed checks)`.
 3. Shared data: if `shared/*.json` exist → check every file parses as JSON.
 4. App: if `app/pubspec.yaml` exists → `flutter analyze` then `flutter test` (from `app/`).
 5. Secrets guard: `git status --porcelain` must not show `.env`, `secrets.h`,

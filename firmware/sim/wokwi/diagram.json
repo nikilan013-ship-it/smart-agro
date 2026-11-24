@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "author": "Smart Agro",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -120, "left": 200, "attrs": { "temperature": "30", "humidity": "70" } },
+    { "type": "wokwi-potentiometer", "id": "soil", "top": 80, "left": 220, "attrs": {} },
+    { "type": "wokwi-slide-switch", "id": "rain", "top": 200, "left": 220, "attrs": {} },
+    { "type": "wokwi-led", "id": "pump", "top": 40, "left": -120, "attrs": { "color": "blue" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 120, "left": -140, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:15", "green", [] ],
+    [ "soil:VCC", "esp:3V3", "red", [] ],
+    [ "soil:GND", "esp:GND.1", "black", [] ],
+    [ "soil:SIG", "esp:34", "orange", [] ],
+    [ "rain:1", "esp:GND.1", "black", [] ],
+    [ "rain:2", "esp:27", "purple", [] ],
+    [ "rain:3", "esp:3V3", "red", [] ],
+    [ "esp:26", "r1:1", "blue", [] ],
+    [ "r1:2", "pump:C", "blue", [] ],
+    [ "pump:A", "esp:3V3", "red", [] ]
+  ],
+  "dependencies": {}
+}
