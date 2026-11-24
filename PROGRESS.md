@@ -35,13 +35,13 @@
 ## Open items (carry forward)
 - DONE 2026-11-24: device user created in Firebase Auth from file credentials (signUp), device login test OK; random SETUP_AP_PASSWORD (tulsi-xxxx-xxxx) added to secrets.h by Claude (owner reads it there); real-secrets build SUCCESS. Keys ready for P3.
 - OWNER: create accounts + fill .env / secrets.h (docs/ACCOUNTS.md) — needed by P3.
-- OWNER: Tamil text review by a native speaker before exhibition.
-- OWNER (optional): delete 2 old Flutter zips in Downloads (~1.9 GB; C: has ~5.5 GB free).
+- OWNER: Tamil text review — owner is a native Tamil speaker and will review it.
+- DONE: old Flutter zip deleted (C: 9.1 GB free).
 - Hooks: flutter analyze hook in P4 (pio test hook DONE in P2).
 - dart-mcp-server + firebase MCP both connected 2026-11-24 (P2 session) → recheck in P4.
 - DONE P3: firmware HTTPS now checks Google root CAs; rules match device paths (tested).
 - P4: app reads readings with orderBy t + startAt (never whole history); app owner user must be added to members (firebase-setup style).
-- MCP `21st` appeared in session config (not approved by owner) → not used; owner to decide.
+- MCP `21st` is user-scope (all projects, https://21st.dev/api/mcp) → kept (may serve other projects), NOT used in Smart Agro (owner OK'd Claude's choice).
 - firebase MCP server timed out at start (2026-11-24); CLI via npx works.
 - P9: soil sensor calibration (placeholder 620 dry / 310 wet); relay active-LOW check on real module.
 - Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
@@ -72,7 +72,7 @@
   - lib/wifi_config: validation, saved-vs-default choice, trigger timing, HTML escaping (Wi-Fi names are untrusted) — 8 tests. Total native: 28/28 PASS.
   - Build (fake secrets): RAM 40.2 %, Flash 45.1 %. Portal itself untested until real board (checklist in docs/HARDWARE.md).
   - Keys check 2026-11-24: .env + secrets.h filled; Gemini key works (HTTP 200, new "AQ." key style); Firebase key/URL consistent; DEVICE_EMAIL still example → device login INVALID_LOGIN_CREDENTIALS (owner fixing).
-- [~] P3 Digital twin + Firebase layout + security rules — BUILT + TESTED LOCALLY 2026-11-24 (branch p3-twin-firebase). Only the live step waits for owner `firebase login`.
+- [x] P3 Digital twin + Firebase layout + security rules — DONE 2026-11-24 (branch p3-twin-firebase, merged)
   - shared/FIREBASE_LAYOUT.md (tree, who-can-write table, record shapes, Spark budget), database.rules.json, firebase.json (emulators auth 9099 / database 9000).
   - Roles via devices/{id}/members/{uid} = "device"|"owner" (only CLI/console can set). Device: latest/readings (append-only)/pump_result. Owner: pump_cmd (1–20 whole s, server-time stamp, by = own uid, max 1 per 30 s). users/{uid} private. Everything else closed.
   - twin: smart_agro/rtdb_rest.py (stdlib only, no new deps), smart_agro/virtual_device.py (virtual board; pump logic copy of firmware, constants cross-checked by test), tools/firebase_live.py.
@@ -81,7 +81,8 @@
   - Emulator gotcha: rules load for namespace `<project>-default-rtdb`, not `<project>`.
   - Firmware TLS: setInsecure() removed → Google GTS Root R1 + R4 (pki.goog, fingerprints checked, valid to 2036); all 3 hosts verified with openssl (code 0). HTTPS waits for NTP clock. Build RAM 43.5 %, Flash 45.9 %; native 28/28 PASS. Real-board HTTPS untested until hardware.
   - docs/HARDWARE_START.md: owner's step-by-step hardware list (upload, each sensor, relay, pump).
-  - OWNER NEXT: docs/OWNER_TODO.md (A1 `firebase login`, A2 scripts/firebase-setup.ps1 (test owner user → .env, members, deploy rules, live checks). Then P3 is complete.
+  - LIVE: owner did `firebase login`; scripts/firebase-setup.ps1 → test owner user (pw in .env), members set, rules deployed to smart-agro-10ae4-default-rtdb, live checks 8/8 PASS (exit 0).
+  - Fixes during live run: device email @example.test is the REAL device login (check now only flags `your-` placeholders); Node 26 crashes on exit after a successful deploy (libuv async.c assertion) → script trusts the "Deploy complete!" line.
 - [ ] P4 App shell + dashboard + history graphs
 - [ ] P5 Jarvis Tamil conversation + tools + call screen (must answer owner's free questions correctly from tool data; multi-turn; Tamil Q&A test set)
 - [ ] P6 Camera detection + sensor fusion

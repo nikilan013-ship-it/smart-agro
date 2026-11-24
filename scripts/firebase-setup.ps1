@@ -23,8 +23,13 @@ try {
     Remove-Item $members
 
     Write-Host '== 3. deploy security rules'
-    npx --yes firebase-tools@15.37.0 deploy --only database --project $project
-    if ($LASTEXITCODE -ne 0) { exit 1 }
+    # Node 26 on Windows can crash while EXITING ("Assertion failed ... async.c") after a
+    # successful deploy, so trust the "Deploy complete!" line rather than the exit code.
+    $ErrorActionPreference = 'Continue'   # node's exit-crash text on stderr must not stop us
+    $out = npx --yes firebase-tools@15.37.0 deploy --only database --project $project 2>&1 | ForEach-Object { "$_" }
+    $ErrorActionPreference = 'Stop'
+    $out | Where-Object { $_ -notmatch 'npm warn|EBADENGINE' } | Write-Host
+    if (-not ($out -match 'Deploy complete!')) { exit 1 }
 
     Write-Host '== 4. live checks'
     uv run --directory twin python tools/firebase_live.py check

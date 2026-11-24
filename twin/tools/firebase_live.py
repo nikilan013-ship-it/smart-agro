@@ -23,7 +23,9 @@ NEEDED = ["FIREBASE_PROJECT_ID", "FIREBASE_WEB_API_KEY", "FIREBASE_DB_URL",
 
 def _env() -> dict:
     env = load_env(ENV_PATH)
-    missing = [k for k in NEEDED if not env.get(k) or "your-" in env[k] or "example" in env[k]]
+    # Only placeholder *values* count as missing. (The device login really uses an
+    # @example.test address — that is a valid Firebase email user.)
+    missing = [k for k in NEEDED if not env.get(k) or env[k].startswith("your-")]
     if missing:
         raise SystemExit(f"[live] .env is missing real values for: {', '.join(missing)}")
     return env
