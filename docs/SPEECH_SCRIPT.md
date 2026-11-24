@@ -15,7 +15,7 @@ Every fact below is from our project or our sources (TNAU Agritech). Do not add 
 **N:** Farmers often answer with chemicals and extra water, which is not sustainable. And by the time leaves turn yellow, it is already late.
 
 ### 3. Our solution: Smart Agro (20 s)
-**N:** *(point to the board)* So we built Smart Agro. This small board watches temperature, humidity, soil moisture and rain, and sends live values every two seconds.
+**N:** *(point to the board)* So we built Smart Agro. This small board watches temperature, humidity, soil moisture and rain, and sends live values to the cloud every few seconds.
 **S:** Our app speaks to us in Tamil, through an AI assistant we named Jarvis. Even our app design uses the kolam pattern, because this project is rooted in our tradition.
 
 ### 4. Demo 1: water only when needed (20 s)
