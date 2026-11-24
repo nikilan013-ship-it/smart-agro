@@ -3,7 +3,9 @@
 // Every loop:   pump.tick() -> relay pin mirrors pump.isOn()
 // Every 2 s:    leaf-wetness sensor -> wet-spell hours
 // Every 5 s:    GET pump command from Firebase -> pump.handle() -> PUT result
-// Every 60 s:   DHT22 + soil -> PUT latest + POST to readings history
+// Every 2 s:    DHT + soil -> PUT latest (live values for the app)
+// Every 60 s:   the same reading is also POSTed to readings history
+//               (graphs + disease engine; keeps the free Spark storage small)
 //
 // SAFETY: the pump limits live in lib/pump_logic (20 s max, 10 min gap).
 // Nothing from the network can change them. Wi-Fi loss / errors -> pump OFF.
@@ -59,7 +61,11 @@ static_assert(sizeof(SETUP_AP_PASSWORD) - 1 >= 8 && sizeof(SETUP_AP_PASSWORD) - 
 // ---------- timing ----------
 constexpr uint32_t kWetEveryMs = 2000;
 constexpr uint32_t kCmdEveryMs = 5000;
-constexpr uint32_t kSensorEveryMs = 60000;
+// Live 2 s = the DHT's own minimum read interval (Adafruit DHT caches < 2 s).
+// Sending never affects pump safety: the 100 ms Ticker guard switches the
+// pump OFF even while an HTTPS request is in progress.
+constexpr uint32_t kLiveEveryMs = 2000;
+constexpr uint32_t kHistoryEveryMs = 60000;
 constexpr uint32_t kTokenRefreshMs = 50UL * 60UL * 1000UL;  // ID token lasts 60 min
 constexpr uint32_t kWifiRetryMs = 10000;
 
@@ -74,7 +80,9 @@ uint32_t tokenAtMs = 0;
 bool loggedIn = false;
 bool seededLastId = false;
 
-uint32_t lastWetMs = 0, lastCmdMs = 0, lastSensorMs = 0, lastWifiTryMs = 0;
+uint32_t lastWetMs = 0, lastCmdMs = 0, lastLiveMs = 0, lastWifiTryMs = 0;
+uint32_t lastHistoryMs = 0;
+bool historySent = false;  // first reading after boot always goes to history
 uint32_t runStartedMs = 0;
 String runningId;
 
@@ -273,12 +281,16 @@ int readSoilRaw() {
 #endif
 }
 
-void sendSensors() {
+// Always PUT latest; POST to readings history only when `withHistory`.
+// Returns true if the history POST was made (needs a real clock).
+bool sendSensors(bool withHistory) {
   sensors::Value t = sensors::checkTemp(dht.readTemperature());
   sensors::Value h = sensors::checkHumidity(dht.readHumidity());
   int soilRaw = readSoilRaw();
   sensors::Value s = sensors::soilPercent(soilRaw);
-  Serial.printf("[soil] raw %d (for calibration; serial only)\n", soilRaw);
+  if (withHistory) {  // once a minute is enough for calibration on serial
+    Serial.printf("[soil] raw %d (for calibration; serial only)\n", soilRaw);
+  }
 
   JsonDocument doc;
   int64_t now = epochNow();
@@ -293,11 +305,13 @@ void sendSensors() {
 
   String body, out;
   serializeJson(doc, body);
-  Serial.println("[sensors] " + body);
+  if (withHistory) Serial.println("[sensors] " + body);
   httpsRequest("PUT", dbUrl("/latest"), body, "application/json", out);
-  if (now > 0) {  // history only with a real timestamp (the engine needs it)
+  if (withHistory && now > 0) {  // history only with a real timestamp (the engine needs it)
     httpsRequest("POST", dbUrl("/readings"), body, "application/json", out);
+    return true;
   }
+  return false;
 }
 
 // ---------- Wi-Fi ----------
@@ -409,10 +423,14 @@ void loop() {
     pollPumpCommand();
   }
 
-  // 6. Sensors.
-  if (lastSensorMs == 0 || now - lastSensorMs >= kSensorEveryMs) {
-    lastSensorMs = now;
-    sendSensors();
+  // 6. Sensors: live every 2 s, history every 60 s (rollover-safe millis math).
+  if (lastLiveMs == 0 || now - lastLiveMs >= kLiveEveryMs) {
+    lastLiveMs = now;
+    const bool history = !historySent || now - lastHistoryMs >= kHistoryEveryMs;
+    if (sendSensors(history)) {  // only counts once it really reached history
+      historySent = true;
+      lastHistoryMs = now;
+    }
   }
   delay(10);
 }

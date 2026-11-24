@@ -52,6 +52,7 @@
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.
 - data.gov.in resource ID + tulsi availability unverified → P7.
 
+- 2026-11-25 owner: live data faster. Firmware now PUTs `latest` every **2 s** (DHT minimum) and still POSTs history every 60 s (branch fw-live-2s). Pump code untouched; 100 ms Ticker guard keeps pump OFF timing independent of HTTPS. pio 28/28, build RAM 43.6 % / Flash 45.9 %, SIM OK, full /verify green. Real-board 2 s timing UNTESTED until owner re-uploads (each BearSSL request ~1–2 s, so real rate may be ~2–4 s).
 **Next item: P4a phone test (owner: USB debugging → flutter run), then P4b AI quick report (plan shown; wait for GO).**
 
 ## Phases
