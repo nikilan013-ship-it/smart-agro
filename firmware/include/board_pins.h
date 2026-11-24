@@ -25,3 +25,8 @@ constexpr uint8_t PIN_SETUP_BTN = D3;
 // Most cheap relay modules switch ON when the input is LOW.
 // If your relay clicks ON at boot, flip this to false.
 constexpr bool RELAY_ACTIVE_LOW = true;
+
+// Owner's relay: LOW-trigger module powered from 5 V (VV/VU pin). A 3.3 V "HIGH" is not
+// enough to switch it OFF, so OFF = release the pin (input); the module pulls IN up to its
+// own VCC. ON = drive LOW. Also safer: reset, boot or a loose IN wire all mean OFF.
+constexpr bool RELAY_OFF_RELEASES_PIN = true;

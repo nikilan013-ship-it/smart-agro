@@ -11,7 +11,7 @@ Real board: **ESP8266 NodeMCU v2**. Firmware: `firmware/` (PlatformIO).
 | DHT22 data | **D4** (GPIO2) | 10 kΩ pull-up from data to 3.3 V. VCC 3.3 V, GND. |
 | Capacitive soil sensor v2 (AOUT) | **A0** | The only analog pin. VCC 3.3 V, GND. |
 | Rain sensor board (DO) | **D5** (GPIO14) | Used as a leaf-wetness sensor. LOW = wet. Set its blue pot so a dry plate reads HIGH. |
-| Relay module (IN) | **D1** (GPIO5) | Most modules are **active-LOW** (`RELAY_ACTIVE_LOW` in `include/board_pins.h`). |
+| Relay module (IN) | **D1** (GPIO5) | Relay **VCC → VV/VU** (USB 5 V; on CH340 boards VIN gives nothing). Active-LOW module; OFF = pin released (`RELAY_OFF_RELEASES_PIN` in `include/board_pins.h`) because 3.3 V HIGH can't switch a 5 V module off. |
 | Pump | relay COM/NO | On its **own low-voltage DC supply**. Never 230 V mains. |
 
 Safety (see `.claude/skills/agro-safety-rules`):

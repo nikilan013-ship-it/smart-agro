@@ -84,6 +84,15 @@ wificfg::PortalTrigger setupTrigger;
 
 // ---------- relay ----------
 void writeRelay(bool on) {
+  if (RELAY_ACTIVE_LOW && RELAY_OFF_RELEASES_PIN) {
+    if (on) {
+      digitalWrite(PIN_RELAY, LOW);  // set the level first, then drive it
+      pinMode(PIN_RELAY, OUTPUT);
+    } else {
+      pinMode(PIN_RELAY, INPUT);     // released: relay module pulls IN to its VCC -> OFF
+    }
+    return;
+  }
   bool level = RELAY_ACTIVE_LOW ? !on : on;
   digitalWrite(PIN_RELAY, level ? HIGH : LOW);
 }
@@ -318,8 +327,10 @@ void pumpOffNow(uint32_t now, const char* why) {
 void setup() {
   // Relay OFF before the pin even becomes an output.
   writeRelay(false);
-  pinMode(PIN_RELAY, OUTPUT);
-  writeRelay(false);
+  if (!(RELAY_ACTIVE_LOW && RELAY_OFF_RELEASES_PIN)) {  // release mode: pin stays an input
+    pinMode(PIN_RELAY, OUTPUT);
+    writeRelay(false);
+  }
 
   Serial.begin(115200);
   Serial.println("\n[boot] Smart Agro firmware, pump OFF");
