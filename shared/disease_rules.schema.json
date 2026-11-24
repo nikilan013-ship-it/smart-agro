@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Smart Agro disease rules",
+  "type": "object",
+  "required": ["version", "engine", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "notes": { "type": "string" },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_gap_minutes", "current_max_age_minutes", "min_coverage", "soil_dry_pct",
+                   "soil_wet_pct", "stuck_hours", "valid_ranges", "sensor_fault"],
+      "properties": {
+        "max_gap_minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "current_max_age_minutes": { "type": "number", "exclusiveMinimum": 0 },
+        "min_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "soil_dry_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "soil_wet_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "stuck_hours": { "type": "number", "exclusiveMinimum": 0 },
+        "valid_ranges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["temp_c", "humidity_pct", "soil_pct"],
+          "patternProperties": { ".*": { "$ref": "#/$defs/range" } }
+        },
+        "sensor_fault": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["watch", "stuck", "name_en", "name_ta", "advice_en", "advice_ta"],
+          "properties": {
+            "watch": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+            "stuck": { "type": "array", "items": { "type": "string", "pattern": "_stuck$" } },
+            "name_en": { "type": "string", "minLength": 1 },
+            "name_ta": { "type": "string", "minLength": 1 },
+            "advice_en": { "type": "string", "minLength": 1 },
+            "advice_ta": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature", "op", "value", "weight"],
+      "properties": {
+        "feature": { "type": "string", "minLength": 1 },
+        "op": { "enum": ["<", "<=", ">", ">=", "between"] },
+        "value": { "oneOf": [ { "type": "number" }, { "$ref": "#/$defs/range" } ] },
+        "weight": { "type": "integer", "minimum": 0 },
+        "required": { "type": "boolean" }
+      },
+      "if": { "properties": { "op": { "const": "between" } } },
+      "then": { "properties": { "value": { "$ref": "#/$defs/range" } } },
+      "else": { "properties": { "value": { "type": "number" } } }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_en", "name_ta", "kind", "confidence", "inspect_only", "conditions",
+                   "levels", "cause", "spread", "effect", "organic_cure", "advice_ta", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "name_en": { "type": "string", "minLength": 1 },
+        "name_ta": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["oomycete", "fungal", "bacterial", "pest", "abiotic"] },
+        "confidence": { "enum": ["H", "H*", "M", "L"] },
+        "inspect_only": { "type": "boolean" },
+        "conditions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } },
+        "levels": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "low": { "type": "integer", "minimum": 1 },
+            "medium": { "type": "integer", "minimum": 1 },
+            "high": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "cause": { "type": "string", "minLength": 1 },
+        "spread": { "type": "string", "minLength": 1 },
+        "effect": { "type": "string", "minLength": 1 },
+        "organic_cure": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "advice_ta": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "pattern": "^docs/SOURCES\\.md#[a-z0-9_]+$" }
+      }
+    }
+  }
+}

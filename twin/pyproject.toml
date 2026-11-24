@@ -1,0 +1,17 @@
+[project]
+name = "smart-agro-twin"
+version = "0.1.0"
+description = "Smart Agro digital twin and disease-risk engine (school prototype)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "jsonschema>=4.26,<5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

@@ -1,0 +1,11 @@
+name: agro_engine
+description: Smart Agro disease-risk engine. Dart port of twin/smart_agro/engine.py (spec in shared/ENGINE_SPEC.md).
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.33.0

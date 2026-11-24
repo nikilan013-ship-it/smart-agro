@@ -44,7 +44,12 @@
 - Nothing committed yet → first step of P1 commits the setup baseline.
 
 ## Phases
-- [ ] P1 Disease JSON + rule engine + tests
+- [x] P1 Disease JSON + rule engine + tests — DONE 2026-11-24 (branch p1-disease-engine)
+  - shared/: ENGINE_SPEC.md, disease_rules.json (12 rules + built-in sensor_fault), schema, test vectors (44 evaluate + 6 scenario cases).
+  - twin/: Python engine, deterministic scenarios, 100 pytest tests PASS. Venv: %LOCALAPPDATA%\smart-agro\twin-venv (uv, Python 3.12.10).
+  - packages/agro_engine: Dart port, dart analyze clean, 57 tests PASS incl. Python↔Dart parity. Mutation check (>= → >) caught by 22 tests.
+  - scripts/test-twin.ps1, scripts/test-engine-dart.ps1; /verify updated.
+  - Rule tweak during P1: spider mites need dry air (medium 3) so warm weather alone gives no alert.
 - [ ] P2 Firmware + safety tests + simulator files
 - [ ] P3 Digital twin + Firebase layout + security rules
 - [ ] P4 App shell + dashboard + history graphs
