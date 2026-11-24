@@ -43,6 +43,7 @@
 - P4: app reads readings with orderBy t + startAt (never whole history); app owner user must be added to members (firebase-setup style).
 - MCP `21st` is user-scope (all projects, https://21st.dev/api/mcp) → kept (may serve other projects), NOT used in Smart Agro (owner OK'd Claude's choice).
 - firebase MCP server timed out at start (2026-11-24); CLI via npx works.
+- HARDWARE 2026-11-24: NodeMCU 1.0 (ESP-12E, CH340 on COM8) flashed; Wi-Fi changed via setup hotspot (worked); signs in over verified HTTPS; DHT11 on D4 (owner's sensor; setting SMART_AGRO_DHT_TYPE in board_pins.h) → readings reach Firebase latest + history (checked). DHT11 caps ~90 % RH → fungal alerts may not fire; DHT22 recommended for exhibition.
 - P9: soil sensor calibration (placeholder 620 dry / 310 wet); relay active-LOW check on real module.
 - Harvest timing conflict (TNAU full bloom vs spec pre-flowering) → show both in P7.
 - Holy-basil susceptibility to downy mildew unconfirmed → say so in app.

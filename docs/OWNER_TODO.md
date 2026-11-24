@@ -18,8 +18,8 @@ Tick each box. When a step is done, tell Claude "step N done" (or paste the erro
   - If it says "wait 30 s", wait and run it again (safety limit: 1 pump command per 30 s).
 
 ## B. Hardware — Claude guides you one step at a time (details: `docs/HARDWARE_START.md`)
-- [ ] **B1.** Upload firmware, see `[auth] signed in` in serial (do **A** first).
-- [ ] **B2.** DHT22 on D4 works (temperature + humidity show).
+- [x] **B1.** Upload firmware, see `[auth] signed in` in serial (do **A** first).
+- [x] **B2.** DHT11 on D4 works (31.6 °C, 67 %). Swap to DHT22 before the exhibition = change one line in `firmware/include/board_pins.h`.
 - [ ] **B3.** Soil sensor on A0 works — write down the dry-air and in-water numbers.
 - [ ] **B4.** Rain plate on D5 shows wet = 1, dry = 0.
 - [ ] **B5.** Relay on D1 does **not** click at boot.
