@@ -71,3 +71,6 @@ app/lib/firebase_options.dart
 *.apk
 *.aab
 app/lib/app_check_token.dart
+
+# Exhibition video (large binary, rebuild with the deck video script)
+docs/*.mp4

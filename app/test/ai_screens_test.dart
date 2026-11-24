@@ -17,6 +17,7 @@ import 'package:smart_agro/src/data/risk.dart';
 import 'package:smart_agro/src/dev/fixtures.dart';
 import 'package:smart_agro/src/ui/camera_screen.dart';
 import 'package:smart_agro/src/ui/jarvis_screen.dart';
+import 'package:smart_agro/src/ui/quick_report.dart';
 import 'package:smart_agro/src/ui/theme.dart';
 
 const now = 1767268800;
@@ -100,6 +101,45 @@ void tall(WidgetTester t) {
 
 void main() {
   breakUi();
+
+  testWidgets('AI quick report: Tamil report from tools, speak button', (t) async {
+    tall(t);
+    final voice = FakeVoice();
+    late BuildContext ctx;
+    await t.pumpWidget(wrap(Builder(builder: (c) {
+      ctx = c;
+      return const SizedBox();
+    })));
+    showQuickReport(
+        ctx,
+        () => Jarvis(
+              backend: FakeBackend([
+                LlmTurn(calls: const [ToolCall('get_sensor_data', {}), ToolCall('get_disease_risks', {})]),
+                const LlmTurn(text: 'செடி நலமாக உள்ளது. மண் ஈரப்பதம் 22 சதவீதம், தண்ணீர் தேவை.'),
+              ]),
+              snapshot: snap,
+            ),
+        voice);
+    await t.pumpAndSettle();
+    expect(find.text('செடியின் AI அறிக்கை'), findsOneWidget);
+    expect(find.textContaining('22 சதவீதம்'), findsOneWidget);
+    await t.tap(find.text('கேட்க'));
+    await t.pumpAndSettle();
+    expect(voice.spoken.single, contains('22'));
+  });
+
+  testWidgets('AI quick report offline: labelled, still from data', (t) async {
+    tall(t);
+    late BuildContext ctx;
+    await t.pumpWidget(wrap(Builder(builder: (c) {
+      ctx = c;
+      return const SizedBox();
+    })));
+    showQuickReport(ctx, () => Jarvis(backend: null, snapshot: snap), FakeVoice());
+    await t.pumpAndSettle();
+    expect(find.text('இணையம் இல்லாத பதில்'), findsOneWidget);
+    expect(find.textContaining('33 டிகிரி'), findsOneWidget);
+  });
   testWidgets('voice question -> Jarvis answers from data -> spoken -> mic reopens; mic never open while speaking',
       (t) async {
     tall(t);

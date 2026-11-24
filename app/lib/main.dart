@@ -105,6 +105,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> {
       voice: DeviceVoice(),
       pump: FirebasePumpController(deviceId),
       online: true,
+      newJarvis: () => Jarvis(backend: backend, snapshot: hub.snapshot),
     );
   }
 

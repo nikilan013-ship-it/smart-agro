@@ -12,6 +12,7 @@ class AiKit {
     required this.voice,
     required this.pump,
     required this.online,
+    required this.newJarvis,
   });
 
   final PlantHub hub;
@@ -20,4 +21,5 @@ class AiKit {
   final VoiceIO voice;
   final PumpController pump;
   final bool online; // Gemini backend present (else offline answers only)
+  final Jarvis Function() newJarvis; // fresh, history-free Jarvis (quick report)
 }

@@ -235,4 +235,8 @@ class S {
           : 'This may be $name, about $pct percent sure. '
               '${sensor ? 'The sensors show the same risk. ' : ''}'
               '${serious ? 'Please also ask a local agriculture officer.' : ''}';
+
+  // Quick report (P4b)
+  String get reportButton => _('AI அறிக்கை', 'AI report');
+  String get reportTitle => _('செடியின் AI அறிக்கை', 'AI plant report');
 }

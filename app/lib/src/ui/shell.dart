@@ -8,6 +8,7 @@ import '../ai/ai_kit.dart';
 import 'camera_screen.dart';
 import 'dashboard.dart';
 import 'jarvis_screen.dart';
+import 'quick_report.dart';
 import 'theme.dart';
 
 /// Email/password sign-in for the owner account (must be a device member).
@@ -236,7 +237,17 @@ class _HomeShellState extends State<HomeShell> {
     ];
     final titles = [s.appName, s.jarvis, s.camera, s.market, s.more];
     return Scaffold(
-      appBar: AppBar(title: Text(titles[_tab])),
+      appBar: AppBar(
+        title: Text(titles[_tab]),
+        actions: [
+          if (_tab == 0 && ai != null)
+            TextButton.icon(
+              onPressed: () => showQuickReport(context, ai.newJarvis, ai.voice),
+              icon: const Icon(Icons.auto_awesome_outlined),
+              label: Text(s.reportButton),
+            ),
+        ],
+      ),
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
