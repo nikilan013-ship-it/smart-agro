@@ -7,16 +7,17 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 ---
 
 ### 1. Hook: a garden our grandparents knew (20 s)
-**N:** In front of almost every Tamil home there is a tulsi maadam and a kolam. Around it grow karpooravalli, kattralai, pudhina, vallarai and neem. Siddha and Ayurveda traditionally use these herbs.
+**N:** In front of almost every Tamil home there is a tulsi maadam and a kolam. Around it grow karpooravalli, kattralai and pudhina. Siddha and Ayurveda traditionally use these herbs.
 **S:** That is Indian Knowledge System, IKS, living in our homes. Our question: can technology *protect* this knowledge, instead of replacing it?
 
 ### 2. The problem (20 s)
 **S:** Herbal plants need care at the right time. Too much water rots the roots. Humid nights bring fungus. By the time leaves turn yellow, it is late, and a sick plant gives poor medicine.
 **N:** And people often answer with chemicals and extra water. That is not sustainable.
 
-### 3. Our solution: Smart Agro (25 s)
-**N:** *(point to the board)* So we built Smart Agro. This small ESP8266 board watches temperature, humidity, soil moisture and rain, and sends live values to the cloud every few seconds.
-**S:** *(open the app, tap the plant name at the top)* Our app is a herbal garden: six plants are listed today, and tulsi is connected. When we add a board to another herb, it gets the same care. Even our design uses the kolam pattern.
+### 3. How our model works (35 s) — point at each part
+**N:** *(point, left to right)* This is our working model. **One:** sensors in the tulsi pot: temperature and humidity, soil moisture, and rain. **Two:** this small ESP8266 board reads them and sends live values to the cloud, Firebase, every few seconds. **Three:** this relay and small pump water the plant, on their own safe low-voltage supply.
+**S:** *(hold up the phone)* **Four:** our app reads the cloud and turns numbers into simple Tamil. **Five:** our AI assistant, மூலிகை நண்பன், uses Google's Gemini to answer and to look at leaf photos, but only from our real sensor data. And the safety rules live inside the board, not in the app.
+**S:** *(tap the plant name at the top)* The app is a herbal garden: tulsi, karpooravalli, aloe vera and mint. Tulsi is connected today; when we add a board to another herb, it gets the same care. Even our design uses the kolam pattern.
 
 ### 4. Demo 1: water only when it is needed (25 s)
 *(S shows Home; touch the soil sensor with a wet tissue, then dry)*
@@ -54,7 +55,7 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 - **Is the AI always right?** No. In our test of 204 questions it answered 198 correctly, and we fixed the rest. It says "possible", shows confidence, uses only sensor data, and suggests an agriculture officer for serious cases.
 - **Does tulsi cure diseases?** Say: "These herbs are *traditionally used* in Siddha and Ayurveda. Our project grows healthy medicinal plants; medical advice must come from a doctor."
 - **What if Wi-Fi fails?** The pump turns OFF automatically, and the assistant falls back to offline Tamil answers.
-- **Other plants?** Six herbs are in the list; only tulsi has a board today. Each new board makes one more plant live.
+- **Other plants?** Four herbs are in the list; only tulsi has a board today. Each new board makes one more plant live.
 
 ## Stage checklist (5 min before)
 1. Board powered, phone online, app logged in, volume up.
