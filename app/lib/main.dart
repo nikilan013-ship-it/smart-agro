@@ -26,6 +26,7 @@ import 'src/data/risk.dart';
 import 'src/data/sensor_repo.dart';
 import 'src/dev/fixture_app.dart';
 import 'src/dev/fixtures.dart';
+import 'src/dev/showcase_app.dart';
 import 'src/ui/shell.dart';
 import 'src/ui/theme.dart';
 
@@ -52,6 +53,10 @@ Future<void> main() async {
     await rootBundle.loadString('assets/jarvis_prompt.md'),
     jsonDecode(await rootBundle.loadString('assets/jarvis_tools.json')) as Map<String, dynamic>,
   );
+  if (!kReleaseMode && fixtureName == 'showcase') {
+    runApp(ShowcaseApp(risk: RiskService(assets.rules), rulesJson: assets.rules));
+    return;
+  }
   if (!kReleaseMode && fixtureName.isNotEmpty) {
     final f = Fixture.values.where((x) => x.name == fixtureName);
     runApp(FixtureApp(risk: RiskService(assets.rules), initial: f.isEmpty ? Fixture.demo : f.first));
