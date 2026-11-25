@@ -4,7 +4,7 @@
     <!-- Jarvis: Tamil voice questions (speech_to_text). Asked only when the mic is used. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="Smart Agro"
+        android:label="ஸ்மார்ட் மூலிகை"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

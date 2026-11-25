@@ -57,7 +57,7 @@ void main() {
         ]),
         snapshot: () async => data(morning),
       );
-      final r = await j.ask('ஜார்விஸ், இன்று மாலை 6 மணிக்கு என்னை அழை');
+      final r = await j.ask('மூலிகை நண்பன், இன்று மாலை 6 மணிக்கு என்னை அழை');
       expect(r.online, isTrue);
       expect(r.callAt, localTime(morning, 18, 0));
     });

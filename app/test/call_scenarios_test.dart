@@ -310,7 +310,7 @@ void main() {
         final calls = await run(s);
         expect(calls, hasLength(1), reason: 'exactly one call');
         expect(calls.single.key, startsWith(s.expectKey!));
-        expect(calls.single.messageTa, startsWith('வணக்கம், நான் ஜார்விஸ்'));
+        expect(calls.single.messageTa, startsWith('வணக்கம், நான் மூலிகை நண்பன்'));
         if (s.expectKey != 'weekly:') {
           expect(calls.single.urgent, isTrue, reason: 'serious = quick urgent call');
         }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/plants.dart';
 import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../strings.dart';
@@ -16,6 +17,7 @@ import 'dashboard.dart';
 import 'diseases_screen.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
+import 'plant_picker.dart';
 import 'pump_control.dart';
 import 'schedule_screen.dart';
 import 'quick_report.dart';
@@ -204,7 +206,10 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     _watch();
+    PlantChoice.instance.addListener(_onPlant);
   }
+
+  void _onPlant() => setState(() {});
 
   @override
   void didUpdateWidget(HomeShell old) {
@@ -214,6 +219,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    PlantChoice.instance.removeListener(_onPlant);
     _callSub?.cancel();
     _watcher?.dispose();
     super.dispose();
@@ -271,10 +277,17 @@ class _HomeShellState extends State<HomeShell> {
     final s = S.of(context);
     final ai = widget.ai;
     final pages = [
-      DashboardScreen(
-        repo: widget.repo,
-        risk: widget.risk,
-        pumpControl: ai == null ? null : PumpControlCard(pump: ai.pump, pumpResults: ai.hub.pumpResults),
+      ValueListenableBuilder<String>(
+        valueListenable: PlantChoice.instance,
+        builder: (_, _, _) => PlantChoice.instance.plant.connected
+            ? DashboardScreen(
+                repo: widget.repo,
+                risk: widget.risk,
+                pumpControl: ai == null
+                    ? null
+                    : PumpControlCard(pump: ai.pump, pumpResults: ai.hub.pumpResults),
+              )
+            : PlantNotConnected(plant: PlantChoice.instance.plant),
       ),
       ai == null
           ? _Soon(Icons.mic_none, s.jarvisSoon, 'P5')
@@ -315,7 +328,7 @@ class _HomeShellState extends State<HomeShell> {
     final titles = [s.appName, s.jarvis, s.camera, s.market, s.more];
     return Scaffold(
       appBar: AppBar(
-        title: Text(titles[_tab]),
+        title: _tab == 0 ? PlantPicker(choice: PlantChoice.instance) : Text(titles[_tab]),
         actions: [
           if (_tab == 1 && ai != null)
             TextButton.icon(
@@ -323,7 +336,7 @@ class _HomeShellState extends State<HomeShell> {
               icon: const Icon(Icons.call_outlined),
               label: Text(s.callJarvis),
             ),
-          if (_tab == 0 && ai != null)
+          if (_tab == 0 && ai != null && PlantChoice.instance.plant.connected)
             TextButton.icon(
               onPressed: () => showQuickReport(context, ai.newJarvis, ai.voice),
               icon: const Icon(Icons.auto_awesome_outlined),

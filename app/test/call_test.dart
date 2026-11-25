@@ -174,10 +174,10 @@ void main() {
           pumpResults: const Stream.empty(),
         ),
       );
-      expect(find.text('ஜார்விஸ்'), findsOneWidget);
+      expect(find.text('மூலிகை நண்பன்'), findsOneWidget);
       expect(find.text('அழைக்கிறது…'), findsOneWidget);
       expect(find.text('சென்சார் கோளாறு'), findsOneWidget);
-      expect(voice.spoken.first, 'அவசரம்: ஜார்விஸ் அழைக்கிறது'); // urgent ring
+      expect(voice.spoken.first, 'அவசரம்: மூலிகை நண்பன் அழைக்கிறது'); // urgent ring
       await t.tap(find.text('ஏற்க'));
       for (var i = 0; i < 10; i++) {
         await t.pump(const Duration(milliseconds: 200));
@@ -223,7 +223,7 @@ void main() {
           pumpResults: const Stream.empty(),
         ),
       );
-      expect(voice.spoken.first, 'ஜார்விஸ் அழைக்கிறது'); // calm ring, not urgent
+      expect(voice.spoken.first, 'மூலிகை நண்பன் அழைக்கிறது'); // calm ring, not urgent
       expect(find.text('வார அறிக்கை'), findsOneWidget);
       await t.tap(find.text('ஏற்க'));
       for (var i = 0; i < 10; i++) {

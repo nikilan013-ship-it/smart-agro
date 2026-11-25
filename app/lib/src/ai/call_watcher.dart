@@ -29,13 +29,13 @@ class CallReason {
   final String? askTa;
   final String? askEn;
 
-  /// A manual "call Jarvis" (Jarvis tab).
+  /// A manual "call Mooligai Nanban" (Jarvis tab).
   static const manual = CallReason(
     key: 'manual',
-    titleTa: 'ஜார்விஸ்',
-    titleEn: 'Jarvis',
-    messageTa: 'வணக்கம், நான் ஜார்விஸ். உங்கள் துளசி செடி பற்றி கேளுங்கள்.',
-    messageEn: 'Hello, I am Jarvis. Ask me about your tulsi plant.',
+    titleTa: 'மூலிகை நண்பன்',
+    titleEn: 'Mooligai Nanban',
+    messageTa: 'வணக்கம், நான் மூலிகை நண்பன். உங்கள் துளசி செடி பற்றி கேளுங்கள்.',
+    messageEn: 'Hello, I am Mooligai Nanban. Ask me about your tulsi plant.',
   );
 
   /// Exhibition demo from More: rings like a real urgent alert.
@@ -45,10 +45,10 @@ class CallReason {
     titleTa: 'சோதனை அழைப்பு',
     titleEn: 'Test call',
     messageTa:
-        'வணக்கம், நான் ஜார்விஸ். இது ஒரு சோதனை அழைப்பு. செடிக்கு அபாயம் வந்தால் நான் இப்படி உங்களை அழைப்பேன். '
+        'வணக்கம், நான் மூலிகை நண்பன். இது ஒரு சோதனை அழைப்பு. செடிக்கு அபாயம் வந்தால் நான் இப்படி உங்களை அழைப்பேன். '
         'உங்கள் செடி பற்றி கேளுங்கள்.',
     messageEn:
-        'Hello, I am Jarvis. This is a test call. If your plant is at risk, I will call you like this. '
+        'Hello, I am Mooligai Nanban. This is a test call. If your plant is at risk, I will call you like this. '
         'Ask me about your plant.',
   );
 
@@ -57,8 +57,8 @@ class CallReason {
     key: 'weekly:$week',
     titleTa: 'வார அறிக்கை',
     titleEn: 'Weekly report',
-    messageTa: 'வணக்கம், நான் ஜார்விஸ். உங்கள் துளசியின் இந்த வார அறிக்கை சொல்கிறேன்.',
-    messageEn: 'Hello, I am Jarvis. Here is the weekly report of your tulsi.',
+    messageTa: 'வணக்கம், நான் மூலிகை நண்பன். உங்கள் துளசியின் இந்த வார அறிக்கை சொல்கிறேன்.',
+    messageEn: 'Hello, I am Mooligai Nanban. Here is the weekly report of your tulsi.',
     askTa:
         'என் துளசி செடியின் இந்த வார அறிக்கை தாருங்கள்: கடந்த 7 நாட்களின் வெப்பநிலை, ஈரப்பதம், மண் ஈரம், '
         'மழை போக்கு, அபாயங்கள், சிறிய குறிப்புகள் (குறைந்த முக்கியமானவையும்), அடுத்த வாரம் என்ன செய்ய வேண்டும். '
@@ -75,11 +75,11 @@ class CallReason {
     titleTa: 'சென்சார் கோளாறு',
     titleEn: 'Sensor problem',
     messageTa:
-        'வணக்கம், நான் ஜார்விஸ். ${missingTa.join(', ')} சென்சாரிலிருந்து சரியான தகவல் வரவில்லை. '
+        'வணக்கம், நான் மூலிகை நண்பன். ${missingTa.join(', ')} சென்சாரிலிருந்து சரியான தகவல் வரவில்லை. '
         'இணைப்பையும் அளவுத்திருத்தத்தையும் சரிபார்க்கவும். அதுவரை அந்த அளவை நம்ப வேண்டாம். '
         'இது பற்றி கேள்வி இருந்தால் கேளுங்கள்.',
     messageEn:
-        'Hello, I am Jarvis. The ${missingEn.join(', ')} sensor is not sending good data. '
+        'Hello, I am Mooligai Nanban. The ${missingEn.join(', ')} sensor is not sending good data. '
         'Please check its wiring and calibration, and do not trust that value until then. '
         'Ask me if you have a question.',
   );
@@ -90,10 +90,10 @@ class CallReason {
     titleTa: 'பலகை தகவல் அனுப்பவில்லை',
     titleEn: 'Board is silent',
     messageTa:
-        'வணக்கம், நான் ஜார்விஸ். உங்கள் பலகை $minutes நிமிடங்களாக தகவல் அனுப்பவில்லை. '
+        'வணக்கம், நான் மூலிகை நண்பன். உங்கள் பலகை $minutes நிமிடங்களாக தகவல் அனுப்பவில்லை. '
         'மின்சாரம், யு எஸ் பி கேபிள் மற்றும் வைஃபையைச் சரிபார்க்கவும். பம்ப் தானாக அணைந்திருக்கும்.',
     messageEn:
-        'Hello, I am Jarvis. Your board has not sent data for $minutes minutes. '
+        'Hello, I am Mooligai Nanban. Your board has not sent data for $minutes minutes. '
         'Please check its power, USB cable and Wi-Fi. The pump switches off by itself.',
   );
 
@@ -103,9 +103,9 @@ class CallReason {
           urgent: true,
           titleTa: a.nameTa,
           titleEn: a.nameEn,
-          messageTa: 'வணக்கம், நான் ஜார்விஸ். ${a.adviceTa} கேள்வி இருந்தால் கேளுங்கள்.',
+          messageTa: 'வணக்கம், நான் மூலிகை நண்பன். ${a.adviceTa} கேள்வி இருந்தால் கேளுங்கள்.',
           messageEn:
-              'Hello, I am Jarvis. A sensor is not sending good data or is stuck on one value. '
+              'Hello, I am Mooligai Nanban. A sensor is not sending good data or is stuck on one value. '
               'Please check its wiring and calibration.',
         )
       : CallReason(
@@ -114,10 +114,10 @@ class CallReason {
           titleTa: a.nameTa,
           titleEn: a.nameEn,
           messageTa:
-              'வணக்கம், நான் ஜார்விஸ். உங்கள் துளசிக்கு ${a.nameTa} அபாயம் அதிகமாக உள்ளது. '
+              'வணக்கம், நான் மூலிகை நண்பன். உங்கள் துளசிக்கு ${a.nameTa} அபாயம் அதிகமாக உள்ளது. '
               '${a.adviceTa} இது ஒரு அபாய எச்சரிக்கை மட்டுமே. கேள்வி இருந்தால் கேளுங்கள்.',
           messageEn:
-              'Hello, I am Jarvis. Your tulsi has a high risk of ${a.nameEn}. '
+              'Hello, I am Mooligai Nanban. Your tulsi has a high risk of ${a.nameEn}. '
               'This is a risk alert, not a diagnosis. Ask me what to do.',
         );
 
@@ -126,8 +126,8 @@ class CallReason {
     key: 'scheduled:$at',
     titleTa: 'நீங்கள் கேட்ட அழைப்பு · $time',
     titleEn: 'Your scheduled call · $time',
-    messageTa: 'வணக்கம், நான் ஜார்விஸ். நீங்கள் கேட்டபடி அழைக்கிறேன். உங்கள் துளசியின் நிலை சொல்கிறேன்.',
-    messageEn: 'Hello, I am Jarvis. I am calling as you asked. Here is how your tulsi is doing.',
+    messageTa: 'வணக்கம், நான் மூலிகை நண்பன். நீங்கள் கேட்டபடி அழைக்கிறேன். உங்கள் துளசியின் நிலை சொல்கிறேன்.',
+    messageEn: 'Hello, I am Mooligai Nanban. I am calling as you asked. Here is how your tulsi is doing.',
     askTa: 'என் துளசி செடியின் சுருக்கமான அறிக்கை தாருங்கள்: இப்போதைய நிலை, அபாயங்கள், இப்போது என்ன செய்ய வேண்டும். 3 வாக்கியங்களுக்குள்.',
     askEn:
         'Give me a short report on my tulsi: current state, risks and what to do now. At most 3 sentences.',
@@ -137,10 +137,10 @@ class CallReason {
   static CallReason ai(String text, String day) => CallReason(
     key: 'ai:$day',
     urgent: true,
-    titleTa: 'ஜார்விஸ் கண்டறிந்தது',
-    titleEn: 'Jarvis noticed',
-    messageTa: 'வணக்கம், நான் ஜார்விஸ். கடந்த 24 மணி நேரத் தரவைப் பார்த்தேன். $text',
-    messageEn: 'Hello, I am Jarvis. I checked the last 24 hours of data. $text',
+    titleTa: 'மூலிகை நண்பன் கண்டறிந்தது',
+    titleEn: 'Mooligai Nanban noticed',
+    messageTa: 'வணக்கம், நான் மூலிகை நண்பன். கடந்த 24 மணி நேரத் தரவைப் பார்த்தேன். $text',
+    messageEn: 'Hello, I am Mooligai Nanban. I checked the last 24 hours of data. $text',
   );
 }
 

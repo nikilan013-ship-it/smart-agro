@@ -18,6 +18,7 @@ import 'src/ai/jarvis.dart';
 import 'src/ai/llm.dart';
 import 'src/ai/voice.dart';
 import 'src/data/plant_hub.dart';
+import 'src/data/plants.dart';
 import 'src/data/risk.dart';
 import 'src/data/sensor_repo.dart';
 import 'src/dev/fixture_app.dart';
@@ -68,6 +69,7 @@ Future<void> main() async {
     }
   }
   await CallSchedule.instance.load();
+  await PlantChoice.instance.load();
   runApp(SmartAgroApp(assets: assets));
 }
 
@@ -136,7 +138,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Smart Agro',
+      title: 'ஸ்மார்ட் மூலிகை · Smart Agro',
       theme: agroTheme(Brightness.light),
       darkTheme: agroTheme(Brightness.dark),
       themeMode: ThemeMode.system,
