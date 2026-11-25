@@ -138,7 +138,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ஸ்மார்ட் மூலிகை · Smart Agro',
+      title: 'Smart Agro',
       theme: agroTheme(Brightness.light),
       darkTheme: agroTheme(Brightness.dark),
       themeMode: ThemeMode.system,

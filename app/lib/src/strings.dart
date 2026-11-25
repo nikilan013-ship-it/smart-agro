@@ -9,8 +9,7 @@ class S {
 
   String _(String tamil, String english) => ta ? tamil : english;
 
-  String get appName => _('ஸ்மார்ட் மூலிகை', 'Smart Mooligai');
-  String get appNameEn => 'Smart Agro';
+  String get appName => 'Smart Agro';
   // Tabs
   String get home => _('முகப்பு', 'Home');
   String get jarvis => _('மூலிகை நண்பன்', 'Mooligai Nanban');
