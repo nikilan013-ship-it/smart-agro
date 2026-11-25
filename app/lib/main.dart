@@ -148,7 +148,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
       builder: (context, child) => MediaQuery.sizeOf(context).width <= 640
           ? child!
           : ColoredBox(
-              color: const Color(0xFF1B211D),
+              color: kInk,
               child: Center(
                 child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: child),
               ),

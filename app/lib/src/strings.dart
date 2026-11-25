@@ -293,6 +293,20 @@ class S {
   String get schedChange => _('நேரத்தை மாற்று', 'Change time');
   String get schedDelete => _('நீக்கு', 'Delete');
   String get schedPast => _('அந்த நேரம் கடந்துவிட்டது', 'That time has passed');
+  // Diseases screen (details in English from the checked rules file; Tamil advice)
+  String get dzIntro => _(
+    'சென்சார் தரவின் இன்றைய அபாயம். இது அபாய எச்சரிக்கை மட்டுமே, நோய் கண்டறிதல் அல்ல.',
+    "Today's risk from the sensor data. A risk alert only, not a diagnosis.",
+  );
+  String get dzNoRisk => _('இப்போது அபாயம் இல்லை', 'No risk now');
+  String dzRisk(String level) => _('அபாயம்: $level', 'Risk: $level');
+  String get dzWhatToDo => _('என்ன செய்வது', 'What to do');
+  String get dzLooks => _('எப்படித் தெரியும் (English)', 'What it looks like');
+  String get dzCause => _('காரணம் (English)', 'Cause');
+  String get dzSpread => _('எப்படிப் பரவும் (English)', 'How it spreads');
+  String get dzCure => _('இயற்கை தீர்வு (English)', 'Organic remedy');
+  String get dzSource =>
+      _('ஆதாரம்: TNAU மற்றும் பிற (docs/SOURCES.md)', 'Source: TNAU and others (docs/SOURCES.md)');
   String get callAccept => _('ஏற்க', 'Answer');
   String get callDecline => _('நிராகரி', 'Decline');
   String get callEnd => _('முடி', 'End');

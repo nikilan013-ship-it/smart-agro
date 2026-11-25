@@ -251,7 +251,7 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
         if (!didPop) _end();
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF111513), // near-black (video 648): the colour wave stays visible
+        backgroundColor: kInk, // same dark as the header and Jarvis bar; the colour wave stays visible
         bottomNavigationBar: DotWave(
           height: 56,
           mode: switch (_state) {

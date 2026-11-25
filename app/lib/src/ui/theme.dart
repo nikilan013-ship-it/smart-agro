@@ -6,6 +6,11 @@ import 'package:material_ui/material_ui.dart';
 /// tulsi leaf greens, cool "paper" background, turmeric accent, soil brown,
 /// sky blue. The one bold element is the kolam band (see [KolamPainter]).
 /// Font: Android system (Roboto + Noto Sans Tamil) — renders Tamil, no download.
+/// One dark colour for every dark surface (header band, Jarvis bar, call
+/// screen, web backdrop): a leaf-tinted near-black, so the coloured voice
+/// wave and the green/turmeric accents read clearly everywhere.
+const kInk = Color(0xFF141B17);
+
 class AgroColors extends ThemeExtension<AgroColors> {
   const AgroColors({
     required this.leaf,
@@ -30,7 +35,7 @@ class AgroColors extends ThemeExtension<AgroColors> {
 
   static const light = AgroColors(
     leaf: Color(0xFF2E6B3F),
-    band: Color(0xFF1E4A2B),
+    band: kInk,
     bandInk: Color(0xFFF2F5F0),
     turmeric: Color(0xFFB8860B),
     good: Color(0xFF2E6B3F),
@@ -46,7 +51,7 @@ class AgroColors extends ThemeExtension<AgroColors> {
 
   static const dark = AgroColors(
     leaf: Color(0xFF7BC48E),
-    band: Color(0xFF12261A),
+    band: kInk,
     bandInk: Color(0xFFE4EDE6),
     turmeric: Color(0xFFE0B54A),
     good: Color(0xFF7BC48E),

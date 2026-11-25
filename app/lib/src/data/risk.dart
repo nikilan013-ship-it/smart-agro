@@ -28,6 +28,7 @@ class RiskService {
   RiskService(String rulesJson) : _doc = jsonDecode(rulesJson) as Map<String, dynamic>;
 
   final Map<String, dynamic> _doc;
+  Map<String, dynamic> get rulesDoc => _doc;
 
   List<RiskAlert> assess(List<Reading> history, int nowSec) {
     final rows = [

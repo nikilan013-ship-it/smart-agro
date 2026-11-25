@@ -13,6 +13,7 @@ import 'call_screen.dart';
 import 'camera_screen.dart';
 import 'community_screen.dart';
 import 'dashboard.dart';
+import 'diseases_screen.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
 import 'pump_control.dart';
@@ -296,6 +297,14 @@ class _HomeShellState extends State<HomeShell> {
           : CameraScreen(finder: ai.finder, hub: ai.hub, voice: ai.voice),
       const MarketScreen(),
       _More(
+        onDiseases: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => DiseasesScreen(
+              rulesDoc: widget.risk.rulesDoc,
+              alerts: ai == null ? Future.value(const []) : ai.hub.snapshot().then((d) => d.alerts),
+            ),
+          ),
+        ),
         onTestCall: ai == null ? null : () => _call(CallReason.test),
         onWeeklyCall: ai == null ? null : () => _call(CallReason.weekly(weekKey(DateTime.now()))),
         tamil: widget.tamil,
@@ -396,12 +405,14 @@ class _Soon extends StatelessWidget {
 
 class _More extends StatelessWidget {
   const _More({
+    this.onDiseases,
     this.onTestCall,
     this.onWeeklyCall,
     required this.tamil,
     required this.onLanguage,
     required this.onSignOut,
   });
+  final VoidCallback? onDiseases;
   final VoidCallback? onTestCall;
   final VoidCallback? onWeeklyCall;
   final bool tamil;
@@ -423,7 +434,8 @@ class _More extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.coronavirus_outlined),
             title: Text(s.diseases),
-            subtitle: Text(s.comingSoon('P5')),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: onDiseases,
           ),
           if (onTestCall != null)
             ListTile(

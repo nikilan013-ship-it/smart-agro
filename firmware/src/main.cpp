@@ -26,6 +26,7 @@
 #include <WiFiClientSecureBearSSL.h>
 #endif
 
+#include "auto_water.h"
 #include "board_pins.h"
 #include "google_roots.h"
 #include "pump_logic.h"
@@ -72,6 +73,7 @@ constexpr uint32_t kWifiRetryMs = 10000;
 // ---------- state ----------
 DHT dht(PIN_DHT, SMART_AGRO_DHT_TYPE);  // set in include/board_pins.h
 pump::Controller pumpCtl;
+autowater::Planner autoPlan;  // automatic watering (soil really dry only)
 sensors::WetnessTracker wetness;
 
 String idToken;
@@ -267,6 +269,27 @@ void pollPumpCommand() {
   putPumpResult(id, pump::resultText(r));
 }
 
+// ---------- automatic watering ----------
+// The board waters by itself when the soil is really dry (lib/auto_water:
+// 3 dry readings in a row, never in rain or with a broken sensor, 30 min
+// between runs, max 6 a day). The request still goes through pumpCtl, so the
+// hard 20 s / 10 min safety limits apply exactly as for the app.
+void autoWater() {
+  const int64_t e = epochNow();
+  if (e <= 0) return;  // clock not set yet: the pump would ignore it as stale
+  String id = String("auto-") + String((long)e);
+  pump::Command cmd{id.c_str(), true, autowater::kRunS, e};
+  pump::Result r = pumpCtl.handle(cmd, millis(), e);
+  if (r == pump::Result::Started || r == pump::Result::Clamped) {
+    relayOnGuarded(pumpCtl.runMs());
+    runningId = id;
+    runStartedMs = millis();
+    autoPlan.ran(millis());
+    Serial.println("[auto] soil dry -> watering");
+  }
+  putPumpResult(id, pump::resultText(r));
+}
+
 // ---------- sensors ----------
 void addOrNull(JsonDocument& doc, const char* key, const sensors::Value& v) {
   if (v.ok) doc[key] = v.v;
@@ -288,6 +311,11 @@ bool sendSensors(bool withHistory) {
   sensors::Value h = sensors::checkHumidity(dht.readHumidity());
   int soilRaw = readSoilRaw();
   sensors::Value s = sensors::soilPercent(soilRaw);
+  {
+    const uint32_t ms = millis();
+    const bool ready = !pumpCtl.isOn() && pumpCtl.cooldownRemainingMs(ms) == 0;
+    if (autoPlan.update(s.ok, s.v, wetness.wet(), ready, ms)) autoWater();
+  }
   if (withHistory) {  // once a minute is enough for calibration on serial
     Serial.printf("[soil] raw %d (for calibration; serial only)\n", soilRaw);
   }

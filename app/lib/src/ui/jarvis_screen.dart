@@ -402,7 +402,7 @@ class _JarvisScreenState extends State<JarvisScreen> {
   );
 }
 
-const _barColor = Color(0xFF1B211D); // near-black with a leaf tint
+const _barColor = kInk; // same dark as the header and call screen
 const _barInk = Color(0xFFF2F5F0);
 
 class _RoundIcon extends StatelessWidget {

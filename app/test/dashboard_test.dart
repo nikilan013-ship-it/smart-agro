@@ -31,6 +31,8 @@ class FakeRisk implements RiskService {
   final List<RiskAlert> alerts;
   @override
   List<RiskAlert> assess(List<Reading> history, int nowSec) => alerts;
+  @override
+  Map<String, dynamic> get rulesDoc => const {'rules': []};
 }
 
 Widget app(Widget child, {String lang = 'en', Brightness b = Brightness.light}) => MaterialApp(
