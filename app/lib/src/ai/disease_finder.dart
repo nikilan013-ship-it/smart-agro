@@ -115,8 +115,11 @@ visible_signs_ta: one short spoken-Tamil sentence, no symbols. Never say it is c
     String raw;
     try {
       raw = await b.visionJson(prompt(data), jpeg, schema);
-    } catch (_) {
-      return const DiseaseResult(status: 'offline');
+    } catch (e) {
+      // Tell the owner the real reason: the free daily Gemini limit vs no internet.
+      final t = '$e'.toLowerCase();
+      final quota = t.contains('quota') || t.contains('429') || t.contains('resource_exhausted');
+      return DiseaseResult(status: quota ? 'quota' : 'offline');
     }
     return parse(raw, data);
   }
