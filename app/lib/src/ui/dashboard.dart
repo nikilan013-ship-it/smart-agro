@@ -227,7 +227,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
   );
 }
 
@@ -283,7 +283,7 @@ class _Band extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 headline,
-                style: TextStyle(color: c.bandInk, fontSize: 26, height: 1.25, fontWeight: FontWeight.w600),
+                style: TextStyle(color: c.bandInk, fontSize: 26, height: 1.25, fontWeight: FontWeight.w500),
               ),
               // No reading yet: the headline already says "waiting".
               if (r != null) ...[
@@ -394,7 +394,7 @@ class _Panel extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.pump, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(s.pump, style: const TextStyle(fontWeight: FontWeight.w500)),
                       if (pumpResult != null)
                         Text(
                           s.lastPump(s.pumpResultText(pumpResult!)),
@@ -588,7 +588,7 @@ class _RiskCard extends StatelessWidget {
                       children: [
                         Text(
                           s.ta ? a.nameTa : a.nameEn,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                         ),
                         _Chip(text: s.level(a.level), color: color),
                       ],
@@ -728,7 +728,7 @@ class _MiniStat extends StatelessWidget {
           value,
           style: const TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
             fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
@@ -747,7 +747,7 @@ class _Notice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       border: Border.all(color: color.withValues(alpha: 0.5)),
     ),
     child: Row(

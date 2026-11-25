@@ -175,7 +175,7 @@ class _ResultCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     possible ? s.camPossible(s.ta ? r.nameTa : r.nameEn) : s.camTitle(r.status),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                   ),
                 ),
                 IconButton(
@@ -210,7 +210,7 @@ class _ResultCard extends StatelessWidget {
                   Text(
                     '${r.percent}%',
                     style: const TextStyle(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),

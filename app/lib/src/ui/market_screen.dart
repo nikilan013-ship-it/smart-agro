@@ -82,7 +82,7 @@ class _MarketScreenState extends State<MarketScreen> {
           },
           child: Text(
             s.mkHarvest,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
           ),
         ),
         const SizedBox(height: 8),
@@ -111,7 +111,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 else ...[
                   Text(
                     s.mkNextHarvest(plan.harvestNumber, _date(plan.nextHarvest)),
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -129,7 +129,7 @@ class _MarketScreenState extends State<MarketScreen> {
         // ---- profit / loss ----
         Text(
           s.mkProfit,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 8),
         Card(
@@ -152,7 +152,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     _rs(now.profit.abs()),
                     num.copyWith(
                       fontSize: 22,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                       color: now.isLoss ? c.bad : c.good,
                     ),
                   ),
@@ -174,7 +174,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     _Row(
                       whatIf.isLoss ? s.mkLoss : s.mkProfitWord,
                       _rs(whatIf.profit.abs()),
-                      num.copyWith(fontWeight: FontWeight.w600, color: whatIf.isLoss ? c.bad : c.good),
+                      num.copyWith(fontWeight: FontWeight.w500, color: whatIf.isLoss ? c.bad : c.good),
                     ),
                 ],
                 const SizedBox(height: 12),

@@ -94,7 +94,7 @@ class PlantNotConnected extends StatelessWidget {
         Text(
           s.ta ? plant.nameTa : plant.nameEn,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w500),
         ),
         Text(
           plant.nameEn,
@@ -146,7 +146,7 @@ class PlantNotConnected extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.plantNoBoard, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(s.plantNoBoard, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 8),
                 Text(s.plantNoBoardHow, style: TextStyle(color: c.muted, height: 1.5)),
               ],

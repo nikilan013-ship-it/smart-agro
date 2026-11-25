@@ -90,7 +90,7 @@ class _DiseaseDetail extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
           const SizedBox(height: 6),
           child,
         ],
@@ -115,6 +115,11 @@ class _DiseaseDetail extends StatelessWidget {
             s.dzWhatToDo,
             Text('${rule['advice_ta']}', style: const TextStyle(fontSize: 17, height: 1.5)),
           ),
+          if (s.ta)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(s.dzEnglishNote, style: TextStyle(color: c.muted, fontSize: 12)),
+            ),
           section(s.dzLooks, Text('${rule['effect']}')),
           section(s.dzCause, Text('${rule['cause']}')),
           if (rule['spread'] != null) section(s.dzSpread, Text('${rule['spread']}')),

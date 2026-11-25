@@ -302,10 +302,13 @@ class S {
   String get dzNoRisk => _('இப்போது அபாயம் இல்லை', 'No risk now');
   String dzRisk(String level) => _('அபாயம்: $level', 'Risk: $level');
   String get dzWhatToDo => _('என்ன செய்வது', 'What to do');
-  String get dzLooks => _('எப்படித் தெரியும் (English)', 'What it looks like');
-  String get dzCause => _('காரணம் (English)', 'Cause');
-  String get dzSpread => _('எப்படிப் பரவும் (English)', 'How it spreads');
-  String get dzCure => _('இயற்கை தீர்வு (English)', 'Organic remedy');
+  String get dzLooks => _('எப்படித் தெரியும்', 'What it looks like');
+  String get dzCause => _('காரணம்', 'Cause');
+  String get dzSpread => _('எப்படிப் பரவும்', 'How it spreads');
+  String get dzCure => _('இயற்கை தீர்வு', 'Organic remedy');
+  String get dzEnglishNote =>
+      _('விவரங்கள் சரிபார்த்த ஆதாரங்களிலிருந்து ஆங்கிலத்தில் உள்ளன', 'Details are from checked sources');
+  String get jarvisNav => _('நண்பன்', 'Nanban');
   String get dzSource =>
       _('ஆதாரம்: TNAU மற்றும் பிற (docs/SOURCES.md)', 'Source: TNAU and others (docs/SOURCES.md)');
   // Garden: more plants (dropdown on Home)

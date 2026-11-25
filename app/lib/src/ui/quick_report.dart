@@ -51,7 +51,7 @@ Future<void> showQuickReport(
                 children: [
                   Text(
                     weekly ? s.weeklyTitle : s.reportTitle,
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 12),
                   if (r == null) ...[

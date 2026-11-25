@@ -277,7 +277,7 @@ class _JarvisScreenState extends State<JarvisScreen> {
                           style: OutlinedButton.styleFrom(
                             alignment: Alignment.centerLeft,
                             minimumSize: const Size.fromHeight(48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           onPressed: _mode == _Mode.idle ? () => _ask(q) : null,
                           child: Text(q),

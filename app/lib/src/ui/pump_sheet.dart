@@ -16,7 +16,7 @@ Future<bool> confirmPumpSheet(BuildContext context, int seconds) async {
       final colors = AgroColors.of(c);
       final ink = Theme.of(c).colorScheme.onSurface;
       final quiet = TextStyle(color: colors.muted, fontSize: 28, height: 1.35, fontWeight: FontWeight.w500);
-      final strong = TextStyle(color: ink, fontSize: 28, height: 1.35, fontWeight: FontWeight.w600);
+      final strong = TextStyle(color: ink, fontSize: 28, height: 1.35, fontWeight: FontWeight.w500);
       Widget token(IconData icon, String text) => Text.rich(
         TextSpan(
           children: [

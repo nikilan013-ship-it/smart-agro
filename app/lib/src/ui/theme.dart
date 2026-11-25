@@ -137,7 +137,7 @@ ThemeData agroTheme(Brightness b) {
       scrolledUnderElevation: 0,
       centerTitle: false,
       titleTextStyle: base.textTheme.titleLarge?.copyWith(
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w500,
         color: scheme.onSurface,
       ),
     ),
@@ -174,7 +174,7 @@ ThemeData agroTheme(Brightness b) {
       indicatorColor: t.leaf.withValues(alpha: 0.14),
       height: 66,
       labelTextStyle: WidgetStatePropertyAll(
-        base.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+        base.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -196,7 +196,7 @@ ThemeData agroTheme(Brightness b) {
         shape: const StadiumBorder(),
         backgroundColor: scheme.onSurface,
         foregroundColor: scheme.surface,
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
       ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(

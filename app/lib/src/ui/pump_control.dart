@@ -56,15 +56,7 @@ class _PumpControlCardState extends State<PumpControlCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(Icons.water_drop_outlined, size: 18, color: c.muted),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(s.pumpManual, style: const TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
+            Text(s.pumpManual, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
             const SizedBox(height: 4),
             Text(s.pumpManualNote, style: TextStyle(color: c.muted, fontSize: 12)),
             const SizedBox(height: 12),

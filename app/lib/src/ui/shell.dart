@@ -92,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 16),
                       Text(
                         s.appName,
-                        style: TextStyle(color: c.bandInk, fontSize: 30, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: c.bandInk, fontSize: 30, fontWeight: FontWeight.w500),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -355,7 +355,7 @@ class _HomeShellState extends State<HomeShell> {
           if (_tab == 0 && ai != null && PlantChoice.instance.plant.connected)
             TextButton.icon(
               onPressed: () => showQuickReport(context, ai.newJarvis, ai.voice),
-              icon: const Icon(Icons.auto_awesome_outlined),
+              icon: const Icon(Icons.summarize_outlined),
               label: Text(s.reportButton),
             ),
         ],
@@ -376,7 +376,7 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(
             icon: const Icon(Icons.mic_none),
             selectedIcon: const Icon(Icons.mic),
-            label: s.jarvis,
+            label: s.jarvisNav,
           ),
           NavigationDestination(
             icon: const Icon(Icons.photo_camera_outlined),
@@ -421,7 +421,7 @@ class _Soon extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 8),
             Text(s.comingSoon(phase), style: TextStyle(color: AgroColors.of(context).muted)),
@@ -503,7 +503,7 @@ class _More extends StatelessWidget {
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(s.settings, style: const TextStyle(fontWeight: FontWeight.w600)),
+          child: Text(s.settings, style: const TextStyle(fontWeight: FontWeight.w500)),
         ),
         group([
           SwitchListTile(

@@ -82,7 +82,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             right: 12,
             child: Material(
               color: Theme.of(context).colorScheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(

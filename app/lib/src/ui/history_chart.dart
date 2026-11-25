@@ -93,7 +93,7 @@ class HistoryChart extends StatelessWidget {
                     '${sp.y.toStringAsFixed(1)} $unit',
                     TextStyle(
                       color: Theme.of(context).colorScheme.onInverseSurface,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
               ],
