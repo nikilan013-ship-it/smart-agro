@@ -16,6 +16,8 @@ class AiKit {
     required this.online,
     required this.newJarvis,
     required this.activeModel,
+    this.aiUnreachable,
+    this.retryAi,
   });
 
   final PlantHub hub;
@@ -26,4 +28,6 @@ class AiKit {
   final bool online; // Gemini backend present (else offline answers only)
   final Jarvis Function() newJarvis; // fresh, history-free Jarvis (quick report)
   final ValueListenable<String?> activeModel; // which Gemini model answers now
+  final ValueListenable<bool>? aiUnreachable; // connection check failed
+  final VoidCallback? retryAi;
 }

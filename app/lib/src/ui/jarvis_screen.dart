@@ -31,6 +31,8 @@ class JarvisScreen extends StatefulWidget {
     required this.pumpResults,
     this.online = true,
     this.activeModel,
+    this.aiUnreachable,
+    this.onRetryAi,
   });
 
   final Jarvis jarvis;
@@ -39,6 +41,8 @@ class JarvisScreen extends StatefulWidget {
   final Stream<String?> pumpResults;
   final bool online; // Gemini configured (else offline answers only)
   final ValueListenable<String?>? activeModel; // shown next to the status dot
+  final ValueListenable<bool>? aiUnreachable;
+  final VoidCallback? onRetryAi;
 
   @override
   State<JarvisScreen> createState() => _JarvisScreenState();
@@ -222,22 +226,40 @@ class _JarvisScreenState extends State<JarvisScreen> {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: ValueListenableBuilder<String?>(
-              valueListenable: widget.activeModel ?? ValueNotifier<String?>(null),
-              builder: (_, model, _) => Text(
-                !widget.online
+            child: ListenableBuilder(
+              listenable: Listenable.merge([widget.activeModel, widget.aiUnreachable]),
+              builder: (_, _) {
+                final model = widget.activeModel?.value;
+                final down = widget.aiUnreachable?.value ?? false;
+                final text = !widget.online
                     ? s.aiOffline
-                    : model == null
-                    ? s.aiConnecting
-                    : s.aiModel(model),
-                style: TextStyle(color: c.muted, fontSize: 13),
-              ),
+                    : model != null
+                    ? s.aiModel(model)
+                    : down
+                    ? s.aiUnreachable
+                    : s.aiConnecting;
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Text(text, style: TextStyle(color: c.muted, fontSize: 13)),
+                    ),
+                    if (widget.online && model == null && down && widget.onRetryAi != null)
+                      TextButton(
+                        onPressed: () {
+                          (widget.aiUnreachable as ValueNotifier<bool>?)?.value = false;
+                          widget.onRetryAi!();
+                        },
+                        child: Text(s.aiRetry),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ],
       ),
       if (_ready && !_canListen) _note(s.noMic, c),
-      if (_ready && !_tamilVoice && s.ta) _note(s.noTamilVoice, c),
+      if (_ready && !_tamilVoice && s.ta && !kIsWeb) _note(s.noTamilVoice, c, tip: true),
       const SizedBox(height: 12),
     ];
     return Column(
@@ -366,14 +388,14 @@ class _JarvisScreenState extends State<JarvisScreen> {
     );
   }
 
-  Widget _note(String text, AgroColors c) => Padding(
+  Widget _note(String text, AgroColors c, {bool tip = false}) => Padding(
     padding: const EdgeInsets.only(top: 8),
     child: Row(
       children: [
-        Icon(Icons.info_outline, size: 16, color: c.warn),
+        Icon(tip ? Icons.lightbulb_outline : Icons.info_outline, size: 16, color: tip ? c.muted : c.warn),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(text, style: TextStyle(color: c.warn, fontSize: 13)),
+          child: Text(text, style: TextStyle(color: tip ? c.muted : c.warn, fontSize: 13)),
         ),
       ],
     ),

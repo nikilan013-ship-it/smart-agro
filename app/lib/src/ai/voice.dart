@@ -50,7 +50,14 @@ class DeviceVoice implements VoiceIO {
     var tamil = false;
     try {
       await _tts.awaitSpeakCompletion(true);
+      // isLanguageAvailable often says "no" although Google's Tamil voice
+      // works, so also look at the voice list and try selecting Tamil.
       tamil = (await _tts.isLanguageAvailable('ta-IN')) == true;
+      if (!tamil) {
+        final langs = await _tts.getLanguages;
+        if (langs is List) tamil = langs.any((l) => '$l'.toLowerCase().startsWith('ta'));
+      }
+      if (!tamil) tamil = (await _tts.setLanguage('ta-IN')) == 1;
       await _tts.setSpeechRate(0.45); // calm, clear for visitors
     } catch (_) {}
     return (listen: listen, speakTamil: tamil);

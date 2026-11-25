@@ -40,7 +40,7 @@
       "spread": "Spores blow in the air and splash between leaves; spreads fast in cool, humid weather.",
       "effect": "Yellow patches on top of leaves, grey-purple fuzz underneath; leaves drop.",
       "organic_cure": [
-        "Give airflow at night (space plants, a small fan helps)",
+        "Give airflow: do not crowd it, trim very dense inner branches",
         "Water the soil in the morning, not the leaves",
         "Remove spotted leaves and keep them away from the plant",
         "If it spreads, ask a local agriculture officer"
@@ -137,7 +137,7 @@
       "effect": "Brown, soft roots; plant wilts even though soil is wet.",
       "organic_cure": [
         "Stop watering until the soil dries",
-        "Improve drainage; repot in fresh, well-drained soil if needed",
+        "Improve drainage: let water run off, loosen the soil around; in a pot, check the holes",
         "If it spreads, ask a local agriculture officer"
       ],
       "advice_ta": "தண்ணீர் ஊற்றுவதை நிறுத்துங்கள். வடிகால் சரியாக உள்ளதா என்று பாருங்கள்.",
@@ -251,9 +251,9 @@
       "spread": "Not infectious.",
       "effect": "Dark, limp or blackened leaves.",
       "organic_cure": [
-        "Cover the plant or move it indoors at night"
+        "Cover the plant with a cloth or sack at night; remove it in the morning", "Do not water in the evening", "Only if it grows in a pot: move it beside a wall or under a roof for the night"
       ],
-      "advice_ta": "இரவில் செடியை மூடி வையுங்கள் அல்லது உள்ளே வையுங்கள்.",
+      "advice_ta": "இரவில் செடியை ஒரு துணி அல்லது சாக்கால் மூடுங்கள், காலையில் எடுத்துவிடுங்கள். மாலையில் தண்ணீர் ஊற்ற வேண்டாம்.",
       "source": "docs/SOURCES.md#cold_stress"
     },
     {
@@ -294,7 +294,7 @@
       "effect": "Yellow lower leaves, soft stems.",
       "organic_cure": [
         "Pause watering",
-        "Check that the pot drains well"
+        "Check that water drains away (pot holes, or the soil around the plant)"
       ],
       "advice_ta": "சிறிது நேரம் தண்ணீர் ஊற்ற வேண்டாம். வடிகாலைச் சரிபாருங்கள்.",
       "source": "docs/SOURCES.md#overwatering"

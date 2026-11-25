@@ -34,6 +34,10 @@ abstract class LlmBackend {
   /// screen shows it.
   final ValueNotifier<String?> active = ValueNotifier<String?>(null);
 
+  /// True after a connection check found no working model (the screen then
+  /// says "offline answers" with a retry button instead of "connecting…").
+  final ValueNotifier<bool> unreachable = ValueNotifier<bool>(false);
+
   /// Called at app start: finds a working model before the first question.
   Future<String?> warmUp() async => null;
 
@@ -109,7 +113,13 @@ class FirebaseLlmBackend extends LlmBackend {
       },
   ];
 
-  late final ModelRotation _rotation = ModelRotation(models, onActive: (m) => active.value = m);
+  late final ModelRotation _rotation = ModelRotation(
+    models,
+    onActive: (m) {
+      active.value = m;
+      unreachable.value = false;
+    },
+  );
 
   /// A model that hangs is abandoned after this and the next one is tried.
   static const chatTimeout = Duration(seconds: 20);
@@ -117,13 +127,17 @@ class FirebaseLlmBackend extends LlmBackend {
 
   /// Tiny request to each model in turn until one answers (no tools, 1 token).
   @override
-  Future<String?> warmUp() => _rotation.probe(
-    (m) => _model(
-      m,
-      tools: false,
-      config: fai.GenerationConfig(maxOutputTokens: 4, temperature: 0),
-    ).generateContent([fai.Content.text('Reply OK')]).timeout(const Duration(seconds: 10)),
-  );
+  Future<String?> warmUp() async {
+    final m = await _rotation.probe(
+      (m) => _model(
+        m,
+        tools: false,
+        config: fai.GenerationConfig(maxOutputTokens: 4, temperature: 0),
+      ).generateContent([fai.Content.text('Reply OK')]).timeout(const Duration(seconds: 10)),
+    );
+    if (m == null && active.value == null) unreachable.value = true;
+    return m;
+  }
 
   Future<T> _withFallback<T>(Future<T> Function(String model) run) => _rotation.run(run);
 

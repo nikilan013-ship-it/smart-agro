@@ -127,6 +127,8 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
       online: true,
       newJarvis: () => Jarvis(backend: backend, snapshot: hub.snapshot),
       activeModel: backend.active,
+      aiUnreachable: backend.unreachable,
+      retryAi: backend.warmUp,
     );
   }
 

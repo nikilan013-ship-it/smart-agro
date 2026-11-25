@@ -144,9 +144,12 @@ class S {
     'Voice input is not available on this phone. Type your question.',
   );
   String get noTamilVoice => _(
-    'தமிழ் குரல் நிறுவப்படவில்லை: அமைப்புகள் > உரை-குரல் > தமிழ்',
-    'Tamil voice not installed: Settings > Text-to-speech > Tamil',
+    'குறிப்பு: ஜார்விஸின் தமிழ் குரல் கேட்கவில்லை என்றால், போன் அமைப்புகள் > உரை-குரல் > Google > தமிழ் குரலை நிறுவுங்கள்.',
+    'Tip: if Jarvis does not speak Tamil, install the Tamil voice in phone Settings > Text-to-speech > Google.',
   );
+  String get aiUnreachable =>
+      _('Gemini இப்போது கிடைக்கவில்லை · அடிப்படை பதில்கள்', 'Gemini not reachable now · basic answers');
+  String get aiRetry => _('மீண்டும் முயல்', 'Retry');
   List<String> get suggestions => ta
       ? const [
           'செடிக்கு தண்ணீர் தேவையா?',
