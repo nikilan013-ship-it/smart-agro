@@ -12,6 +12,7 @@ import 'app_check_token.dart';
 // Generated, gitignored: scripts/app_firebase_config.py
 import 'firebase_options.dart';
 import 'src/ai/ai_kit.dart';
+import 'src/ai/call_schedule.dart';
 import 'src/ai/disease_finder.dart';
 import 'src/ai/jarvis.dart';
 import 'src/ai/llm.dart';
@@ -66,6 +67,7 @@ Future<void> main() async {
       // App still works; Jarvis falls back to offline answers.
     }
   }
+  await CallSchedule.instance.load();
   runApp(SmartAgroApp(assets: assets));
 }
 

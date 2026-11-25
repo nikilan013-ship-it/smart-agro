@@ -160,8 +160,10 @@ WORLD_OF = {"stale": "stale", "fault": "sensor_fault", "empty": "empty"}
 while len(cases) < 200 and extra:
     t, q, tools, kw = extra.pop(0)
     add(t, WORLD_OF.get(t, "normal"), [q], tools, **kw)
-assert len(cases) == 200, len(cases)
-out = {"note": "200-case Jarvis Q&A (16 hand-made + generated phrasings). Same checks as qa_set.json.",
+add("schedule", "normal", ["இன்று மாலை 6 மணிக்கு என்னை அழை", "நாளை காலை 7 மணிக்கு அழைக்கவும்",
+                           "Call me today at 6 pm", "Jarvis, call me tomorrow at 8 am"], ["schedule_call"])
+assert len(cases) == 204, len(cases)
+out = {"note": "204-case Jarvis Q&A (16 hand-made + generated phrasings). Same checks as qa_set.json.",
        "worlds": worlds, "cases": cases}
 (J / "qa_set_200.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print("cases", len(cases))

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../data/reading.dart';
 import '../data/risk.dart';
+import 'call_schedule.dart';
 import 'jarvis_tools.dart';
 
 /// Why Jarvis rings the owner. The first sentence is built here from real
@@ -120,6 +121,18 @@ class CallReason {
               'This is a risk alert, not a diagnosis. Ask me what to do.',
         );
 
+  /// A call the owner asked for ("call me today at 6 pm"): short report.
+  static CallReason scheduled(int at, String time) => CallReason(
+    key: 'scheduled:$at',
+    titleTa: 'நீங்கள் கேட்ட அழைப்பு · $time',
+    titleEn: 'Your scheduled call · $time',
+    messageTa: 'வணக்கம், நான் ஜார்விஸ். நீங்கள் கேட்டபடி அழைக்கிறேன். உங்கள் துளசியின் நிலை சொல்கிறேன்.',
+    messageEn: 'Hello, I am Jarvis. I am calling as you asked. Here is how your tulsi is doing.',
+    askTa: 'என் துளசி செடியின் சுருக்கமான அறிக்கை தாருங்கள்: இப்போதைய நிலை, அபாயங்கள், இப்போது என்ன செய்ய வேண்டும். 3 வாக்கியங்களுக்குள்.',
+    askEn:
+        'Give me a short report on my tulsi: current state, risks and what to do now. At most 3 sentences.',
+  );
+
   /// The 24-hour AI helper found something to act on today.
   static CallReason ai(String text, String day) => CallReason(
     key: 'ai:$day',
@@ -174,6 +187,7 @@ class CallWatcher {
     required this.snapshot,
     required this.now,
     this.aiCheck,
+    this.schedule,
     this.checkEvery = const Duration(minutes: 2),
     this.firstCheck = const Duration(seconds: 20),
     this.aiEvery = const Duration(hours: 6),
@@ -182,6 +196,9 @@ class CallWatcher {
     this.weeklyHour = 18,
   }) {
     _sub = latest.listen(onReading, onError: (_) {});
+    if (schedule != null) {
+      _scheduleTimer = Timer.periodic(const Duration(seconds: 20), (_) => checkSchedule());
+    }
     _first = Timer(firstCheck, () {
       tick();
       _timer = Timer.periodic(checkEvery, (_) => tick());
@@ -192,6 +209,9 @@ class CallWatcher {
   final int Function() now; // UNIX seconds
   /// Asks Gemini to look at the last 24 h; returns text to say, or null if OK.
   final Future<String?> Function()? aiCheck;
+
+  /// Owner-chosen call times, checked every 20 s.
+  final CallSchedule? schedule;
   final Duration checkEvery;
   final Duration firstCheck;
   final Duration aiEvery;
@@ -204,6 +224,8 @@ class CallWatcher {
   StreamSubscription<Reading?>? _sub;
   Timer? _first;
   Timer? _timer;
+  Timer? _scheduleTimer;
+  final _pending = <int>[]; // due while a call was on
   String? _badKey; // bad-sensor key seen in the previous reading
   Reading? _last;
   int? _lastAi;
@@ -222,6 +244,17 @@ class CallWatcher {
     final reason = CallReason.sensor(bad.ta, bad.en);
     if (_badKey == reason.key) ring(reason); // second bad reading in a row
     _badKey = reason.key;
+  }
+
+  /// Rings for owner-chosen times that are due (also called by tests).
+  void checkSchedule() {
+    final sc = schedule;
+    if (sc == null) return;
+    _pending.addAll(sc.takeDue(now()));
+    while (_pending.isNotEmpty && !inCall) {
+      final t = _pending.removeAt(0);
+      ring(CallReason.scheduled(t, hhmm(t)));
+    }
   }
 
   /// One periodic check (also called by tests).
@@ -274,6 +307,7 @@ class CallWatcher {
     _sub?.cancel();
     _first?.cancel();
     _timer?.cancel();
+    _scheduleTimer?.cancel();
     _calls.close();
   }
 }

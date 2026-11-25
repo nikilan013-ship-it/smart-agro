@@ -1,6 +1,7 @@
 // Jarvis tools: pure functions over the app's real data. Every fact Jarvis
 // speaks comes from one of these results (CLAUDE.md: answer from tools only).
 import '../data/reading.dart';
+import 'call_schedule.dart';
 import '../data/risk.dart';
 import '../data/stats.dart';
 
@@ -25,8 +26,10 @@ class JarvisData {
 
 /// What a tool call wants the app to do besides answering (pump confirm).
 class ToolSideEffect {
-  const ToolSideEffect.pump(this.pumpSeconds);
-  final int pumpSeconds;
+  const ToolSideEffect.pump(int this.pumpSeconds) : callAt = null;
+  const ToolSideEffect.call(int this.callAt) : pumpSeconds = null;
+  final int? pumpSeconds;
+  final int? callAt; // schedule_call: UNIX seconds
 }
 
 class JarvisTools {
@@ -54,6 +57,8 @@ class JarvisTools {
         return {'available': false, 'reason': 'Weather forecast is not connected yet in this app version.'};
       case 'start_pump':
         return startPump(args['seconds']);
+      case 'schedule_call':
+        return scheduleCall(args['hour'], args['minute'], '${args['day'] ?? 'today'}');
       default:
         return {'error': 'unknown tool $name'};
     }
@@ -274,6 +279,28 @@ class JarvisTools {
       'first': _r1(first),
       'last': _r1(last),
       'trend': diff.abs() < 1 ? 'steady' : (diff > 0 ? 'rising' : 'falling'),
+    };
+  }
+
+  Map<String, Object?> scheduleCall(Object? hourArg, Object? minuteArg, String day) {
+    final h = hourArg is num ? hourArg.round() : -1;
+    final m = minuteArg is num ? minuteArg.round() : 0;
+    if (h < 0 || h > 23 || m < 0 || m > 59) {
+      return {'status': 'refused', 'reason': 'Ask the owner for a clear time (hour 0-23).'};
+    }
+    final t = localTime(data.now, h, m, dayOffset: day == 'tomorrow' ? 1 : 0);
+    if (t <= data.now) {
+      return {'status': 'refused', 'reason': 'That time has already passed today. Ask if tomorrow is okay.'};
+    }
+    sideEffect = ToolSideEffect.call(t);
+    return {
+      'status': 'scheduled',
+      'day': day == 'tomorrow' ? 'tomorrow' : 'today',
+      'time_24h': hhmm(t),
+      'hour_12': h % 12 == 0 ? 12 : h % 12,
+      'minute': m,
+      'am_pm': h < 12 ? 'am' : 'pm',
+      'minutes_from_now': (t - data.now) ~/ 60,
     };
   }
 

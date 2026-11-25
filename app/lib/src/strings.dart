@@ -269,6 +269,22 @@ class S {
   );
   String get pumpWater => _('தண்ணீர் விடு', 'Water now');
   String pumpSecs(int n) => _('$n விநாடி', '$n s');
+  // Scheduled Jarvis calls
+  String get schedTitle => _('ஜார்விஸ் அழைப்பு நேரங்கள்', 'Jarvis call times');
+  String get schedSub =>
+      _('குறிப்பிட்ட நேரத்தில் ஜார்விஸ் அழைக்கும்', 'Jarvis calls you at the times you set');
+  String get schedAdd => _('அழைப்பு நேரம் சேர்', 'Add a call time');
+  String get schedEmpty => _(
+    'நேரம் எதுவும் இல்லை. சேர்க்கவும், அல்லது ஜார்விஸிடம் "இன்று மாலை 6 மணிக்கு அழை" என்று சொல்லுங்கள்.',
+    'No call times yet. Add one, or tell Jarvis "call me today at 6 pm".',
+  );
+  String get schedNote => _(
+    'ஆப் திறந்திருக்கும்போது அல்லது சமீபத்திய ஆப்களில் இருக்கும்போது அழைக்கும்.',
+    'Jarvis calls while the app is open or in recent apps.',
+  );
+  String get schedChange => _('நேரத்தை மாற்று', 'Change time');
+  String get schedDelete => _('நீக்கு', 'Delete');
+  String get schedPast => _('அந்த நேரம் கடந்துவிட்டது', 'That time has passed');
   String get callAccept => _('ஏற்க', 'Answer');
   String get callDecline => _('நிராகரி', 'Decline');
   String get callEnd => _('முடி', 'End');

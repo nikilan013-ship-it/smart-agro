@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ai/call_schedule.dart';
 import '../ai/jarvis.dart';
 import '../ai/voice.dart';
 import '../data/plant_hub.dart';
@@ -131,6 +132,7 @@ class _JarvisScreenState extends State<JarvisScreen> {
       _partial = '';
     });
     final reply = await widget.jarvis.ask(q);
+    if (reply.callAt != null) await CallSchedule.instance.add(reply.callAt!);
     if (!mounted) return;
     _add(_Line(reply.text, mine: false, offline: !reply.online));
     await _say(reply.text);

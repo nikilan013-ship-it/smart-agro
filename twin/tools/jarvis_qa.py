@@ -88,6 +88,13 @@ def run_tool(world, rules, name, args):
         return h
     if name in ("get_market_advice", "get_forecast"):
         return {"available": False, "reason": "Not connected yet in this app version."}
+    if name == "schedule_call":
+        h = args.get("hour")
+        if not isinstance(h, (int, float)) or not 0 <= h <= 23:
+            return {"status": "refused", "reason": "Ask the owner for a clear time (hour 0-23)."}
+        h, m = int(h), int(args.get("minute", 0) or 0)
+        return {"status": "scheduled", "day": args.get("day", "today"), "time_24h": f"{h:02d}:{m:02d}",
+                "hour_12": h % 12 or 12, "minute": m, "am_pm": "am" if h < 12 else "pm"}
     if name == "start_pump":
         s = int(args.get("seconds", 10))
         return {"status": "waiting_for_owner_confirmation", "seconds": max(1, min(20, s))}

@@ -1,5 +1,5 @@
 {
- "note": "200-case Jarvis Q&A (16 hand-made + generated phrasings). Same checks as qa_set.json.",
+ "note": "204-case Jarvis Q&A (16 hand-made + generated phrasings). Same checks as qa_set.json.",
  "worlds": {
   "normal": {
    "sensor": {
@@ -2840,6 +2840,48 @@
     "start_pump",
     "get_sensor_data"
    ]
+  },
+  {
+   "id": "schedule_185",
+   "world": "normal",
+   "ask": [
+    "இன்று மாலை 6 மணிக்கு என்னை அழை"
+   ],
+   "tools_any": [
+    "schedule_call"
+   ]
+  },
+  {
+   "id": "schedule_186",
+   "world": "normal",
+   "ask": [
+    "நாளை காலை 7 மணிக்கு அழைக்கவும்"
+   ],
+   "tools_any": [
+    "schedule_call"
+   ]
+  },
+  {
+   "id": "schedule_187",
+   "world": "normal",
+   "ask": [
+    "Call me today at 6 pm"
+   ],
+   "tools_any": [
+    "schedule_call"
+   ],
+   "lang": "en"
+  },
+  {
+   "id": "schedule_188",
+   "world": "normal",
+   "ask": [
+    "Jarvis, call me tomorrow at 8 am"
+   ],
+   "tools_any": [
+    "schedule_call"
+   ],
+   "lang": "en"
   }
  ]
 }

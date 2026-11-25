@@ -8,10 +8,11 @@ import 'number_guard.dart';
 import 'offline_jarvis.dart';
 
 class JarvisReply {
-  const JarvisReply(this.text, {required this.online, this.pumpSeconds, this.tools = const []});
+  const JarvisReply(this.text, {required this.online, this.pumpSeconds, this.callAt, this.tools = const []});
   final String text;
   final bool online; // false = offline answer
   final int? pumpSeconds; // start_pump asked: UI must confirm with the owner
+  final int? callAt; // schedule_call: the UI saves this call time
   final List<String> tools; // tools used (for the screen + tests)
 }
 
@@ -86,7 +87,13 @@ class Jarvis {
         if (bad.isNotEmpty || words) break; // still unverifiable -> offline
         history.add(Msg.model(text, const []));
         _trim();
-        return JarvisReply(text, online: true, pumpSeconds: tools.sideEffect?.pumpSeconds, tools: used);
+        return JarvisReply(
+          text,
+          online: true,
+          pumpSeconds: tools.sideEffect?.pumpSeconds,
+          callAt: tools.sideEffect?.callAt,
+          tools: used,
+        );
       }
     } catch (_) {
       // fall through to offline

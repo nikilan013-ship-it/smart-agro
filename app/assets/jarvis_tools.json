@@ -45,6 +45,16 @@
         "seconds": { "type": "integer", "description": "Watering time, 1 to 20 seconds (default 10)" }
       },
       "required": ["seconds"]
+    },
+    {
+      "name": "schedule_call",
+      "description": "Schedule a phone-style call from Jarvis at a time the owner asks for (\"call me today at 6 pm\"). Use 24-hour time. At that time Jarvis calls and gives a short plant report.",
+      "parameters": {
+        "hour": { "type": "integer", "description": "Hour 0 to 23 (6 pm = 18)" },
+        "minute": { "type": "integer", "description": "Minute 0 to 59 (default 0)" },
+        "day": { "type": "string", "enum": ["today", "tomorrow"], "description": "Which day (default today)" }
+      },
+      "required": ["hour"]
     }
   ]
 }

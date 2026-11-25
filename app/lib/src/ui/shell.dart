@@ -7,6 +7,7 @@ import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../strings.dart';
 import '../ai/ai_kit.dart';
+import '../ai/call_schedule.dart';
 import '../ai/call_watcher.dart';
 import 'call_screen.dart';
 import 'camera_screen.dart';
@@ -15,6 +16,7 @@ import 'dashboard.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
 import 'pump_control.dart';
+import 'schedule_screen.dart';
 import 'quick_report.dart';
 import 'theme.dart';
 
@@ -227,6 +229,7 @@ class _HomeShellState extends State<HomeShell> {
       latest: ai.hub.latestStream,
       snapshot: ai.hub.snapshot,
       now: () => ai.hub.now,
+      schedule: CallSchedule.instance,
       // 24-hour AI helper: Gemini looks at the last day every 6 h.
       aiCheck: ai.online
           ? () async {
@@ -427,6 +430,16 @@ class _More extends StatelessWidget {
               subtitle: Text(s.callTestNote),
               trailing: const Icon(Icons.chevron_right),
               onTap: onTestCall,
+            ),
+          if (onWeeklyCall != null)
+            ListTile(
+              leading: const Icon(Icons.alarm_outlined),
+              title: Text(s.schedTitle),
+              subtitle: Text(s.schedSub),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ScheduleScreen(schedule: CallSchedule.instance)),
+              ),
             ),
           if (onWeeklyCall != null)
             ListTile(
