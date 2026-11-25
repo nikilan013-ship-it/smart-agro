@@ -41,6 +41,17 @@ class JarvisTools {
 
   static double _r1(double v) => (v * 10).round() / 10;
 
+  /// Checked care facts (TNAU, CIMAP; see docs/SOURCES.md). Same text in twin/tools/jarvis_qa.py.
+  static const careGuide = <String, Object?>{
+    'source': "TNAU Agritech and CIMAP (docs/SOURCES.md)",
+    'climate': "Tropical. Long hot days help growth. Best range 22 to 28 degrees C, air humidity 75 to 80 percent (CIMAP).",
+    'sunlight':
+        "Full sun, open place. Our sources give no exact number of hours, so do not say a number of hours.",
+    'watering': "Twice a week in the first month, then weekly, adjusted by rain and soil moisture (TNAU). Never waterlogged: it causes root rot.",
+    'harvest': "First harvest at 90 days after planting, then every 75 days. Cut 15 cm above the ground on a sunny day. TNAU says at full bloom; for leaf quality some prefer just before flowering.",
+    'organic_pest_control': "Neem formulations, fish-oil resin soap, botanical extracts (TNAU).",
+  };
+
   Map<String, Object?> call(String name, Map<String, Object?> args) {
     switch (name) {
       case 'get_sensor_data':
@@ -51,6 +62,8 @@ class JarvisTools {
         return diseaseInfo('${args['query'] ?? ''}');
       case 'get_history':
         return history('${args['metric'] ?? ''}', args['hours']);
+      case 'get_care_guide':
+        return careGuide;
       case 'get_market_advice':
         return {'available': false, 'reason': 'Market prices are not connected yet in this app version.'};
       case 'get_forecast':

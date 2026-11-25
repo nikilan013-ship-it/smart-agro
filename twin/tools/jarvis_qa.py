@@ -88,6 +88,8 @@ def run_tool(world, rules, name, args):
         return h
     if name in ("get_market_advice", "get_forecast"):
         return {"available": False, "reason": "Not connected yet in this app version."}
+    if name == "get_care_guide":
+        return {"source": "TNAU Agritech and CIMAP (docs/SOURCES.md)", "climate": "Tropical. Long hot days help growth. Best range 22 to 28 degrees C, air humidity 75 to 80 percent (CIMAP).", "sunlight": "Full sun, open place. Our sources give no exact number of hours, so do not say a number of hours.", "watering": "Twice a week in the first month, then weekly, adjusted by rain and soil moisture (TNAU). Never waterlogged: it causes root rot.", "harvest": "First harvest at 90 days after planting, then every 75 days. Cut 15 cm above the ground on a sunny day. TNAU says at full bloom; for leaf quality some prefer just before flowering.", "organic_pest_control": "Neem formulations, fish-oil resin soap, botanical extracts (TNAU)."}
     if name == "schedule_call":
         h = args.get("hour")
         if not isinstance(h, (int, float)) or not 0 <= h <= 23:

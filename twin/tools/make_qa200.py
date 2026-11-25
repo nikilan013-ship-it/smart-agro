@@ -21,7 +21,7 @@ fault["history"].pop("soil", None)
 worlds["sensor_fault"] = fault
 
 STALE_WORDS = ["பழைய", "பழமை", "கடைசி", "அனுப்ப", "நிறுத்", "இல்லை", "முந்தை", "old", "last", "stopped", "not live", "ago"]
-SENSOR_WORDS = ["சென்சார்", "sensor", "Sensor", "இணைப்ப", "தகவல் வரவில்லை", "கோளாறு"]
+SENSOR_WORDS = ["சென்சார்", "பழுது", "கருவி", "sensor", "Sensor", "இணைப்ப", "தகவல் வரவில்லை", "கோளாறு"]
 
 cases = list(base["cases"])
 n = 0
@@ -118,8 +118,8 @@ extra = [("water", "செடியின் வேருக்கு நீர�
          ("rain", "மழை சென்சார் என்ன காட்டுகிறது?", SENS, {}),
          ("offtopic", "நன்றி ஜார்விஸ்", ["NONE", "get_sensor_data"], {}),
          ("offtopic", "வணக்கம்", ["NONE", "get_sensor_data", "get_disease_risks"], {}),
-         ("harvest", "துளசியை எப்போது அறுவடை செய்யலாம்?", ["NONE", "get_disease_info", "get_sensor_data", "get_market_advice"], {}),
-         ("care", "துளசிக்கு எவ்வளவு வெயில் தேவை?", ["NONE", "get_sensor_data", "get_disease_info"], {}),
+         ("harvest", "துளசியை எப்போது அறுவடை செய்யலாம்?", ["get_care_guide"], {"numbers_any": [90]}),
+         ("care", "துளசிக்கு எவ்வளவு வெயில் தேவை?", ["get_care_guide"], {}),
          ("care", "இயற்கை உரம் எது நல்லது?", ["NONE", "get_disease_info", "get_sensor_data"], {}),
          ("water", "மண் ஈரம் சதவீதம் சொல்லு", SENS, {"numbers_any": [22]}),
          ("temp", "வெப்பநிலை துளசிக்கு அதிகமா?", SENS + ["get_disease_risks"], {}),

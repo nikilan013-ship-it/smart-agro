@@ -29,6 +29,11 @@
       "required": ["metric", "hours"]
     },
     {
+      "name": "get_care_guide",
+      "description": "Checked tulsi care facts (TNAU, CIMAP): climate, sunlight, watering schedule, harvest timing, organic pest control. Use for general care and harvest questions.",
+      "parameters": {}
+    },
+    {
       "name": "get_market_advice",
       "description": "Tulsi market price and selling advice. (Not connected yet: returns available=false.)",
       "parameters": {}
