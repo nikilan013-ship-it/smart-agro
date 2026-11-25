@@ -66,14 +66,19 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 
   String _spoken(DiseaseResult r, S s) => switch (r.status) {
-        'possible' => s.camSpokenPossible(r.nameTa, r.percent, r.adviceTa,
-            sensor: r.sensorLevel != null, serious: r.confidence >= 0.7 || r.sensorLevel == 'high'),
-        'healthy' => s.camHealthy,
-        'retake' => s.camRetake,
-        'not_tulsi' => s.camNotTulsi,
-        'offline' => s.camOffline,
-        _ => s.camUnknown,
-      };
+    'possible' => s.camSpokenPossible(
+      r.nameTa,
+      r.percent,
+      r.adviceTa,
+      sensor: r.sensorLevel != null,
+      serious: r.confidence >= 0.7 || r.sensorLevel == 'high',
+    ),
+    'healthy' => s.camHealthy,
+    'retake' => s.camRetake,
+    'not_tulsi' => s.camNotTulsi,
+    'offline' => s.camOffline,
+    _ => s.camUnknown,
+  };
 
   Future<void> _speak(DiseaseResult r) async {
     final s = S.of(context);
@@ -197,10 +202,13 @@ class _ResultCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text('${r.percent}%',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontFeatures: [FontFeature.tabularFigures()])),
+                  Text(
+                    '${r.percent}%',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
             ],

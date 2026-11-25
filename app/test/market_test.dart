@@ -40,7 +40,10 @@ void main() {
       expect([h.harvestNumber, h.daysLeft], [1, 0]);
     });
     test('after the first: second at day 165, third at 240', () {
-      expect(harvestPlan(planted, DateTime(2026, 10, 31))!.nextHarvest, planted.add(const Duration(days: 165)));
+      expect(
+        harvestPlan(planted, DateTime(2026, 10, 31))!.nextHarvest,
+        planted.add(const Duration(days: 165)),
+      );
       expect(harvestPlan(planted, planted.add(const Duration(days: 166)))!.harvestNumber, 3);
     });
     test('no date or future date -> null', () {

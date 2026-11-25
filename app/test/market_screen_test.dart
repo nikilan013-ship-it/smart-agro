@@ -4,13 +4,16 @@ import 'package:smart_agro/src/ui/market_screen.dart';
 import 'package:smart_agro/src/ui/theme.dart';
 
 Widget app({String lang = 'en', double scale = 1, Brightness b = Brightness.light}) => MaterialApp(
-      theme: agroTheme(b),
-      locale: Locale(lang),
-      supportedLocales: const [Locale('ta'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: w!),
-      home: Scaffold(body: MarketScreen(today: DateTime(2026, 11, 25))),
-    );
+  theme: agroTheme(b),
+  locale: Locale(lang),
+  supportedLocales: const [Locale('ta'), Locale('en')],
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  builder: (c, w) => MediaQuery(
+    data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
+    child: w!,
+  ),
+  home: Scaffold(body: MarketScreen(today: DateTime(2026, 11, 25))),
+);
 
 void main() {
   testWidgets('profit, loss, what-if from owner-entered numbers', (t) async {

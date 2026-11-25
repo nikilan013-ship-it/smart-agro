@@ -41,11 +41,7 @@ List<Bucket> bucketAverages(
     counts[i]++;
   }
   return [
-    for (var i = 0; i < n; i++)
-      Bucket(
-        fromSec + i * bucketSec,
-        counts[i] == 0 ? null : sums[i] / counts[i],
-      ),
+    for (var i = 0; i < n; i++) Bucket(fromSec + i * bucketSec, counts[i] == 0 ? null : sums[i] / counts[i]),
   ];
 }
 
@@ -58,19 +54,10 @@ class Summary {
   final int count;
 }
 
-Summary? summarize(
-  List<Reading> readings,
-  Metric metric, {
-  required int fromSec,
-  required int toSec,
-}) {
+Summary? summarize(List<Reading> readings, Metric metric, {required int fromSec, required int toSec}) {
   final vals = [
     for (final r in readings)
-      if (r.t != null &&
-          r.t! >= fromSec &&
-          r.t! < toSec &&
-          metric.of(r) != null)
-        metric.of(r)!,
+      if (r.t != null && r.t! >= fromSec && r.t! < toSec && metric.of(r) != null) metric.of(r)!,
   ];
   if (vals.isEmpty) return null;
   var lo = vals.first, hi = vals.first, sum = 0.0;
@@ -84,15 +71,10 @@ Summary? summarize(
 
 /// Hours of rain in the window: each reading counts until the next one,
 /// but never more than 5 min (a gap is not counted as rain).
-double rainHours(
-  List<Reading> readings, {
-  required int fromSec,
-  required int toSec,
-}) {
+double rainHours(List<Reading> readings, {required int fromSec, required int toSec}) {
   final rows = [
     for (final r in readings)
-      if (r.t != null && r.raining != null && r.t! >= fromSec && r.t! < toSec)
-        r,
+      if (r.t != null && r.raining != null && r.t! >= fromSec && r.t! < toSec) r,
   ]..sort((a, b) => a.t!.compareTo(b.t!));
   var secs = 0;
   for (var i = 0; i < rows.length; i++) {

@@ -33,11 +33,7 @@ class FakeRisk implements RiskService {
   List<RiskAlert> assess(List<Reading> history, int nowSec) => alerts;
 }
 
-Widget app(
-  Widget child, {
-  String lang = 'en',
-  Brightness b = Brightness.light,
-}) => MaterialApp(
+Widget app(Widget child, {String lang = 'en', Brightness b = Brightness.light}) => MaterialApp(
   theme: agroTheme(b),
   locale: Locale(lang),
   supportedLocales: const [Locale('ta'), Locale('en')],
@@ -62,14 +58,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final repo = FakeRepo(
-      const Reading(
-        t: now - 60,
-        tempC: 31.2,
-        humidityPct: 77,
-        soilPct: 42,
-        raining: false,
-        pumpOn: true,
-      ),
+      const Reading(t: now - 60, tempC: 31.2, humidityPct: 77, soilPct: 42, raining: false, pumpOn: true),
       day(),
     );
     await tester.pumpWidget(
@@ -97,26 +86,13 @@ void main() {
     expect(find.text('இயங்குகிறது'), findsOneWidget); // pump ON chip
   });
 
-  testWidgets('shows live values, rain, pump, no-risk, and only asks 72 h', (
-    tester,
-  ) async {
+  testWidgets('shows live values, rain, pump, no-risk, and only asks 72 h', (tester) async {
     tall(tester);
     final repo = FakeRepo(
-      const Reading(
-        t: now - 60,
-        tempC: 31.24,
-        humidityPct: 77,
-        soilPct: 42,
-        raining: true,
-        pumpOn: false,
-      ),
+      const Reading(t: now - 60, tempC: 31.24, humidityPct: 77, soilPct: 42, raining: true, pumpOn: false),
       day(),
     );
-    await tester.pumpWidget(
-      app(
-        DashboardScreen(repo: repo, risk: FakeRisk(const []), clock: () => now),
-      ),
-    );
+    await tester.pumpWidget(app(DashboardScreen(repo: repo, risk: FakeRisk(const []), clock: () => now)));
     await tester.pumpAndSettle();
 
     expect(find.text('31.2'), findsOneWidget);
@@ -137,20 +113,14 @@ void main() {
   testWidgets('7 days loads the week range only when picked', (tester) async {
     tall(tester);
     final repo = FakeRepo(const Reading(t: now - 60), day());
-    await tester.pumpWidget(
-      app(
-        DashboardScreen(repo: repo, risk: FakeRisk(const []), clock: () => now),
-      ),
-    );
+    await tester.pumpWidget(app(DashboardScreen(repo: repo, risk: FakeRisk(const []), clock: () => now)));
     await tester.pumpAndSettle();
     await tester.tap(find.text('7 days'));
     await tester.pumpAndSettle();
     expect(repo.asked.last, now - 7 * 86400);
   });
 
-  testWidgets('stale board, missing values and a Tamil risk alert', (
-    tester,
-  ) async {
+  testWidgets('stale board, missing values and a Tamil risk alert', (tester) async {
     tall(tester);
     final repo = FakeRepo(const Reading(t: now - 600), const []);
     await tester.pumpWidget(
@@ -175,33 +145,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('பலகை 10 நிமிடமாக தரவு அனுப்பவில்லை'), findsOneWidget);
-    expect(
-      find.text('--'),
-      findsNWidgets(5),
-    ); // temp, humidity, soil, rain, pump
+    expect(find.text('--'), findsNWidgets(5)); // temp, humidity, soil, rain, pump
     expect(find.text('அடிச்சாம்பல் நோய்'), findsOneWidget);
     expect(find.text('அதிகம்'), findsOneWidget);
     expect(find.text('1 அபாயத்தை கவனிக்க வேண்டும்'), findsOneWidget);
-    expect(
-      find.text('இது அபாய எச்சரிக்கை மட்டும், நோய் கண்டறிதல் அல்ல'),
-      findsOneWidget,
-    );
+    expect(find.text('இது அபாய எச்சரிக்கை மட்டும், நோய் கண்டறிதல் அல்ல'), findsOneWidget);
   });
 
   testWidgets('load error shows a simple message', (tester) async {
     tall(tester);
     final repo = _ErrorRepo();
-    await tester.pumpWidget(
-      app(
-        DashboardScreen(repo: repo, risk: FakeRisk(const []), clock: () => now),
-      ),
-    );
+    await tester.pumpWidget(app(DashboardScreen(repo: repo, risk: FakeRisk(const []), clock: () => now)));
     await tester.pump();
     await tester.pump();
-    expect(
-      find.text('Could not load data. Check the internet.'),
-      findsOneWidget,
-    );
+    expect(find.text('Could not load data. Check the internet.'), findsOneWidget);
   });
 }
 
@@ -209,8 +166,7 @@ class _ErrorRepo implements SensorRepo {
   @override
   Stream<Reading?> latest() => const Stream.empty();
   @override
-  Future<List<Reading>> history(int fromSec) =>
-      Future.error(StateError('offline'));
+  Future<List<Reading>> history(int fromSec) => Future.error(StateError('offline'));
   @override
   Stream<String?> pumpResult() => const Stream.empty();
 }

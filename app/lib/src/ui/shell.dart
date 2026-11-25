@@ -14,6 +14,7 @@ import 'community_screen.dart';
 import 'dashboard.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
+import 'pump_control.dart';
 import 'quick_report.dart';
 import 'theme.dart';
 
@@ -38,10 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _failure = null;
     });
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: _email.text.trim(),
-        password: _pw.text,
-      );
+      await FirebaseAuth.instance.signInWithEmailAndPassword(email: _email.text.trim(), password: _pw.text);
     } on FirebaseAuthException catch (e) {
       // unslop copy pass: the error says what happened, not a guess.
       final msg = switch (e.code) {
@@ -86,19 +84,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 16),
                       Text(
                         s.appName,
-                        style: TextStyle(
-                          color: c.bandInk,
-                          fontSize: 30,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: TextStyle(color: c.bandInk, fontSize: 30, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         s.tagline,
-                        style: TextStyle(
-                          color: c.bandInk.withValues(alpha: 0.85),
-                          fontSize: 16,
-                        ),
+                        style: TextStyle(color: c.bandInk.withValues(alpha: 0.85), fontSize: 16),
                       ),
                     ],
                   ),
@@ -134,11 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             tooltip: _hide ? s.showPw : s.hidePw,
-                            icon: Icon(
-                              _hide
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                            ),
+                            icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                             onPressed: () => setState(() => _hide = !_hide),
                           ),
                         ),
@@ -154,10 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Icon(Icons.error_outline, color: c.bad, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
-                          _failure!,
-                          style: TextStyle(color: c.bad),
-                        ),
+                        child: Text(_failure!, style: TextStyle(color: c.bad)),
                       ),
                     ],
                   ),
@@ -169,10 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ? SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: scheme.onPrimary,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: scheme.onPrimary),
                         )
                       : Text(s.signIn),
                 ),
@@ -262,17 +243,19 @@ class _HomeShellState extends State<HomeShell> {
     final ai = widget.ai;
     if (ai == null || !mounted) return;
     _watcher?.inCall = true;
-    final result = await Navigator.of(context).push<String>(MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (_) => JarvisCallScreen(
-        reason: reason,
-        incoming: incoming,
-        jarvis: ai.newJarvis(),
-        voice: ai.voice,
-        pump: ai.pump,
-        pumpResults: ai.hub.pumpResults,
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => JarvisCallScreen(
+          reason: reason,
+          incoming: incoming,
+          jarvis: ai.newJarvis(),
+          voice: ai.voice,
+          pump: ai.pump,
+          pumpResults: ai.hub.pumpResults,
+        ),
       ),
-    ));
+    );
     _watcher?.inCall = false;
     if (mounted && result == 'missed') {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).callMissed)));
@@ -284,7 +267,11 @@ class _HomeShellState extends State<HomeShell> {
     final s = S.of(context);
     final ai = widget.ai;
     final pages = [
-      DashboardScreen(repo: widget.repo, risk: widget.risk),
+      DashboardScreen(
+        repo: widget.repo,
+        risk: widget.risk,
+        pumpControl: ai == null ? null : PumpControlCard(pump: ai.pump, pumpResults: ai.hub.pumpResults),
+      ),
       ai == null
           ? _Soon(Icons.mic_none, s.jarvisSoon, 'P5')
           : !_visited.contains(1)
@@ -305,9 +292,7 @@ class _HomeShellState extends State<HomeShell> {
       const MarketScreen(),
       _More(
         onTestCall: ai == null ? null : () => _call(CallReason.test),
-        onWeeklyCall: ai == null
-            ? null
-            : () => _call(CallReason.weekly(weekKey(DateTime.now()))),
+        onWeeklyCall: ai == null ? null : () => _call(CallReason.weekly(weekKey(DateTime.now()))),
         tamil: widget.tamil,
         onLanguage: widget.onLanguage,
         onSignOut: widget.onSignOut,
@@ -393,14 +378,10 @@ class _Soon extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-            Text(
-              s.comingSoon(phase),
-              style: TextStyle(color: AgroColors.of(context).muted),
-            ),
+            Text(s.comingSoon(phase), style: TextStyle(color: AgroColors.of(context).muted)),
           ],
         ),
       ),
@@ -459,18 +440,14 @@ class _More extends StatelessWidget {
             leading: const Icon(Icons.map_outlined),
             title: Text(s.community),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CommunityScreen()),
-            ),
+            onTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CommunityScreen())),
           ),
         ]),
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            s.settings,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
+          child: Text(s.settings, style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
         group([
           SwitchListTile(
@@ -488,10 +465,7 @@ class _More extends StatelessWidget {
         ]),
         const SizedBox(height: 24),
         Center(
-          child: Text(
-            'Smart Agro v0.1',
-            style: TextStyle(color: c.muted, fontSize: 12),
-          ),
+          child: Text('Smart Agro v0.1', style: TextStyle(color: c.muted, fontSize: 12)),
         ),
       ],
     );

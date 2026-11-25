@@ -22,12 +22,16 @@ const weeklyQuestionEn =
     "Give me this week's summary of my tulsi plant: the trend of temperature, humidity, soil "
     'moisture and rain over the last 7 days, the risks, and what to do next week. At most 5 sentences.';
 
-Future<void> showQuickReport(BuildContext context, Jarvis Function() newJarvis, VoiceIO voice,
-    {bool weekly = false}) {
+Future<void> showQuickReport(
+  BuildContext context,
+  Jarvis Function() newJarvis,
+  VoiceIO voice, {
+  bool weekly = false,
+}) {
   final s = S.of(context);
-  final future = newJarvis().ask(weekly
-      ? (s.ta ? weeklyQuestionTa : weeklyQuestionEn)
-      : (s.ta ? reportQuestionTa : reportQuestionEn));
+  final future = newJarvis().ask(
+    weekly ? (s.ta ? weeklyQuestionTa : weeklyQuestionEn) : (s.ta ? reportQuestionTa : reportQuestionEn),
+  );
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -45,8 +49,10 @@ Future<void> showQuickReport(BuildContext context, Jarvis Function() newJarvis, 
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(weekly ? s.weeklyTitle : s.reportTitle,
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                  Text(
+                    weekly ? s.weeklyTitle : s.reportTitle,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 12),
                   if (r == null) ...[
                     const LinearProgressIndicator(),
@@ -55,14 +61,12 @@ Future<void> showQuickReport(BuildContext context, Jarvis Function() newJarvis, 
                   ] else ...[
                     Text(r.text, style: const TextStyle(fontSize: 16, height: 1.5)),
                     const SizedBox(height: 8),
-                    if (!r.online)
-                      Text(s.offlineAnswer, style: TextStyle(color: colors.muted, fontSize: 12)),
+                    if (!r.online) Text(s.offlineAnswer, style: TextStyle(color: colors.muted, fontSize: 12)),
                     const SizedBox(height: 12),
                     // Full-width button (theme minimum height 52); not inside a
                     // Row, which would give it unbounded width.
                     FilledButton.icon(
-                      onPressed: () => voice.speak(r.text,
-                          tamil: RegExp(r'[஀-௿]').hasMatch(r.text)),
+                      onPressed: () => voice.speak(r.text, tamil: RegExp(r'[஀-௿]').hasMatch(r.text)),
                       icon: const Icon(Icons.volume_up_outlined),
                       label: Text(s.camSpeak),
                     ),

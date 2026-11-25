@@ -37,7 +37,11 @@ class FakeVoice implements VoiceIO {
   Future<({bool listen, bool speakTamil})> init() async => (listen: canListen, speakTamil: true);
 
   @override
-  Future<void> listen({required String localeId, required void Function(String, bool) onWords, required void Function() onEnd}) async {
+  Future<void> listen({
+    required String localeId,
+    required void Function(String, bool) onWords,
+    required void Function() onEnd,
+  }) async {
     listens++;
     _listening = true;
     if (heard.isNotEmpty && listens == 1) {
@@ -78,20 +82,20 @@ class FakePump implements PumpController {
 }
 
 Future<JarvisData> snap() async => JarvisData(
-      now: now,
-      latest: const Reading(t: now - 4, tempC: 33.4, humidityPct: 81, soilPct: 22, raining: false, pumpOn: false),
-      history: const [],
-      alerts: const [],
-      rulesDoc: rulesDoc,
-    );
+  now: now,
+  latest: const Reading(t: now - 4, tempC: 33.4, humidityPct: 81, soilPct: 22, raining: false, pumpOn: false),
+  history: const [],
+  alerts: const [],
+  rulesDoc: rulesDoc,
+);
 
 Widget wrap(Widget w) => MaterialApp(
-      theme: agroTheme(Brightness.light),
-      locale: const Locale('ta'),
-      supportedLocales: const [Locale('ta'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: Scaffold(body: w),
-    );
+  theme: agroTheme(Brightness.light),
+  locale: const Locale('ta'),
+  supportedLocales: const [Locale('ta'), Locale('en')],
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  home: Scaffold(body: w),
+);
 
 void tall(WidgetTester t) {
   t.view.physicalSize = const Size(400 * 2, 900 * 2);
@@ -106,20 +110,27 @@ void main() {
     tall(t);
     final voice = FakeVoice();
     late BuildContext ctx;
-    await t.pumpWidget(wrap(Builder(builder: (c) {
-      ctx = c;
-      return const SizedBox();
-    })));
+    await t.pumpWidget(
+      wrap(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     showQuickReport(
-        ctx,
-        () => Jarvis(
-              backend: FakeBackend([
-                LlmTurn(calls: const [ToolCall('get_sensor_data', {}), ToolCall('get_disease_risks', {})]),
-                const LlmTurn(text: 'செடி நலமாக உள்ளது. மண் ஈரப்பதம் 22 சதவீதம், தண்ணீர் தேவை.'),
-              ]),
-              snapshot: snap,
-            ),
-        voice);
+      ctx,
+      () => Jarvis(
+        backend: FakeBackend([
+          LlmTurn(calls: const [ToolCall('get_sensor_data', {}), ToolCall('get_disease_risks', {})]),
+          const LlmTurn(text: 'செடி நலமாக உள்ளது. மண் ஈரப்பதம் 22 சதவீதம், தண்ணீர் தேவை.'),
+        ]),
+        snapshot: snap,
+      ),
+      voice,
+    );
     await t.pumpAndSettle();
     expect(find.text('செடியின் AI அறிக்கை'), findsOneWidget);
     expect(find.textContaining('22 சதவீதம்'), findsOneWidget);
@@ -131,23 +142,36 @@ void main() {
   testWidgets('weekly summary: opened from the report, 7-day history tool, Tamil', (t) async {
     tall(t);
     late BuildContext ctx;
-    await t.pumpWidget(wrap(Builder(builder: (c) {
-      ctx = c;
-      return const SizedBox();
-    })));
+    await t.pumpWidget(
+      wrap(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     var n = 0;
     showQuickReport(
-        ctx,
-        () => Jarvis(
-              backend: FakeBackend(n++ == 0
-                  ? [const LlmTurn(text: 'செடி நலமாக உள்ளது.')]
-                  : [
-                      LlmTurn(calls: const [ToolCall('get_history', {'metric': 'soil', 'hours': 168})]),
-                      const LlmTurn(text: 'இந்த வாரம் செடி நலமாக இருந்தது.'),
-                    ]),
-              snapshot: snap,
-            ),
-        FakeVoice());
+      ctx,
+      () => Jarvis(
+        backend: FakeBackend(
+          n++ == 0
+              ? [const LlmTurn(text: 'செடி நலமாக உள்ளது.')]
+              : [
+                  LlmTurn(
+                    calls: const [
+                      ToolCall('get_history', {'metric': 'soil', 'hours': 168}),
+                    ],
+                  ),
+                  const LlmTurn(text: 'இந்த வாரம் செடி நலமாக இருந்தது.'),
+                ],
+        ),
+        snapshot: snap,
+      ),
+      FakeVoice(),
+    );
     await t.pumpAndSettle();
     await t.tap(find.text('இந்த வார சுருக்கம்'));
     await t.pumpAndSettle();
@@ -159,47 +183,65 @@ void main() {
   testWidgets('AI quick report offline: labelled, still from data', (t) async {
     tall(t);
     late BuildContext ctx;
-    await t.pumpWidget(wrap(Builder(builder: (c) {
-      ctx = c;
-      return const SizedBox();
-    })));
+    await t.pumpWidget(
+      wrap(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     showQuickReport(ctx, () => Jarvis(backend: null, snapshot: snap), FakeVoice());
     await t.pumpAndSettle();
     expect(find.text('இணையம் இல்லாத பதில்'), findsOneWidget);
     expect(find.textContaining('33 டிகிரி'), findsOneWidget);
   });
-  testWidgets('voice question -> Jarvis answers from data -> spoken -> mic reopens; mic never open while speaking',
-      (t) async {
-    tall(t);
-    final voice = FakeVoice(heard: 'செடிக்கு தண்ணீர் தேவையா?');
-    final jarvis = Jarvis(
-      backend: FakeBackend([
-        LlmTurn(calls: const [ToolCall('get_sensor_data', {})]),
-        const LlmTurn(text: 'மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.'),
-      ]),
-      snapshot: snap,
-    );
-    await t.pumpWidget(wrap(JarvisScreen(
-        jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty())));
-    await t.pumpAndSettle();
-    await t.tap(find.byIcon(Icons.mic_none));
-    await t.pumpAndSettle();
-    expect(find.text('செடிக்கு தண்ணீர் தேவையா?'), findsOneWidget);
-    expect(find.text('மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.'), findsOneWidget);
-    expect(voice.spoken, ['மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.']);
-    expect(voice.listeningWhileSpeaking, isFalse);
-    expect(voice.listens, 2); // reopened after speaking (conversation mode)
-  });
+  testWidgets(
+    'voice question -> Jarvis answers from data -> spoken -> mic reopens; mic never open while speaking',
+    (t) async {
+      tall(t);
+      final voice = FakeVoice(heard: 'செடிக்கு தண்ணீர் தேவையா?');
+      final jarvis = Jarvis(
+        backend: FakeBackend([
+          LlmTurn(calls: const [ToolCall('get_sensor_data', {})]),
+          const LlmTurn(text: 'மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.'),
+        ]),
+        snapshot: snap,
+      );
+      await t.pumpWidget(
+        wrap(JarvisScreen(jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty())),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.mic_none));
+      // The voice glow animates while the mic is open again, so step time
+      // instead of waiting for the screen to settle.
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('செடிக்கு தண்ணீர் தேவையா?'), findsOneWidget);
+      expect(find.text('மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.'), findsOneWidget);
+      expect(voice.spoken, ['மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.']);
+      expect(voice.listeningWhileSpeaking, isFalse);
+      expect(voice.listens, 2); // reopened after speaking (conversation mode)
+    },
+  );
 
   testWidgets('tap a suggestion offline (no backend) -> offline answer is labelled', (t) async {
     tall(t);
     final voice = FakeVoice(canListen: false);
-    await t.pumpWidget(wrap(JarvisScreen(
-        jarvis: Jarvis(backend: null, snapshot: snap),
-        voice: voice,
-        pump: FakePump(),
-        pumpResults: const Stream.empty(),
-        online: false)));
+    await t.pumpWidget(
+      wrap(
+        JarvisScreen(
+          jarvis: Jarvis(backend: null, snapshot: snap),
+          voice: voice,
+          pump: FakePump(),
+          pumpResults: const Stream.empty(),
+          online: false,
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.textContaining('குரல் உள்ளீடு இல்லை'), findsOneWidget); // no mic note
     await t.tap(find.text('இப்போது வெப்பநிலை என்ன?'));
@@ -215,12 +257,18 @@ void main() {
     final results = StreamController<String?>.broadcast();
     final jarvis = Jarvis(
       backend: FakeBackend([
-        LlmTurn(calls: const [ToolCall('start_pump', {'seconds': 10})]),
+        LlmTurn(
+          calls: const [
+            ToolCall('start_pump', {'seconds': 10}),
+          ],
+        ),
         const LlmTurn(text: 'பம்ப் இயக்க உங்கள் உறுதிப்படுத்தலைக் கேட்டுள்ளேன்.'),
       ]),
       snapshot: snap,
     );
-    await t.pumpWidget(wrap(JarvisScreen(jarvis: jarvis, voice: voice, pump: pump, pumpResults: results.stream)));
+    await t.pumpWidget(
+      wrap(JarvisScreen(jarvis: jarvis, voice: voice, pump: pump, pumpResults: results.stream)),
+    );
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'பம்பை 10 விநாடி இயக்கு');
     await t.testTextInput.receiveAction(TextInputAction.send);
@@ -242,13 +290,25 @@ void main() {
     final pump = FakePump();
     final jarvis = Jarvis(
       backend: FakeBackend([
-        LlmTurn(calls: const [ToolCall('start_pump', {'seconds': 15})]),
+        LlmTurn(
+          calls: const [
+            ToolCall('start_pump', {'seconds': 15}),
+          ],
+        ),
         const LlmTurn(text: 'உறுதிப்படுத்தலைக் கேட்டுள்ளேன்.'),
       ]),
       snapshot: snap,
     );
-    await t.pumpWidget(wrap(JarvisScreen(
-        jarvis: jarvis, voice: FakeVoice(canListen: false), pump: pump, pumpResults: const Stream.empty())));
+    await t.pumpWidget(
+      wrap(
+        JarvisScreen(
+          jarvis: jarvis,
+          voice: FakeVoice(canListen: false),
+          pump: pump,
+          pumpResults: const Stream.empty(),
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'தண்ணீர் ஊற்று');
     await t.testTextInput.receiveAction(TextInputAction.send);
@@ -272,19 +332,29 @@ void main() {
     }
 
     PlantHub hub() => PlantHub(
-        repo: FixtureRepo(Fixture.demo, now), risk: RiskService(rulesJson), rulesJson: rulesJson, clock: () => now);
+      repo: FixtureRepo(Fixture.demo, now),
+      risk: RiskService(rulesJson),
+      rulesJson: rulesJson,
+      clock: () => now,
+    );
 
     testWidgets('leaf photo -> possible issue, confidence, cure, spoken in Tamil', (t) async {
       tall(t);
       final b = FakeBackend([])
-        ..vision = '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"powdery_mildew","confidence":0.55,"visible_signs_ta":"இலையில் வெள்ளை பொடி போன்ற படலம் தெரிகிறது"}';
+        ..vision =
+            '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"powdery_mildew","confidence":0.55,"visible_signs_ta":"இலையில் வெள்ளை பொடி போன்ற படலம் தெரிகிறது"}';
       final voice = FakeVoice();
       final h = hub();
-      await t.pumpWidget(wrap(CameraScreen(
-          finder: DiseaseFinder(backend: b, rulesDoc: rulesDoc),
-          hub: h,
-          voice: voice,
-          picker: (_) async => jpeg(sharp: true))));
+      await t.pumpWidget(
+        wrap(
+          CameraScreen(
+            finder: DiseaseFinder(backend: b, rulesDoc: rulesDoc),
+            hub: h,
+            voice: voice,
+            picker: (_) async => jpeg(sharp: true),
+          ),
+        ),
+      );
       await t.tap(find.text('படம் எடு'));
       await t.pumpAndSettle();
       expect(find.textContaining('ஆக இருக்கலாம்'), findsOneWidget);
@@ -297,11 +367,16 @@ void main() {
     testWidgets('blurry photo -> retake message, no AI call needed', (t) async {
       tall(t);
       final h = hub();
-      await t.pumpWidget(wrap(CameraScreen(
-          finder: DiseaseFinder(backend: FakeBackend([]), rulesDoc: rulesDoc),
-          hub: h,
-          voice: FakeVoice(),
-          picker: (_) async => jpeg(sharp: false))));
+      await t.pumpWidget(
+        wrap(
+          CameraScreen(
+            finder: DiseaseFinder(backend: FakeBackend([]), rulesDoc: rulesDoc),
+            hub: h,
+            voice: FakeVoice(),
+            picker: (_) async => jpeg(sharp: false),
+          ),
+        ),
+      );
       await t.tap(find.text('படம் எடு'));
       await t.pumpAndSettle();
       expect(find.text('மீண்டும் படம் எடுங்கள்'), findsOneWidget);
@@ -312,14 +387,16 @@ void main() {
 
 // break-ui: worst realistic text in the new screens, 320 dp, 200 % font, Tamil, dark.
 Widget worstEnv(Widget w) => MaterialApp(
-      theme: agroTheme(Brightness.dark),
-      locale: const Locale('ta'),
-      supportedLocales: const [Locale('ta'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (c, child) => MediaQuery(
-          data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(2.0)), child: child!),
-      home: Scaffold(body: w),
-    );
+  theme: agroTheme(Brightness.dark),
+  locale: const Locale('ta'),
+  supportedLocales: const [Locale('ta'), Locale('en')],
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  builder: (c, child) => MediaQuery(
+    data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(2.0)),
+    child: child!,
+  ),
+  home: Scaffold(body: w),
+);
 
 void smallPhone(WidgetTester t) {
   t.view.physicalSize = const Size(320 * 2, 640 * 2);
@@ -333,9 +410,21 @@ const longTamil =
 void breakUi() {
   testWidgets('break-ui: Jarvis long question + long answer @320dp 200% ta dark', (t) async {
     smallPhone(t);
-    final jarvis = Jarvis(backend: FakeBackend([const LlmTurn(text: longTamil)]), snapshot: snap);
-    await t.pumpWidget(worstEnv(JarvisScreen(
-        jarvis: jarvis, voice: FakeVoice(canListen: false), pump: FakePump(), pumpResults: const Stream.empty(), online: false)));
+    final jarvis = Jarvis(
+      backend: FakeBackend([const LlmTurn(text: longTamil)]),
+      snapshot: snap,
+    );
+    await t.pumpWidget(
+      worstEnv(
+        JarvisScreen(
+          jarvis: jarvis,
+          voice: FakeVoice(canListen: false),
+          pump: FakePump(),
+          pumpResults: const Stream.empty(),
+          online: false,
+        ),
+      ),
+    );
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
     await t.enterText(find.byType(TextField), longTamil);
@@ -352,23 +441,33 @@ void breakUi() {
   testWidgets('break-ui: camera long result @320dp 200% ta dark', (t) async {
     smallPhone(t);
     final b = FakeBackend([])
-      ..vision = '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"spider_mites_thrips","confidence":0.93,"visible_signs_ta":"$longTamil"}';
+      ..vision =
+          '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"spider_mites_thrips","confidence":0.93,"visible_signs_ta":"$longTamil"}';
     final h = PlantHub(
-        repo: FixtureRepo(Fixture.worst, now), risk: RiskService(rulesJson), rulesJson: rulesJson, clock: () => now);
-    await t.pumpWidget(worstEnv(CameraScreen(
-        finder: DiseaseFinder(backend: b, rulesDoc: rulesDoc),
-        hub: h,
-        voice: FakeVoice(),
-        picker: (_) async {
-          final im = img.Image(width: 320, height: 240);
-          for (var y = 0; y < 240; y++) {
-            for (var x = 0; x < 320; x++) {
-              final on = ((x ~/ 8) + (y ~/ 8)).isEven;
-              im.setPixelRgb(x, y, on ? 30 : 200, 140, 50);
+      repo: FixtureRepo(Fixture.worst, now),
+      risk: RiskService(rulesJson),
+      rulesJson: rulesJson,
+      clock: () => now,
+    );
+    await t.pumpWidget(
+      worstEnv(
+        CameraScreen(
+          finder: DiseaseFinder(backend: b, rulesDoc: rulesDoc),
+          hub: h,
+          voice: FakeVoice(),
+          picker: (_) async {
+            final im = img.Image(width: 320, height: 240);
+            for (var y = 0; y < 240; y++) {
+              for (var x = 0; x < 320; x++) {
+                final on = ((x ~/ 8) + (y ~/ 8)).isEven;
+                im.setPixelRgb(x, y, on ? 30 : 200, 140, 50);
+              }
             }
-          }
-          return Uint8List.fromList(img.encodeJpg(im));
-        })));
+            return Uint8List.fromList(img.encodeJpg(im));
+          },
+        ),
+      ),
+    );
     await t.tap(find.text('படம் எடு'));
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);

@@ -20,7 +20,7 @@ fault["risks"] = {"available": True, "note": "These are RISK alerts from sensor 
 fault["history"].pop("soil", None)
 worlds["sensor_fault"] = fault
 
-STALE_WORDS = ["பழைய", "கடைசி", "அனுப்ப", "நிறுத்", "இல்லை", "முந்தை", "old", "last", "stopped", "not live", "ago"]
+STALE_WORDS = ["பழைய", "பழமை", "கடைசி", "அனுப்ப", "நிறுத்", "இல்லை", "முந்தை", "old", "last", "stopped", "not live", "ago"]
 SENSOR_WORDS = ["சென்சார்", "sensor", "Sensor", "இணைப்ப", "தகவல் வரவில்லை", "கோளாறு"]
 
 cases = list(base["cases"])

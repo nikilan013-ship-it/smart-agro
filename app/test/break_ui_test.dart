@@ -34,8 +34,7 @@ Widget wrap(Widget child, Env e) => MaterialApp(
   supportedLocales: const [Locale('ta'), Locale('en')],
   localizationsDelegates: GlobalMaterialLocalizations.delegates,
   builder: (context, w) => MediaQuery(
-    data: MediaQuery.of(context)
-        .copyWith(textScaler: TextScaler.linear(e.scale)),
+    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(e.scale)),
     child: w!,
   ),
   home: child,

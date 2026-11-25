@@ -8,6 +8,8 @@ import '../ai/jarvis.dart';
 import '../ai/voice.dart';
 import '../data/plant_hub.dart';
 import '../strings.dart';
+import 'dot_wave.dart';
+import 'pump_sheet.dart';
 import 'theme.dart';
 
 enum _Call { ringing, connecting, listening, thinking, speaking, idle, ended }
@@ -183,19 +185,9 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
 
   Future<void> _confirmPump(int seconds) async {
     final s = S.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(s.pumpConfirm(seconds)),
-        content: Text(s.pumpConfirmNote),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(s.no)),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(s.yesRun)),
-        ],
-      ),
-    );
+    final ok = await confirmPumpSheet(context, seconds);
     if (!_live) return;
-    if (ok != true) return _say(s.pumpCancelled);
+    if (!ok) return _say(s.pumpCancelled);
     try {
       final first = widget.pumpResults.where((r) => r != null).first.timeout(const Duration(seconds: 30));
       await widget.pump.request(seconds);
@@ -257,6 +249,15 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
       },
       child: Scaffold(
         backgroundColor: c.band,
+        bottomNavigationBar: DotWave(
+          height: 28,
+          mode: switch (_state) {
+            _Call.ringing || _Call.speaking => WaveMode.speaking,
+            _Call.listening => WaveMode.listening,
+            _Call.thinking || _Call.connecting => WaveMode.thinking,
+            _ => WaveMode.idle,
+          },
+        ),
         body: CustomPaint(
           painter: KolamPainter(ink.withValues(alpha: 0.08)),
           child: SafeArea(

@@ -27,18 +27,10 @@ class HistoryChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bucketSec = _week ? 3600 : 900; // 7 d: hourly, 24 h: 15 min
-    final buckets = bucketAverages(
-      readings,
-      metric,
-      fromSec: fromSec,
-      toSec: toSec,
-      bucketSec: bucketSec,
-    );
+    final buckets = bucketAverages(readings, metric, fromSec: fromSec, toSec: toSec, bucketSec: bucketSec);
     final spots = [
       for (final b in buckets)
-        b.avg == null
-            ? FlSpot.nullSpot
-            : FlSpot((b.startSec - fromSec) / 3600, b.avg!),
+        b.avg == null ? FlSpot.nullSpot : FlSpot((b.startSec - fromSec) / 3600, b.avg!),
     ];
     // A reading with no neighbour draws no line, so give it a dot
     // (break-ui #7: one reading must not look like an empty chart).
@@ -59,11 +51,7 @@ class HistoryChart extends StatelessWidget {
     final unit = metric == Metric.temp ? '°C' : '%';
     final grid = Theme.of(context).colorScheme.outlineVariant;
     // Muted, even-width axis numbers (unslop: charts sit on a muted grid).
-    final axis = TextStyle(
-      fontSize: 11,
-      color: c.muted,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final axis = TextStyle(fontSize: 11, color: c.muted, fontFeatures: const [FontFeature.tabularFigures()]);
     final totalH = (toSec - fromSec) / 3600;
     return SizedBox(
       height: 200,
@@ -83,29 +71,22 @@ class HistoryChart extends StatelessWidget {
               isStrokeCapRound: true,
               dotData: FlDotData(
                 checkToShowDot: (spot, _) => lonelyX.contains(spot.x),
-                getDotPainter: (spot, _, _, _) => FlDotCirclePainter(
-                  radius: 3.5,
-                  color: color,
-                  strokeWidth: 0,
-                ),
+                getDotPainter: (spot, _, _, _) =>
+                    FlDotCirclePainter(radius: 3.5, color: color, strokeWidth: 0),
               ),
               belowBarData: BarAreaData(
                 show: true,
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [
-                    color.withValues(alpha: 0.28),
-                    color.withValues(alpha: 0.02),
-                  ],
+                  colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0.02)],
                 ),
               ),
             ),
           ],
           lineTouchData: LineTouchData(
             touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) =>
-                  Theme.of(context).colorScheme.inverseSurface,
+              getTooltipColor: (_) => Theme.of(context).colorScheme.inverseSurface,
               getTooltipItems: (spots) => [
                 for (final sp in spots)
                   LineTooltipItem(
@@ -120,8 +101,7 @@ class HistoryChart extends StatelessWidget {
           ),
           gridData: FlGridData(
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) =>
-                FlLine(color: grid, strokeWidth: 1, dashArray: const [4, 4]),
+            getDrawingHorizontalLine: (_) => FlLine(color: grid, strokeWidth: 1, dashArray: const [4, 4]),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -143,12 +123,8 @@ class HistoryChart extends StatelessWidget {
                 reservedSize: 24,
                 interval: _week ? 24 : 6,
                 getTitlesWidget: (value, meta) {
-                  final t = DateTime.fromMillisecondsSinceEpoch(
-                    ((fromSec + value * 3600) * 1000).round(),
-                  );
-                  final label = _week
-                      ? '${t.day}/${t.month}'
-                      : '${_two(t.hour)}:${_two(t.minute)}';
+                  final t = DateTime.fromMillisecondsSinceEpoch(((fromSec + value * 3600) * 1000).round());
+                  final label = _week ? '${t.day}/${t.month}' : '${_two(t.hour)}:${_two(t.minute)}';
                   return SideTitleWidget(
                     meta: meta,
                     child: Text(label, style: axis),

@@ -36,14 +36,7 @@ void main() {
         'leaf_wet': 7,
         'pump_on': 1,
       });
-      expect([
-        x.t,
-        x.tempC,
-        x.humidityPct,
-        x.soilPct,
-        x.raining,
-        x.pumpOn,
-      ], everyElement(isNull));
+      expect([x.t, x.tempC, x.humidityPct, x.soilPct, x.raining, x.pumpOn], everyElement(isNull));
     });
     test('rain 0 = not raining; engine row keeps firmware keys', () {
       final x = Reading.fromMap({'t': t0, 'leaf_wet': 0, 'soil_pct': 40});
@@ -64,12 +57,7 @@ void main() {
   group('bucketAverages', () {
     test('averages per bucket, empty bucket = null (a gap)', () {
       final b = bucketAverages(
-        [
-          r(t0, temp: 20),
-          r(t0 + 60, temp: 30),
-          r(t0 + 1900, temp: 25),
-          r(t0 + 100, temp: null),
-        ],
+        [r(t0, temp: 20), r(t0 + 60, temp: 30), r(t0 + 1900, temp: 25), r(t0 + 100, temp: null)],
         Metric.temp,
         fromSec: t0,
         toSec: t0 + 2700,
@@ -123,20 +111,13 @@ void main() {
       expect(rules, File('../shared/disease_rules.json').readAsStringSync());
     });
 
-    final vectors = jsonDecode(
-      File('../shared/disease_test_vectors.json').readAsStringSync(),
-    ) as Map<String, dynamic>;
+    final vectors =
+        jsonDecode(File('../shared/disease_test_vectors.json').readAsStringSync()) as Map<String, dynamic>;
     for (final c in (vectors['scenario_cases'] as List).cast<Map>()) {
       test('scenario ${c['name']} gives the same alerts as P1 engine', () {
-        final history = [
-          for (final row in (c['history'] as List).cast<Map>())
-            Reading.fromMap(row),
-        ];
+        final history = [for (final row in (c['history'] as List).cast<Map>()) Reading.fromMap(row)];
         final got = RiskService(rules).assess(history, c['now'] as int);
-        final want = [
-          for (final a in (c['expected'] as List).cast<Map>())
-            '${a['id']}:${a['level']}',
-        ];
+        final want = [for (final a in (c['expected'] as List).cast<Map>()) '${a['id']}:${a['level']}'];
         expect([for (final a in got) '${a.id}:${a.level}'], want);
         for (final a in got) {
           expect(a.nameTa, isNotEmpty);

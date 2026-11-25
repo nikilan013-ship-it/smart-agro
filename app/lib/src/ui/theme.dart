@@ -60,15 +60,13 @@ class AgroColors extends ThemeExtension<AgroColors> {
     muted: Color(0xFF9AAC9F),
   );
 
-  static AgroColors of(BuildContext c) =>
-      Theme.of(c).extension<AgroColors>() ?? light;
+  static AgroColors of(BuildContext c) => Theme.of(c).extension<AgroColors>() ?? light;
 
   @override
   AgroColors copyWith() => this;
 
   @override
-  AgroColors lerp(AgroColors? other, double t) =>
-      t < 0.5 ? this : (other ?? this);
+  AgroColors lerp(AgroColors? other, double t) => t < 0.5 ? this : (other ?? this);
 }
 
 /// Pulli-kolam lattice: a dot grid with diamonds threaded between the dots,
@@ -103,13 +101,7 @@ class KolamPainter extends CustomPainter {
     }
     // one loop at the right edge: the kolam "signature"
     final c = Offset(size.width - gap * 2, gap * 2);
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: gap * 1.2),
-      0,
-      math.pi * 2,
-      false,
-      line,
-    );
+    canvas.drawArc(Rect.fromCircle(center: c, radius: gap * 1.2), 0, math.pi * 2, false, line);
   }
 
   @override
@@ -119,21 +111,16 @@ class KolamPainter extends CustomPainter {
 ThemeData agroTheme(Brightness b) {
   final dark = b == Brightness.dark;
   final t = dark ? AgroColors.dark : AgroColors.light;
-  final scheme = ColorScheme.fromSeed(seedColor: t.leaf, brightness: b)
-      .copyWith(
-        primary: t.leaf,
-        onPrimary: dark ? const Color(0xFF0E1611) : Colors.white,
-        secondary: t.turmeric,
-        surface: dark ? const Color(0xFF0E1611) : const Color(0xFFF2F5F0),
-        onSurface: dark ? const Color(0xFFE4EDE6) : const Color(0xFF1C2620),
-        surfaceContainerLow: dark ? const Color(0xFF16211A) : Colors.white,
-        outlineVariant: t.line,
-      );
-  final base = ThemeData(
-    colorScheme: scheme,
-    useMaterial3: true,
-    brightness: b,
+  final scheme = ColorScheme.fromSeed(seedColor: t.leaf, brightness: b).copyWith(
+    primary: t.leaf,
+    onPrimary: dark ? const Color(0xFF0E1611) : Colors.white,
+    secondary: t.turmeric,
+    surface: dark ? const Color(0xFF0E1611) : const Color(0xFFF2F5F0),
+    onSurface: dark ? const Color(0xFFE4EDE6) : const Color(0xFF1C2620),
+    surfaceContainerLow: dark ? const Color(0xFF16211A) : Colors.white,
+    outlineVariant: t.line,
   );
+  final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: b);
   return base.copyWith(
     scaffoldBackgroundColor: scheme.surface,
     extensions: [t],
@@ -155,8 +142,26 @@ ThemeData agroTheme(Brightness b) {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: t.line),
+      ),
+    ),
+    // Soft sheets with big corners (design ref: owner's video 650).
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(32))),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        shape: const StadiumBorder(),
+        side: BorderSide(color: t.line),
+        foregroundColor: scheme.onSurface,
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -171,18 +176,21 @@ ThemeData agroTheme(Brightness b) {
       filled: true,
       fillColor: scheme.surfaceContainerLow,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: t.line),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(color: t.line),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        // Pill buttons (design ref: owner's videos 649/650): ink on paper.
         minimumSize: const Size.fromHeight(52),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: const StadiumBorder(),
+        backgroundColor: scheme.onSurface,
+        foregroundColor: scheme.surface,
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
       ),
     ),

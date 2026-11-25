@@ -3,8 +3,7 @@
 // (tamil-voice-style: "31.7 -> சுமார் 32").
 final _num = RegExp(r'(?<![\w.])-?\d+(?:\.\d+)?');
 
-List<double> numbersIn(String text) =>
-    [for (final m in _num.allMatches(text)) double.parse(m.group(0)!)];
+List<double> numbersIn(String text) => [for (final m in _num.allMatches(text)) double.parse(m.group(0)!)];
 
 void _collect(Object? v, List<double> out) {
   if (v is num) {
@@ -35,18 +34,38 @@ List<double> unsupportedNumbers(String reply, List<Object?> sources) {
   }
   return [
     for (final n in numbersIn(reply))
-      if (!(n >= 0 && n <= 3 && n == n.roundToDouble()) &&
-          !allowed.any((a) => (a - n).abs() <= 1.0))
-        n,
+      if (!(n >= 0 && n <= 3 && n == n.roundToDouble()) && !allowed.any((a) => (a - n).abs() <= 1.0)) n,
   ];
 }
 
 // Number words can't be checked against the data, so the reply must use digits.
 // Tamil tens/hundreds stems (the forms used for 20..99, 100) + English words.
 const _numberWords = [
-  'இருபத்', 'இருபது', 'முப்பத்', 'முப்பது', 'நாற்பத்', 'நாற்பது', 'ஐம்பத்', 'ஐம்பது',
-  'அறுபத்', 'அறுபது', 'எழுபத்', 'எழுபது', 'எண்பத்', 'எண்பது', 'தொண்ணூ', 'நூறு',
-  'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred',
+  'இருபத்',
+  'இருபது',
+  'முப்பத்',
+  'முப்பது',
+  'நாற்பத்',
+  'நாற்பது',
+  'ஐம்பத்',
+  'ஐம்பது',
+  'அறுபத்',
+  'அறுபது',
+  'எழுபத்',
+  'எழுபது',
+  'எண்பத்',
+  'எண்பது',
+  'தொண்ணூ',
+  'நூறு',
+  'twenty',
+  'thirty',
+  'forty',
+  'fifty',
+  'sixty',
+  'seventy',
+  'eighty',
+  'ninety',
+  'hundred',
 ];
 
 /// True if [reply] writes a number >= 20 as words (unverifiable).

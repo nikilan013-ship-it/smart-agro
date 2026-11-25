@@ -18,18 +18,24 @@ final rulesJson = File('assets/disease_rules.json').readAsStringSync();
 final rulesDoc = jsonDecode(rulesJson) as Map<String, dynamic>;
 
 List<Reading> day({double soil = 22}) => [
-      for (var m = 24 * 60; m > 0; m -= 5)
-        Reading(t: now - m * 60, tempC: 30 + (m % 60) / 20, humidityPct: 70 + (m % 30) / 3, soilPct: soil, raining: false),
-    ];
+  for (var m = 24 * 60; m > 0; m -= 5)
+    Reading(
+      t: now - m * 60,
+      tempC: 30 + (m % 60) / 20,
+      humidityPct: 70 + (m % 30) / 3,
+      soilPct: soil,
+      raining: false,
+    ),
+];
 
 JarvisData data({Reading? latest, List<Reading>? history, List<RiskAlert> alerts = const []}) => JarvisData(
-      now: now,
-      latest: latest,
-      history: history ?? day(),
-      alerts: alerts,
-      rulesDoc: rulesDoc,
-      pumpResult: 'done',
-    );
+  now: now,
+  latest: latest,
+  history: history ?? day(),
+  alerts: alerts,
+  rulesDoc: rulesDoc,
+  pumpResult: 'done',
+);
 
 const live = Reading(t: now - 4, tempC: 33.4, humidityPct: 81, soilPct: 22, raining: false, pumpOn: false);
 
@@ -80,10 +86,14 @@ void main() {
   rotationTests();
   group('shared Jarvis files', () {
     test('app assets are identical to shared/jarvis', () {
-      expect(File('assets/jarvis_prompt.md').readAsStringSync(),
-          File('../shared/jarvis/system_prompt.md').readAsStringSync());
-      expect(File('assets/jarvis_tools.json').readAsStringSync(),
-          File('../shared/jarvis/tools.json').readAsStringSync());
+      expect(
+        File('assets/jarvis_prompt.md').readAsStringSync(),
+        File('../shared/jarvis/system_prompt.md').readAsStringSync(),
+      );
+      expect(
+        File('assets/jarvis_tools.json').readAsStringSync(),
+        File('../shared/jarvis/tools.json').readAsStringSync(),
+      );
     });
   });
 
@@ -99,7 +109,8 @@ void main() {
     });
 
     test('stale board: says so and hides the pump state', () {
-      final r = JarvisTools(data(latest: const Reading(t: now - 3 * 3600, tempC: 29, pumpOn: true))).sensorData();
+      final r = JarvisTools(data(latest: const Reading(t: now - 3 * 3600, tempC: 29, pumpOn: true)))
+          .sensorData();
       expect(r['data_is_stale'], isTrue);
       expect(r['pump_on'], isNull);
       expect(r['data_age_hours'], 3);
@@ -153,12 +164,22 @@ void main() {
       expect(unsupportedNumbers('வெப்பநிலை சுமார் 33 டிகிரி, மண் 22 சதவீதம்.', facts), isEmpty);
       expect(unsupportedNumbers('விலை கிலோவுக்கு 120 ரூபாய்.', facts), [120]);
       // "last 24 hours" comes from the field name last_24h_* (real 200-question run finding)
-      expect(unsupportedNumbers('In the last 24 hours the maximum was 36 degrees.', [
-        {'last_24h_temperature_c': {'max': 35.8}}
-      ]), isEmpty);
-      expect(unsupportedNumbers('It was 55 degrees.', [
-        {'last_24h_temperature_c': {'max': 35.8}}
-      ]), [55]);
+      expect(
+        unsupportedNumbers('In the last 24 hours the maximum was 36 degrees.', [
+          {
+            'last_24h_temperature_c': {'max': 35.8},
+          },
+        ]),
+        isEmpty,
+      );
+      expect(
+        unsupportedNumbers('It was 55 degrees.', [
+          {
+            'last_24h_temperature_c': {'max': 35.8},
+          },
+        ]),
+        [55],
+      );
       expect(unsupportedNumbers('2 அபாயங்கள் உள்ளன.', facts), isEmpty); // small count
     });
   });
@@ -166,7 +187,10 @@ void main() {
   group('Jarvis loop', () {
     test('calls a tool, then answers with numbers from the data', () async {
       final b = FakeBackend([call('get_sensor_data'), say('மண் 22 சதவீதம் மட்டுமே. தண்ணீர் தேவை.')]);
-      final j = Jarvis(backend: b, snapshot: () async => data(latest: live));
+      final j = Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      );
       final r = await j.ask('செடிக்கு தண்ணீர் தேவையா?');
       expect(r.online, isTrue);
       expect(r.tools, ['get_sensor_data']);
@@ -183,7 +207,10 @@ void main() {
         say('வெப்பநிலை 41 டிகிரி.'), // wrong
         say('வெப்பநிலை சுமார் 33 டிகிரி.'),
       ]);
-      final r = await Jarvis(backend: b, snapshot: () async => data(latest: live)).ask('வெப்பநிலை?');
+      final r = await Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      ).ask('வெப்பநிலை?');
       expect(r.online, isTrue);
       expect(r.text, contains('33'));
       expect(b.seen.last.last.text, contains('41')); // the correction named the bad number
@@ -195,7 +222,10 @@ void main() {
         say('வெப்பநிலை முப்பத்து மூன்று டிகிரி.'),
         say('வெப்பநிலை 33 டிகிரி.'),
       ]);
-      final r = await Jarvis(backend: b, snapshot: () async => data(latest: live)).ask('வெப்பநிலை?');
+      final r = await Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      ).ask('வெப்பநிலை?');
       expect(r.online, isTrue);
       expect(r.text, 'வெப்பநிலை 33 டிகிரி.');
       expect(hasNumberWords('முப்பத்து மூன்று'), isTrue);
@@ -204,14 +234,20 @@ void main() {
 
     test('still inventing after the correction -> offline answer from data', () async {
       final b = FakeBackend([call('get_sensor_data'), say('41 டிகிரி'), say('42 டிகிரி')]);
-      final r = await Jarvis(backend: b, snapshot: () async => data(latest: live)).ask('வெப்பநிலை என்ன?');
+      final r = await Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      ).ask('வெப்பநிலை என்ன?');
       expect(r.online, isFalse);
       expect(r.text, contains('33'));
     });
 
     test('no internet / 403 -> offline answer, conversation continues', () async {
       final b = FakeBackend([Exception('403 App Check'), call('get_sensor_data'), say('மண் 22 சதவீதம்.')]);
-      final j = Jarvis(backend: b, snapshot: () async => data(latest: live));
+      final j = Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      );
       final r1 = await j.ask('செடிக்கு தண்ணீர் தேவையா?');
       expect(r1.online, isFalse);
       expect(r1.text, contains('22'));
@@ -227,7 +263,10 @@ void main() {
         say('அடிச்சாம்பல் நோய் வாய்ப்பு உள்ளது.'),
         say('இரவில் காற்றோட்டம் கொடுங்கள்.'),
       ]);
-      final j = Jarvis(backend: b, snapshot: () async => data(latest: live));
+      final j = Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      );
       await j.ask('இலை ஏன் மஞ்சளாக உள்ளது?');
       await j.ask('அதை எப்படி சரி செய்வது?');
       final last = b.seen.last;
@@ -236,8 +275,14 @@ void main() {
     });
 
     test('start_pump -> reply carries seconds for the confirm dialog', () async {
-      final b = FakeBackend([call('start_pump', {'seconds': 10}), say('உறுதிப்படுத்தலைக் கேட்டுள்ளேன்.')]);
-      final r = await Jarvis(backend: b, snapshot: () async => data(latest: live)).ask('பம்பை 10 விநாடி இயக்கு');
+      final b = FakeBackend([
+        call('start_pump', {'seconds': 10}),
+        say('உறுதிப்படுத்தலைக் கேட்டுள்ளேன்.'),
+      ]);
+      final r = await Jarvis(
+        backend: b,
+        snapshot: () async => data(latest: live),
+      ).ask('பம்பை 10 விநாடி இயக்கு');
       expect(r.pumpSeconds, 10);
     });
   });
@@ -261,7 +306,14 @@ void main() {
 
   group('disease finder', () {
     final alerts = [
-      const RiskAlert(id: 'downy_mildew', level: 'medium', nameEn: 'Downy mildew', nameTa: 'அடிச்சாம்பல் நோய்', adviceTa: 'x', inspectOnly: true),
+      const RiskAlert(
+        id: 'downy_mildew',
+        level: 'medium',
+        nameEn: 'Downy mildew',
+        nameTa: 'அடிச்சாம்பல் நோய்',
+        adviceTa: 'x',
+        inspectOnly: true,
+      ),
     ];
 
     test('sharpness tells sharp from blurry', () {
@@ -280,8 +332,10 @@ void main() {
     test('possible issue + sensors agree -> fused confidence, cure from rules', () async {
       final b = FakeBackend([]);
       b.vision = '```json {"is_tulsi_leaf":true,"image_ok":true,"issue_id":"downy_mildew","confidence":0.6,"visible_signs_ta":"இலையில் மஞ்சள் திட்டுகள்"} ```';
-      final r = await DiseaseFinder(backend: b, rulesDoc: rulesDoc)
-          .analyze(sharpJpeg(), data(latest: live, alerts: alerts));
+      final r = await DiseaseFinder(
+        backend: b,
+        rulesDoc: rulesDoc,
+      ).analyze(sharpJpeg(), data(latest: live, alerts: alerts));
       expect(r.status, 'possible');
       expect(r.nameTa, 'அடிச்சாம்பல் நோய்');
       expect(r.percent, 70); // 0.6 + 0.1 for medium sensor risk
@@ -293,15 +347,45 @@ void main() {
     test('model answers outside the list / not tulsi / bad json', () {
       final f = DiseaseFinder(backend: null, rulesDoc: rulesDoc);
       final d = data(latest: live);
-      expect(f.parse('{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"cancer","confidence":0.9,"visible_signs_ta":""}', d).status, 'unknown');
-      expect(f.parse('{"is_tulsi_leaf":false,"image_ok":true,"issue_id":"x","confidence":1,"visible_signs_ta":""}', d).status, 'not_tulsi');
-      expect(f.parse('{"image_ok":false,"retake_reason_ta":"இருட்டாக உள்ளது"}', d).retakeReason, 'இருட்டாக உள்ளது');
+      expect(
+        f
+            .parse(
+              '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"cancer","confidence":0.9,"visible_signs_ta":""}',
+              d,
+            )
+            .status,
+        'unknown',
+      );
+      expect(
+        f
+            .parse(
+              '{"is_tulsi_leaf":false,"image_ok":true,"issue_id":"x","confidence":1,"visible_signs_ta":""}',
+              d,
+            )
+            .status,
+        'not_tulsi',
+      );
+      expect(
+        f.parse('{"image_ok":false,"retake_reason_ta":"இருட்டாக உள்ளது"}', d).retakeReason,
+        'இருட்டாக உள்ளது',
+      );
       expect(f.parse('not json', d).status, 'unknown');
-      expect(f.parse('{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"healthy","confidence":2,"visible_signs_ta":"ok"}', d).confidence, 1.0);
+      expect(
+        f
+            .parse(
+              '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"healthy","confidence":2,"visible_signs_ta":"ok"}',
+              d,
+            )
+            .confidence,
+        1.0,
+      );
     });
 
     test('no AI backend -> offline status (sensor tab still works)', () async {
-      final r = await DiseaseFinder(backend: null, rulesDoc: rulesDoc).analyze(sharpJpeg(), data(latest: live));
+      final r = await DiseaseFinder(
+        backend: null,
+        rulesDoc: rulesDoc,
+      ).analyze(sharpJpeg(), data(latest: live));
       expect(r.status, 'offline');
     });
   });

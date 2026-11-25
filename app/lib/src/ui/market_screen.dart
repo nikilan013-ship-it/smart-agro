@@ -19,6 +19,10 @@ class _MarketScreenState extends State<MarketScreen> {
   final _cost = TextEditingController();
   double _whatIf = 0;
   DateTime? _planted;
+  DateTime? get planted => _planted; // tests
+  set planted(DateTime? d) => setState(() => _planted = d); // tests
+  int _taps = 0;
+  int _lastTap = 0;
 
   double? _n(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', ''));
 
@@ -40,26 +44,47 @@ class _MarketScreenState extends State<MarketScreen> {
     final today = widget.today ?? DateTime.now();
     final now = profit(pricePerKg: _n(_price), yieldKg: _n(_yield), cost: _n(_cost));
     final whatIf = profit(
-        pricePerKg: _n(_price), yieldKg: _n(_yield), cost: _n(_cost), priceChangePct: _whatIf);
+      pricePerKg: _n(_price),
+      yieldKg: _n(_yield),
+      cost: _n(_cost),
+      priceChangePct: _whatIf,
+    );
     final be = breakEvenPrice(yieldKg: _n(_yield), cost: _n(_cost));
     final plan = harvestPlan(_planted, today);
     const num = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
 
     Widget field(TextEditingController ctl, String label, String hint) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: TextField(
-            controller: ctl,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(labelText: label, hintText: hint),
-          ),
-        );
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+        controller: ctl,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(labelText: label, hintText: hint),
+      ),
+    );
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         // ---- harvest planner ----
-        Text(s.mkHarvest, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        // Owner request: tap the heading 3 times to reset the harvest plan.
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            final n = DateTime.now().millisecondsSinceEpoch;
+            _taps = n - _lastTap < 800 ? _taps + 1 : 1;
+            _lastTap = n;
+            if (_taps >= 3 && _planted != null) {
+              _taps = 0;
+              setState(() => _planted = null);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.mkHarvestReset)));
+            }
+          },
+          child: Text(
+            s.mkHarvest,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -84,11 +109,15 @@ class _MarketScreenState extends State<MarketScreen> {
                 if (plan == null)
                   Text(s.mkHarvestHint, style: TextStyle(color: c.muted))
                 else ...[
-                  Text(s.mkNextHarvest(plan.harvestNumber, _date(plan.nextHarvest)),
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                  Text(
+                    s.mkNextHarvest(plan.harvestNumber, _date(plan.nextHarvest)),
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 4),
-                  Text(plan.daysLeft == 0 ? s.mkToday : s.mkDaysLeft(plan.daysLeft, plan.ageDays),
-                      style: TextStyle(color: c.muted)),
+                  Text(
+                    plan.daysLeft == 0 ? s.mkToday : s.mkDaysLeft(plan.daysLeft, plan.ageDays),
+                    style: TextStyle(color: c.muted),
+                  ),
                 ],
                 const SizedBox(height: 8),
                 Text(s.mkHarvestNote, style: TextStyle(color: c.muted, fontSize: 12)),
@@ -98,7 +127,10 @@ class _MarketScreenState extends State<MarketScreen> {
         ),
         const SizedBox(height: 24),
         // ---- profit / loss ----
-        Text(s.mkProfit, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+          s.mkProfit,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        ),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -115,8 +147,15 @@ class _MarketScreenState extends State<MarketScreen> {
                   _Row(s.mkRevenue, _rs(now.revenue), num),
                   _Row(s.mkCostTotal, _rs(now.cost), num),
                   const Divider(),
-                  _Row(now.isLoss ? s.mkLoss : s.mkProfitWord, _rs(now.profit.abs()),
-                      num.copyWith(fontSize: 22, fontWeight: FontWeight.w600, color: now.isLoss ? c.bad : c.good)),
+                  _Row(
+                    now.isLoss ? s.mkLoss : s.mkProfitWord,
+                    _rs(now.profit.abs()),
+                    num.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                      color: now.isLoss ? c.bad : c.good,
+                    ),
+                  ),
                   if (be != null) ...[
                     const SizedBox(height: 4),
                     Text(s.mkBreakEven(_rs(be)), style: TextStyle(color: c.muted)),
@@ -132,8 +171,11 @@ class _MarketScreenState extends State<MarketScreen> {
                     onChanged: (v) => setState(() => _whatIf = v),
                   ),
                   if (whatIf != null)
-                    _Row(whatIf.isLoss ? s.mkLoss : s.mkProfitWord, _rs(whatIf.profit.abs()),
-                        num.copyWith(fontWeight: FontWeight.w600, color: whatIf.isLoss ? c.bad : c.good)),
+                    _Row(
+                      whatIf.isLoss ? s.mkLoss : s.mkProfitWord,
+                      _rs(whatIf.profit.abs()),
+                      num.copyWith(fontWeight: FontWeight.w600, color: whatIf.isLoss ? c.bad : c.good),
+                    ),
                 ],
                 const SizedBox(height: 12),
                 Text(s.mkPriceNote, style: TextStyle(color: c.muted, fontSize: 12)),
@@ -153,20 +195,20 @@ class _Row extends StatelessWidget {
   final TextStyle style;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            Expanded(child: Text(label)),
-            const SizedBox(width: 8),
-            // break-ui: big amounts at 200 % text shrink to fit, never cut.
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
-                child: Text(value, style: style),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        Expanded(child: Text(label)),
+        const SizedBox(width: 8),
+        // break-ui: big amounts at 200 % text shrink to fit, never cut.
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(value, style: style),
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }

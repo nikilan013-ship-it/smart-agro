@@ -52,20 +52,14 @@ class _FixtureAppState extends State<FixtureApp> {
                         GestureDetector(
                           onTap: () => setState(() => _f = f),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                             decoration: BoxDecoration(
                               color: f == _f ? Colors.white : null,
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               f.name,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF111827),
-                              ),
+                              style: const TextStyle(fontSize: 12, color: Color(0xFF111827)),
                             ),
                           ),
                         ),

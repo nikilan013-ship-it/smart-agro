@@ -25,8 +25,7 @@ class RiskAlert {
 /// Runs the shared disease rules (assets/disease_rules.json, a copy of
 /// shared/disease_rules.json — a test checks they are identical).
 class RiskService {
-  RiskService(String rulesJson)
-    : _doc = jsonDecode(rulesJson) as Map<String, dynamic>;
+  RiskService(String rulesJson) : _doc = jsonDecode(rulesJson) as Map<String, dynamic>;
 
   final Map<String, dynamic> _doc;
 
@@ -37,8 +36,7 @@ class RiskService {
     ];
     final (_, alerts) = engine.assess(_doc, rows, nowSec);
     final byId = {
-      for (final rule in (_doc['rules'] as List).cast<Map<String, dynamic>>())
-        rule['id'] as String: rule,
+      for (final rule in (_doc['rules'] as List).cast<Map<String, dynamic>>()) rule['id'] as String: rule,
     };
     return [
       for (final a in alerts)

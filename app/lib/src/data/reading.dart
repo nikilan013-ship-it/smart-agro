@@ -3,14 +3,7 @@
 /// NaN-safe: anything missing, non-numeric, infinite or out of the valid range
 /// becomes `null`, so the UI shows "--" instead of a wrong number.
 class Reading {
-  const Reading({
-    this.t,
-    this.tempC,
-    this.humidityPct,
-    this.soilPct,
-    this.raining,
-    this.pumpOn,
-  });
+  const Reading({this.t, this.tempC, this.humidityPct, this.soilPct, this.raining, this.pumpOn});
 
   /// Device time, UNIX seconds (null if the board clock was not set yet).
   final int? t;
@@ -36,9 +29,7 @@ class Reading {
       tempC: _num(m['temp_c'], -40, 80),
       humidityPct: _num(m['humidity_pct'], 0, 100),
       soilPct: _num(m['soil_pct'], 0, 100),
-      raining: wet == 1 || wet == true
-          ? true
-          : (wet == 0 || wet == false ? false : null),
+      raining: wet == 1 || wet == true ? true : (wet == 0 || wet == false ? false : null),
       pumpOn: m['pump_on'] is bool ? m['pump_on'] as bool : null,
     );
   }

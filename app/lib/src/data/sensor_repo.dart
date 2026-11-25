@@ -30,11 +30,7 @@ class FirebaseSensorRepo implements SensorRepo {
 
   @override
   Future<List<Reading>> history(int fromSec) async {
-    final snap = await _root
-        .child('readings')
-        .orderByChild('t')
-        .startAt(fromSec)
-        .get();
+    final snap = await _root.child('readings').orderByChild('t').startAt(fromSec).get();
     final out = <Reading>[];
     for (final child in snap.children) {
       final v = child.value;
@@ -51,7 +47,5 @@ class FirebaseSensorRepo implements SensorRepo {
   Stream<String?> pumpResult() => _root
       .child('pump_result/result')
       .onValue
-      .map(
-        (e) => e.snapshot.value is String ? e.snapshot.value as String : null,
-      );
+      .map((e) => e.snapshot.value is String ? e.snapshot.value as String : null);
 }

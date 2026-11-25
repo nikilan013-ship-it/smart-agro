@@ -38,21 +38,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final s = S.of(context);
     final c = AgroColors.of(context);
     Color colorOf(String r) => switch (r) {
-          'high' => c.bad,
-          'medium' => c.warn,
-          'low' => c.turmeric,
-          _ => c.good,
-        };
+      'high' => c.bad,
+      'medium' => c.warn,
+      'low' => c.turmeric,
+      _ => c.good,
+    };
     final g = _picked;
     return Scaffold(
       appBar: AppBar(title: Text(s.community)),
       body: Stack(
         children: [
           FlutterMap(
-            options: const MapOptions(
-              initialCenter: LatLng(10.9, 78.2),
-              initialZoom: 6.6,
-            ),
+            options: const MapOptions(initialCenter: LatLng(10.9, 78.2), initialZoom: 6.6),
             children: [
               if (widget.showTiles)
                 TileLayer(
@@ -109,8 +106,10 @@ class _CommunityScreenState extends State<CommunityScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 color: Colors.white.withValues(alpha: 0.85),
-                child: const Text('© OpenStreetMap contributors',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF1C2620))),
+                child: const Text(
+                  '© OpenStreetMap contributors',
+                  style: TextStyle(fontSize: 11, color: Color(0xFF1C2620)),
+                ),
               ),
             ),
           ),

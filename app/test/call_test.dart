@@ -13,18 +13,34 @@ import 'package:smart_agro/src/ui/call_screen.dart';
 import 'ai_screens_test.dart' show FakeBackend, FakePump, FakeVoice, now, rulesDoc, snap, wrap;
 
 const good = Reading(t: now, tempC: 30, humidityPct: 70, soilPct: 40, raining: false, pumpOn: false);
-const badSoil = Reading(t: now, tempC: 30, humidityPct: 70, raining: false, pumpOn: false); // soil out of range
+const badSoil = Reading(
+  t: now,
+  tempC: 30,
+  humidityPct: 70,
+  raining: false,
+  pumpOn: false,
+); // soil out of range
 
 const highRisk = RiskAlert(
-    id: 'root_rot', level: 'high', nameEn: 'Root rot', nameTa: 'வேர் அழுகல்', adviceTa: 'தண்ணீரைக் குறைக்கவும்.', inspectOnly: false);
+  id: 'root_rot',
+  level: 'high',
+  nameEn: 'Root rot',
+  nameTa: 'வேர் அழுகல்',
+  adviceTa: 'தண்ணீரைக் குறைக்கவும்.',
+  inspectOnly: false,
+);
 
-CallWatcher watcher(StreamController<Reading?> live, {List<RiskAlert> alerts = const [], int Function()? clock}) =>
-    CallWatcher(
-      latest: live.stream,
-      now: clock ?? () => now,
-      firstCheck: const Duration(hours: 1), // tests call checkRisks() themselves
-      snapshot: () async => JarvisData(now: now, latest: good, history: const [], alerts: alerts, rulesDoc: rulesDoc),
-    );
+CallWatcher watcher(
+  StreamController<Reading?> live, {
+  List<RiskAlert> alerts = const [],
+  int Function()? clock,
+}) => CallWatcher(
+  latest: live.stream,
+  now: clock ?? () => now,
+  firstCheck: const Duration(hours: 1), // tests call checkRisks() themselves
+  snapshot: () async =>
+      JarvisData(now: now, latest: good, history: const [], alerts: alerts, rulesDoc: rulesDoc),
+);
 
 void main() {
   group('CallWatcher (proactive Jarvis)', () {
@@ -85,9 +101,19 @@ void main() {
     });
 
     test('medium disease risk does not call', () async {
-      final w = watcher(StreamController<Reading?>(), alerts: const [
-        RiskAlert(id: 'leaf_spot', level: 'medium', nameEn: 'Leaf spot', nameTa: 'இலைப்புள்ளி', adviceTa: '', inspectOnly: true),
-      ]);
+      final w = watcher(
+        StreamController<Reading?>(),
+        alerts: const [
+          RiskAlert(
+            id: 'leaf_spot',
+            level: 'medium',
+            nameEn: 'Leaf spot',
+            nameTa: 'இலைப்புள்ளி',
+            adviceTa: '',
+            inspectOnly: true,
+          ),
+        ],
+      );
       final calls = <CallReason>[];
       w.calls.listen(calls.add);
       await w.tick();
@@ -109,11 +135,19 @@ void main() {
     Future<String?> open(WidgetTester t, Widget screen) async {
       String? result;
       late BuildContext ctx;
-      await t.pumpWidget(wrap(Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox();
-      })));
-      unawaited(Navigator.of(ctx).push<String>(MaterialPageRoute(builder: (_) => screen)).then((r) => result = r));
+      await t.pumpWidget(
+        wrap(
+          Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      unawaited(
+        Navigator.of(ctx).push<String>(MaterialPageRoute(builder: (_) => screen)).then((r) => result = r),
+      );
       await t.pump();
       await t.pump(const Duration(milliseconds: 400));
       return result;
@@ -131,9 +165,15 @@ void main() {
       );
       final reason = CallReason.sensor(['மண் ஈரம்'], ['soil moisture']);
       await open(
-          t,
-          JarvisCallScreen(
-              reason: reason, jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty()));
+        t,
+        JarvisCallScreen(
+          reason: reason,
+          jarvis: jarvis,
+          voice: voice,
+          pump: FakePump(),
+          pumpResults: const Stream.empty(),
+        ),
+      );
       expect(find.text('ஜார்விஸ்'), findsOneWidget);
       expect(find.text('அழைக்கிறது…'), findsOneWidget);
       expect(find.text('சென்சார் கோளாறு'), findsOneWidget);
@@ -145,7 +185,11 @@ void main() {
       expect(voice.spoken, contains(reason.messageTa));
       expect(voice.spoken.last, 'மண் சென்சார் இணைப்பைச் சரிபார்க்கவும்.');
       expect(voice.listeningWhileSpeaking, isFalse);
-      expect(jarvis.history.first.text, contains('Sensor problem'), reason: 'follow-ups know why Jarvis called');
+      expect(
+        jarvis.history.first.text,
+        contains('Sensor problem'),
+        reason: 'follow-ups know why Jarvis called',
+      );
       expect(find.text('ஏற்க'), findsNothing);
       await t.tap(find.text('முடி'));
       for (var i = 0; i < 5; i++) {
@@ -159,14 +203,26 @@ void main() {
       final voice = FakeVoice();
       final jarvis = Jarvis(
         backend: FakeBackend([
-          LlmTurn(calls: const [ToolCall('get_history', {'metric': 'soil', 'hours': 168})]),
+          LlmTurn(
+            calls: const [
+              ToolCall('get_history', {'metric': 'soil', 'hours': 168}),
+            ],
+          ),
           const LlmTurn(text: 'இந்த வாரம் மண் ஈரம் சரியாக இருந்தது. ஒரு சிறிய குறிப்பு: இலைகளைப் பாருங்கள்.'),
         ]),
         snapshot: snap,
       );
       final reason = CallReason.weekly('2026-W48');
-      await open(t,
-          JarvisCallScreen(reason: reason, jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty()));
+      await open(
+        t,
+        JarvisCallScreen(
+          reason: reason,
+          jarvis: jarvis,
+          voice: voice,
+          pump: FakePump(),
+          pumpResults: const Stream.empty(),
+        ),
+      );
       expect(voice.spoken.first, 'ஜார்விஸ் அழைக்கிறது'); // calm ring, not urgent
       expect(find.text('வார அறிக்கை'), findsOneWidget);
       await t.tap(find.text('ஏற்க'));
@@ -174,7 +230,10 @@ void main() {
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(voice.spoken, contains(reason.messageTa));
-      expect(voice.spoken, contains('இந்த வாரம் மண் ஈரம் சரியாக இருந்தது. ஒரு சிறிய குறிப்பு: இலைகளைப் பாருங்கள்.'));
+      expect(
+        voice.spoken,
+        contains('இந்த வாரம் மண் ஈரம் சரியாக இருந்தது. ஒரு சிறிய குறிப்பு: இலைகளைப் பாருங்கள்.'),
+      );
       await t.tap(find.text('முடி'));
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
@@ -185,21 +244,32 @@ void main() {
       phone(t);
       String? result;
       late BuildContext ctx;
-      await t.pumpWidget(wrap(Builder(builder: (c) {
-        ctx = c;
-        return const SizedBox();
-      })));
-      unawaited(Navigator.of(ctx)
-          .push<String>(MaterialPageRoute(
-              builder: (_) => JarvisCallScreen(
-                    reason: CallReason.test,
-                    jarvis: Jarvis(backend: null, snapshot: snap),
-                    voice: FakeVoice(),
-                    pump: FakePump(),
-                    pumpResults: const Stream.empty(),
-                    ringFor: const Duration(seconds: 3),
-                  )))
-          .then((r) => result = r));
+      await t.pumpWidget(
+        wrap(
+          Builder(
+            builder: (c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      unawaited(
+        Navigator.of(ctx)
+            .push<String>(
+              MaterialPageRoute(
+                builder: (_) => JarvisCallScreen(
+                  reason: CallReason.test,
+                  jarvis: Jarvis(backend: null, snapshot: snap),
+                  voice: FakeVoice(),
+                  pump: FakePump(),
+                  pumpResults: const Stream.empty(),
+                  ringFor: const Duration(seconds: 3),
+                ),
+              ),
+            )
+            .then((r) => result = r),
+      );
       for (var i = 0; i < 20; i++) {
         await t.pump(const Duration(milliseconds: 250));
       }
@@ -209,13 +279,15 @@ void main() {
     testWidgets('decline closes the call', (t) async {
       phone(t);
       await open(
-          t,
-          JarvisCallScreen(
-              reason: CallReason.test,
-              jarvis: Jarvis(backend: null, snapshot: snap),
-              voice: FakeVoice(),
-              pump: FakePump(),
-              pumpResults: const Stream.empty()));
+        t,
+        JarvisCallScreen(
+          reason: CallReason.test,
+          jarvis: Jarvis(backend: null, snapshot: snap),
+          voice: FakeVoice(),
+          pump: FakePump(),
+          pumpResults: const Stream.empty(),
+        ),
+      );
       await t.tap(find.text('நிராகரி'));
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
@@ -226,19 +298,24 @@ void main() {
     testWidgets('break-ui: 320 dp, 200 % Tamil text, long reason: no overflow', (t) async {
       phone(t, w: 320, h: 640, text: 2);
       await open(
-          t,
-          JarvisCallScreen(
-              reason: CallReason.risk(const RiskAlert(
-                  id: 'spider_mites_thrips',
-                  level: 'high',
-                  nameEn: 'Spider mites and thrips',
-                  nameTa: 'சிலந்திப் பேன் மற்றும் இலைப்பேன் தாக்குதல்',
-                  adviceTa: 'இலையின் அடியில் வேப்ப எண்ணெய் கரைசல் தெளிக்கவும்.',
-                  inspectOnly: true)),
-              jarvis: Jarvis(backend: null, snapshot: snap),
-              voice: FakeVoice(),
-              pump: FakePump(),
-              pumpResults: const Stream.empty()));
+        t,
+        JarvisCallScreen(
+          reason: CallReason.risk(
+            const RiskAlert(
+              id: 'spider_mites_thrips',
+              level: 'high',
+              nameEn: 'Spider mites and thrips',
+              nameTa: 'சிலந்திப் பேன் மற்றும் இலைப்பேன் தாக்குதல்',
+              adviceTa: 'இலையின் அடியில் வேப்ப எண்ணெய் கரைசல் தெளிக்கவும்.',
+              inspectOnly: true,
+            ),
+          ),
+          jarvis: Jarvis(backend: null, snapshot: snap),
+          voice: FakeVoice(),
+          pump: FakePump(),
+          pumpResults: const Stream.empty(),
+        ),
+      );
       expect(t.takeException(), isNull);
       await t.tap(find.text('ஏற்க'));
       for (var i = 0; i < 6; i++) {

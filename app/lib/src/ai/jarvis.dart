@@ -29,8 +29,12 @@ class Jarvis {
   /// Start a call: Jarvis already said [said] about [why], so follow-ups
   /// like "how do I fix it?" refer to it.
   void seedCall(String why, String said) {
-    history.add(Msg.user('(Jarvis phoned the owner because: $why. Continue this voice call. '
-        'Keep answers short for speech.)'));
+    history.add(
+      Msg.user(
+        '(Jarvis phoned the owner because: $why. Continue this voice call. '
+        'Keep answers short for speech.)',
+      ),
+    );
     history.add(Msg.model(said, const []));
     _facts.add(said);
   }
@@ -69,17 +73,20 @@ class Jarvis {
         if ((bad.isNotEmpty || words) && !corrected) {
           corrected = true;
           history.add(Msg.model(text, const []));
-          history.add(Msg.user(bad.isNotEmpty
-              ? 'Check: your answer used numbers that are not in the tool results: '
-                  '${bad.join(', ')}. Answer again using only numbers from tool results.'
-              : 'Check: write every number as digits (like 33), not as words. Answer again.'));
+          history.add(
+            Msg.user(
+              bad.isNotEmpty
+                  ? 'Check: your answer used numbers that are not in the tool results: '
+                        '${bad.join(', ')}. Answer again using only numbers from tool results.'
+                  : 'Check: write every number as digits (like 33), not as words. Answer again.',
+            ),
+          );
           continue;
         }
         if (bad.isNotEmpty || words) break; // still unverifiable -> offline
         history.add(Msg.model(text, const []));
         _trim();
-        return JarvisReply(text,
-            online: true, pumpSeconds: tools.sideEffect?.pumpSeconds, tools: used);
+        return JarvisReply(text, online: true, pumpSeconds: tools.sideEffect?.pumpSeconds, tools: used);
       }
     } catch (_) {
       // fall through to offline

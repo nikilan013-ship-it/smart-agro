@@ -17,11 +17,7 @@ class FixtureRepo implements SensorRepo {
   final asked = <int>[];
 
   late final List<Reading> _rows = switch (fixture) {
-    Fixture.demo => _day(
-      now,
-      temp: (i) => 27 + (i % 60) / 10,
-      wet: (_) => false,
-    ),
+    Fixture.demo => _day(now, temp: (i) => 27 + (i % 60) / 10, wet: (_) => false),
     // Heatwave + humid nights + rain spells over 72 h, and a 6 h gap (power cut).
     Fixture.worst => [
       for (var m = 72 * 60; m > 0; m--)
@@ -35,15 +31,7 @@ class FixtureRepo implements SensorRepo {
           ),
     ],
     Fixture.empty => const [],
-    Fixture.one => [
-      Reading(
-        t: now - 120,
-        tempC: 29.4,
-        humidityPct: 71,
-        soilPct: 48,
-        raining: false,
-      ),
-    ],
+    Fixture.one => [Reading(t: now - 120, tempC: 29.4, humidityPct: 71, soilPct: 48, raining: false)],
     // 7 days at one reading per minute (10 080 rows): the real upper bound.
     Fixture.week => [
       for (var m = 7 * 1440; m > 0; m--)
@@ -57,20 +45,17 @@ class FixtureRepo implements SensorRepo {
     ],
   };
 
-  static List<Reading> _day(
-    int now, {
-    required double Function(int) temp,
-    required bool Function(int) wet,
-  }) => [
-    for (var i = 0; i < 72 * 60; i += 5)
-      Reading(
-        t: now - 72 * 3600 + i * 60,
-        tempC: temp(i),
-        humidityPct: 60 + (i % 240) / 12, // natural drift, not a stuck sensor
-        soilPct: 52,
-        raining: wet(i),
-      ),
-  ];
+  static List<Reading> _day(int now, {required double Function(int) temp, required bool Function(int) wet}) =>
+      [
+        for (var i = 0; i < 72 * 60; i += 5)
+          Reading(
+            t: now - 72 * 3600 + i * 60,
+            tempC: temp(i),
+            humidityPct: 60 + (i % 240) / 12, // natural drift, not a stuck sensor
+            soilPct: 52,
+            raining: wet(i),
+          ),
+      ];
 
   Reading? get latestReading => switch (fixture) {
     Fixture.demo => Reading(

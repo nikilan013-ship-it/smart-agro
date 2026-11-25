@@ -49,15 +49,9 @@ class JarvisTools {
       case 'get_history':
         return history('${args['metric'] ?? ''}', args['hours']);
       case 'get_market_advice':
-        return {
-          'available': false,
-          'reason': 'Market prices are not connected yet in this app version.',
-        };
+        return {'available': false, 'reason': 'Market prices are not connected yet in this app version.'};
       case 'get_forecast':
-        return {
-          'available': false,
-          'reason': 'Weather forecast is not connected yet in this app version.',
-        };
+        return {'available': false, 'reason': 'Weather forecast is not connected yet in this app version.'};
       case 'start_pump':
         return startPump(args['seconds']);
       default:
@@ -80,11 +74,8 @@ class JarvisTools {
     final wet = (engine['soil_wet_pct'] as num).toDouble();
     final soil = r.soilPct;
     Map<String, Object?>? day(Metric m) {
-      final s = summarize(data.history, m,
-          fromSec: data.now - 86400, toSec: data.now + 1);
-      return s == null
-          ? null
-          : {'min': _r1(s.min), 'avg': _r1(s.avg), 'max': _r1(s.max)};
+      final s = summarize(data.history, m, fromSec: data.now - 86400, toSec: data.now + 1);
+      return s == null ? null : {'min': _r1(s.min), 'avg': _r1(s.avg), 'max': _r1(s.max)};
     }
 
     return {
@@ -113,8 +104,7 @@ class JarvisTools {
       'last_24h_temperature_c': day(Metric.temp),
       'last_24h_air_humidity_pct': day(Metric.humidity),
       'last_24h_soil_moisture_pct': day(Metric.soil),
-      'last_24h_rain_hours': _r1(
-          rainHours(data.history, fromSec: data.now - 86400, toSec: data.now + 1)),
+      'last_24h_rain_hours': _r1(rainHours(data.history, fromSec: data.now - 86400, toSec: data.now + 1)),
       'missing_sensors': [
         if (r.tempC == null) 'temperature',
         if (r.humidityPct == null) 'humidity',
@@ -148,8 +138,22 @@ class JarvisTools {
 
   // Symptom words (Tamil + English) -> rule ids. Matching is by substring.
   static const _symptoms = <String, List<String>>{
-    'yellow': ['downy_mildew', 'overwatering', 'root_rot', 'sap_suckers', 'spider_mites_thrips', 'fusarium_wilt'],
-    'மஞ்சள்': ['downy_mildew', 'overwatering', 'root_rot', 'sap_suckers', 'spider_mites_thrips', 'fusarium_wilt'],
+    'yellow': [
+      'downy_mildew',
+      'overwatering',
+      'root_rot',
+      'sap_suckers',
+      'spider_mites_thrips',
+      'fusarium_wilt',
+    ],
+    'மஞ்சள்': [
+      'downy_mildew',
+      'overwatering',
+      'root_rot',
+      'sap_suckers',
+      'spider_mites_thrips',
+      'fusarium_wilt',
+    ],
     'spot': ['leaf_spot', 'downy_mildew'],
     'புள்ளி': ['leaf_spot', 'downy_mildew'],
     'white': ['powdery_mildew'],
@@ -185,8 +189,11 @@ class JarvisTools {
 
     if (q.isNotEmpty) {
       for (final r in rules) {
-        final names = [r['id'], r['name_en'], r['name_ta']]
-            .map((e) => '$e'.toLowerCase().replaceAll('_', ' '));
+        final names = [
+          r['id'],
+          r['name_en'],
+          r['name_ta'],
+        ].map((e) => '$e'.toLowerCase().replaceAll('_', ' '));
         if (names.any((n) => n.contains(q) || q.contains(n))) add(r['id'] as String);
       }
       // Tamil words change their ending in a sentence (மஞ்சள் -> மஞ்சளாக),
@@ -247,7 +254,12 @@ class JarvisTools {
     ];
     final s = summarize(rows, m, fromSec: from, toSec: data.now + 1);
     if (s == null) {
-      return {'metric': metric, 'hours': hours, 'available': false, 'reason': 'No readings in this time range.'};
+      return {
+        'metric': metric,
+        'hours': hours,
+        'available': false,
+        'reason': 'No readings in this time range.',
+      };
     }
     final first = m.of(rows.first)!, last = m.of(rows.last)!;
     final diff = last - first;

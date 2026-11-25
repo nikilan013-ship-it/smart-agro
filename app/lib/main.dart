@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
@@ -45,28 +45,26 @@ Future<void> main() async {
   final assets = Assets(
     await rootBundle.loadString('assets/disease_rules.json'),
     await rootBundle.loadString('assets/jarvis_prompt.md'),
-    jsonDecode(await rootBundle.loadString('assets/jarvis_tools.json'))
-        as Map<String, dynamic>,
+    jsonDecode(await rootBundle.loadString('assets/jarvis_tools.json')) as Map<String, dynamic>,
   );
   if (!kReleaseMode && fixtureName.isNotEmpty) {
     final f = Fixture.values.where((x) => x.name == fixtureName);
-    runApp(
-      FixtureApp(
-        risk: RiskService(assets.rules),
-        initial: f.isEmpty ? Fixture.demo : f.first,
-      ),
-    );
+    runApp(FixtureApp(risk: RiskService(assets.rules), initial: f.isEmpty ? Fixture.demo : f.first));
     return;
   }
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // AI Logic enforces App Check. The exhibition APK is side-loaded (no Play
   // Store), so it uses the debug provider with the token the owner registered.
-  try {
-    await FirebaseAppCheck.instance.activate(
-      providerAndroid: const AndroidDebugProvider(debugToken: appCheckDebugToken),
-    );
-  } catch (_) {
-    // App still works; Jarvis falls back to offline answers.
+  // Web (Chrome emergency view): no App Check — a debug token must never be
+  // put in a public web page. There Jarvis may fall back to offline answers.
+  if (!kIsWeb) {
+    try {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: const AndroidDebugProvider(debugToken: appCheckDebugToken),
+      );
+    } catch (_) {
+      // App still works; Jarvis falls back to offline answers.
+    }
   }
   runApp(SmartAgroApp(assets: assets));
 }
@@ -112,10 +110,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
     _uid = uid;
     final repo = FirebaseSensorRepo(deviceId);
     final hub = PlantHub(repo: repo, risk: _risk, rulesJson: widget.assets.rules);
-    final backend = FirebaseLlmBackend(
-      systemPrompt: widget.assets.prompt,
-      toolsJson: widget.assets.tools,
-    );
+    final backend = FirebaseLlmBackend(systemPrompt: widget.assets.prompt, toolsJson: widget.assets.tools);
     _repo = repo;
     _backend = backend;
     // App start: quietly connect to the first Gemini model that answers,
@@ -144,13 +139,20 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
       locale: Locale(_tamil ? 'ta' : 'en'),
       supportedLocales: const [Locale('ta'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Chrome / wide screens: keep the phone layout, centred (emergency web view).
+      builder: (context, child) => MediaQuery.sizeOf(context).width <= 640
+          ? child!
+          : ColoredBox(
+              color: const Color(0xFF1B211D),
+              child: Center(
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 520), child: child),
+              ),
+            ),
       home: StreamBuilder<User?>(
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (context, snap) {
           if (snap.connectionState == ConnectionState.waiting) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
+            return const Scaffold(body: Center(child: CircularProgressIndicator()));
           }
           if (snap.data == null) return const LoginScreen();
           _ensure(snap.data!.uid);

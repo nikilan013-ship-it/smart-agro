@@ -15,15 +15,19 @@ import 'sensor_repo.dart';
 /// questions don't re-download 7 days of readings every time (Spark budget).
 class PlantHub {
   PlantHub({required this.repo, required this.risk, required this.rulesJson, int Function()? clock})
-      : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch ~/ 1000) {
-    _subs.add(repo.latest().listen((r) {
-      latest = r;
-      _latestCtrl.add(r);
-    }, onError: (_) {}));
-    _subs.add(repo.pumpResult().listen((p) {
-      pumpResult = p;
-      _pumpCtrl.add(p);
-    }, onError: (_) {}));
+    : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch ~/ 1000) {
+    _subs.add(
+      repo.latest().listen((r) {
+        latest = r;
+        _latestCtrl.add(r);
+      }, onError: (_) {}),
+    );
+    _subs.add(
+      repo.pumpResult().listen((p) {
+        pumpResult = p;
+        _pumpCtrl.add(p);
+      }, onError: (_) {}),
+    );
   }
 
   final SensorRepo repo;
@@ -71,7 +75,10 @@ class PlantHub {
       // Rules look at the last 72 h only (same as the dashboard).
       alerts: h.isEmpty && latest == null
           ? const []
-          : risk.assess([for (final r in h) if (r.t == null || r.t! >= n - 72 * 3600) r], n),
+          : risk.assess([
+              for (final r in h)
+                if (r.t == null || r.t! >= n - 72 * 3600) r,
+            ], n),
       rulesDoc: rulesDoc,
       pumpResult: pumpResult,
     );

@@ -20,8 +20,10 @@ class DashboardScreen extends StatefulWidget {
     required this.repo,
     required this.risk,
     this.clock = _nowSec,
+    this.pumpControl,
   });
 
+  final Widget? pumpControl; // manual pump card (owner request)
   final SensorRepo repo;
   final RiskService risk;
   final int Function() clock;
@@ -55,12 +57,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onError: _onError,
       ),
     );
-    _subs.add(
-      widget.repo.pumpResult().listen(
-        (p) => setState(() => _pump = p),
-        onError: (_) {},
-      ),
-    );
+    _subs.add(widget.repo.pumpResult().listen((p) => setState(() => _pump = p), onError: (_) {}));
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {
       setState(() {
         _now = widget.clock();
@@ -98,11 +95,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   /// anything (a brand-new board is "waiting", not a "sensor problem").
   void _assess() {
     final h = _h72;
-    _alerts = h == null
-        ? null
-        : (h.isEmpty && _latest == null
-              ? const []
-              : widget.risk.assess(h, _now));
+    _alerts = h == null ? null : (h.isEmpty && _latest == null ? const [] : widget.risk.assess(h, _now));
   }
 
   @override
@@ -128,6 +121,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         metric: _metric,
         week: _week,
         error: _error,
+        pumpControl: widget.pumpControl,
         onMetric: (m) => setState(() => _metric = m),
         onWeek: (w) {
           setState(() => _week = w);
@@ -151,6 +145,7 @@ class DashboardView extends StatelessWidget {
     required this.week,
     required this.error,
     required this.onMetric,
+    this.pumpControl,
     required this.onWeek,
   });
 
@@ -164,6 +159,7 @@ class DashboardView extends StatelessWidget {
   final String? error; // 'notMember' | 'loadFailed'
   final ValueChanged<Metric> onMetric;
   final ValueChanged<bool> onWeek;
+  final Widget? pumpControl;
 
   static String num1(double? v) => v == null ? '--' : v.toStringAsFixed(1);
 
@@ -194,6 +190,7 @@ class DashboardView extends StatelessWidget {
             stale: latest != null && freshness(latest, now) == Freshness.stale,
           ),
         ),
+        if (pumpControl != null) ...[const SizedBox(height: 12), Padding(padding: pad, child: pumpControl)],
         const SizedBox(height: 28),
         Padding(padding: pad, child: _SectionTitle(s.risks)),
         Padding(
@@ -224,11 +221,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w600),
-    ),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
   );
 }
 
@@ -248,10 +241,7 @@ class _Band extends StatelessWidget {
     final (String status, IconData icon) = switch (r) {
       null => (s.waiting, Icons.hourglass_top_outlined),
       _ => switch (freshness(r, now)) {
-        Freshness.fresh => (
-          s.live(((now - r.t!) / 60).floor()),
-          Icons.sensors_outlined,
-        ),
+        Freshness.fresh => (s.live(((now - r.t!) / 60).floor()), Icons.sensors_outlined),
         Freshness.stale => (s.stale(now - r.t!), Icons.sensors_off_outlined),
         Freshness.unknown => (s.unknownTime, Icons.schedule_outlined),
       },
@@ -287,12 +277,7 @@ class _Band extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 headline,
-                style: TextStyle(
-                  color: c.bandInk,
-                  fontSize: 26,
-                  height: 1.25,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: c.bandInk, fontSize: 26, height: 1.25, fontWeight: FontWeight.w600),
               ),
               // No reading yet: the headline already says "waiting".
               if (r != null) ...[
@@ -305,9 +290,7 @@ class _Band extends StatelessWidget {
                       child: Text(
                         status,
                         style: TextStyle(
-                          color: stale
-                              ? alarm
-                              : c.bandInk.withValues(alpha: 0.9),
+                          color: stale ? alarm : c.bandInk.withValues(alpha: 0.9),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -326,11 +309,7 @@ class _Band extends StatelessWidget {
 /// Instrument panel: four readings in one surface, divided by hairlines,
 /// with the pump as the bottom row.
 class _Panel extends StatelessWidget {
-  const _Panel({
-    required this.latest,
-    required this.pumpResult,
-    required this.stale,
-  });
+  const _Panel({required this.latest, required this.pumpResult, required this.stale});
   final Reading? latest;
   final String? pumpResult;
 
@@ -353,21 +332,9 @@ class _Panel extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Reading(
-              Icons.thermostat_outlined,
-              s.temperature,
-              num1(r?.tempC),
-              '°C',
-              c.temp,
-            ),
+            _Reading(Icons.thermostat_outlined, s.temperature, num1(r?.tempC), '°C', c.temp),
             v,
-            _Reading(
-              Icons.water_drop_outlined,
-              s.humidity,
-              num1(r?.humidityPct),
-              '%',
-              c.humidity,
-            ),
+            _Reading(Icons.water_drop_outlined, s.humidity, num1(r?.humidityPct), '%', c.humidity),
           ],
         ),
       ),
@@ -376,20 +343,12 @@ class _Panel extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Reading(
-              Icons.grass_outlined,
-              s.soil,
-              num1(r?.soilPct),
-              '%',
-              c.soil,
-            ),
+            _Reading(Icons.grass_outlined, s.soil, num1(r?.soilPct), '%', c.soil),
             v,
             _Reading(
               Icons.umbrella_outlined,
               s.rain,
-              r?.raining == null
-                  ? '--'
-                  : (r!.raining! ? s.raining : s.notRaining),
+              r?.raining == null ? '--' : (r!.raining! ? s.raining : s.notRaining),
               '',
               c.rain,
               word: true,
@@ -409,10 +368,7 @@ class _Panel extends StatelessWidget {
                   Icon(Icons.history_outlined, size: 16, color: c.warn),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      s.lastKnown,
-                      style: TextStyle(color: c.warn, fontSize: 13),
-                    ),
+                    child: Text(s.lastKnown, style: TextStyle(color: c.warn, fontSize: 13)),
                   ),
                 ],
               ),
@@ -432,10 +388,7 @@ class _Panel extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        s.pump,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
+                      Text(s.pump, style: const TextStyle(fontWeight: FontWeight.w600)),
                       if (pumpResult != null)
                         Text(
                           s.lastPump(s.pumpResultText(pumpResult!)),
@@ -450,10 +403,7 @@ class _Panel extends StatelessWidget {
                 Flexible(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: _Chip(
-                      text: pumpOn == null ? '--' : (pumpOn ? s.on : s.off),
-                      color: pumpColor,
-                    ),
+                    child: _Chip(text: pumpOn == null ? '--' : (pumpOn ? s.on : s.off), color: pumpColor),
                   ),
                 ),
               ],
@@ -466,14 +416,7 @@ class _Panel extends StatelessWidget {
 }
 
 class _Reading extends StatelessWidget {
-  const _Reading(
-    this.icon,
-    this.label,
-    this.value,
-    this.unit,
-    this.color, {
-    this.word = false,
-  });
+  const _Reading(this.icon, this.label, this.value, this.unit, this.color, {this.word = false});
   final IconData icon;
   final String label;
   final String value;
@@ -528,10 +471,7 @@ class _Reading extends StatelessWidget {
                     ),
                     if (unit.isNotEmpty && value != '--') ...[
                       const SizedBox(width: 4),
-                      Text(
-                        unit,
-                        style: TextStyle(color: c.muted, fontSize: 16),
-                      ),
+                      Text(unit, style: TextStyle(color: c.muted, fontSize: 16)),
                     ],
                   ],
                 ),
@@ -585,9 +525,7 @@ class _Risks extends StatelessWidget {
           Row(
             children: [
               Icon(
-                noData
-                    ? Icons.hourglass_top_outlined
-                    : Icons.check_circle_outline,
+                noData ? Icons.hourglass_top_outlined : Icons.check_circle_outline,
                 color: noData ? c.muted : c.good,
               ),
               const SizedBox(width: 8),
@@ -601,10 +539,7 @@ class _Risks extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final a in list) ...[
-          _RiskCard(alert: a),
-          const SizedBox(height: 8),
-        ],
+        for (final a in list) ...[_RiskCard(alert: a), const SizedBox(height: 8)],
         note,
       ],
     );
@@ -647,10 +582,7 @@ class _RiskCard extends StatelessWidget {
                       children: [
                         Text(
                           s.ta ? a.nameTa : a.nameEn,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                         ),
                         _Chip(text: s.level(a.level), color: color),
                       ],
@@ -666,10 +598,7 @@ class _RiskCard extends StatelessWidget {
                           Icon(Icons.search_outlined, size: 16, color: c.muted),
                           const SizedBox(width: 4),
                           Expanded(
-                            child: Text(
-                              s.inspect,
-                              style: TextStyle(color: c.muted),
-                            ),
+                            child: Text(s.inspect, style: TextStyle(color: c.muted)),
                           ),
                         ],
                       ),
@@ -707,9 +636,7 @@ class _HistoryCard extends StatelessWidget {
     final c = AgroColors.of(context);
     final from = now - (week ? 7 * 86400 : 86400);
     final h = history;
-    final sum = h == null
-        ? null
-        : summarize(h, metric, fromSec: from, toSec: now);
+    final sum = h == null ? null : summarize(h, metric, fromSec: from, toSec: now);
     final unit = metric == Metric.temp ? ' °C' : ' %';
     String f(double v) => '${v.toStringAsFixed(1)}$unit';
     return Card(
@@ -758,12 +685,7 @@ class _HistoryCard extends StatelessWidget {
                 ),
               )
             else ...[
-              HistoryChart(
-                readings: h,
-                metric: metric,
-                fromSec: from,
-                toSec: now,
-              ),
+              HistoryChart(readings: h, metric: metric, fromSec: from, toSec: now),
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -774,9 +696,7 @@ class _HistoryCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                s.rainHours(
-                  rainHours(h, fromSec: from, toSec: now).toStringAsFixed(1),
-                ),
+                s.rainHours(rainHours(h, fromSec: from, toSec: now).toStringAsFixed(1)),
                 style: TextStyle(color: c.muted),
               ),
             ],
@@ -796,10 +716,7 @@ class _MiniStat extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(color: AgroColors.of(context).muted, fontSize: 12),
-        ),
+        Text(label, style: TextStyle(color: AgroColors.of(context).muted, fontSize: 12)),
         const SizedBox(height: 4),
         Text(
           value,
