@@ -26,6 +26,15 @@ class Jarvis {
   final List<Msg> history = [];
   final List<Object?> _facts = []; // tool results + user words (number guard)
 
+  /// Start a call: Jarvis already said [said] about [why], so follow-ups
+  /// like "how do I fix it?" refer to it.
+  void seedCall(String why, String said) {
+    history.add(Msg.user('(Jarvis phoned the owner because: $why. Continue this voice call. '
+        'Keep answers short for speech.)'));
+    history.add(Msg.model(said, const []));
+    _facts.add(said);
+  }
+
   Future<JarvisReply> ask(String question) async {
     final tools = JarvisTools(await snapshot());
     final b = backend;

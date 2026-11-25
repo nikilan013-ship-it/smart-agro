@@ -81,7 +81,11 @@ def run_tool(world, rules, name, args):
         return disease_info(rules, str(args.get("query", "")))
     if name == "get_history":
         h = world.get("history", {}).get(args.get("metric", ""))
-        return h or {"available": False, "reason": "No readings in this time range."}
+        if not h:
+            return {"available": False, "reason": "No readings in this time range."}
+        h = dict(h)
+        h["hours"] = max(1, min(168, int(args.get("hours", 24))))  # like the app (summary is the fixed world)
+        return h
     if name in ("get_market_advice", "get_forecast"):
         return {"available": False, "reason": "Not connected yet in this app version."}
     if name == "start_pump":
@@ -123,7 +127,8 @@ def collect(v, out):
     elif isinstance(v, str):
         out += nums(v)
     elif isinstance(v, dict):
-        for x in v.values():
+        for k, x in v.items():
+            out += [float(d) for d in re.findall(r"\d+", str(k))]  # same as the app: last_24h_ -> 24
             collect(x, out)
     elif isinstance(v, list):
         for x in v:
@@ -134,9 +139,13 @@ def main():
     k = key()
     prompt = (J / "system_prompt.md").read_text(encoding="utf-8")
     tools_doc = json.loads((J / "tools.json").read_text(encoding="utf-8"))
-    qa = json.loads((J / "qa_set.json").read_text(encoding="utf-8"))
+    args = sys.argv[1:]
+    qa_file = "qa_set.json"
+    if args[:1] == ["--set"]:
+        qa_file, args = args[1], args[2:]
+    qa = json.loads((J / qa_file).read_text(encoding="utf-8"))
     rules = json.loads((ROOT / "shared" / "disease_rules.json").read_text(encoding="utf-8"))
-    only = sys.argv[1:]
+    only = args
     fails = 0
     for case in qa["cases"]:
         if only and case["id"] not in only:

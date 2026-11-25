@@ -16,7 +16,10 @@ import 'sensor_repo.dart';
 class PlantHub {
   PlantHub({required this.repo, required this.risk, required this.rulesJson, int Function()? clock})
       : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch ~/ 1000) {
-    _subs.add(repo.latest().listen((r) => latest = r, onError: (_) {}));
+    _subs.add(repo.latest().listen((r) {
+      latest = r;
+      _latestCtrl.add(r);
+    }, onError: (_) {}));
     _subs.add(repo.pumpResult().listen((p) {
       pumpResult = p;
       _pumpCtrl.add(p);
@@ -35,6 +38,10 @@ class PlantHub {
   int _historyAt = 0;
   final _subs = <StreamSubscription<Object?>>[];
   final _pumpCtrl = StreamController<String?>.broadcast();
+  final _latestCtrl = StreamController<Reading?>.broadcast();
+
+  /// Every new live reading (the call watcher listens).
+  Stream<Reading?> get latestStream => _latestCtrl.stream;
 
   /// Fires whenever the board writes a new pump result.
   Stream<String?> get pumpResults => _pumpCtrl.stream;
@@ -75,6 +82,7 @@ class PlantHub {
       s.cancel();
     }
     _pumpCtrl.close();
+    _latestCtrl.close();
   }
 }
 

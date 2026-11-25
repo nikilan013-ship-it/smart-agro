@@ -152,6 +152,13 @@ void main() {
       ];
       expect(unsupportedNumbers('வெப்பநிலை சுமார் 33 டிகிரி, மண் 22 சதவீதம்.', facts), isEmpty);
       expect(unsupportedNumbers('விலை கிலோவுக்கு 120 ரூபாய்.', facts), [120]);
+      // "last 24 hours" comes from the field name last_24h_* (real 200-question run finding)
+      expect(unsupportedNumbers('In the last 24 hours the maximum was 36 degrees.', [
+        {'last_24h_temperature_c': {'max': 35.8}}
+      ]), isEmpty);
+      expect(unsupportedNumbers('It was 55 degrees.', [
+        {'last_24h_temperature_c': {'max': 35.8}}
+      ]), [55]);
       expect(unsupportedNumbers('2 அபாயங்கள் உள்ளன.', facts), isEmpty); // small count
     });
   });

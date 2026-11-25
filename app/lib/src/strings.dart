@@ -239,6 +239,26 @@ class S {
   // Quick report (P4b)
   String get reportButton => _('AI அறிக்கை', 'AI report');
   String get reportTitle => _('செடியின் AI அறிக்கை', 'AI plant report');
+  // Jarvis call screen (needs native Tamil review)
+  String get jarvisName => _('ஜார்விஸ்', 'Jarvis');
+  String get callIncoming => _('அழைக்கிறது…', 'Calling…');
+  String get callConnecting => _('இணைக்கிறது…', 'Connecting…');
+  String get callFromJarvis => _('ஜார்விஸ் அழைப்பு · உங்கள் துளசி பற்றி', 'Jarvis call · about your tulsi');
+  String get callOutgoing => _('ஜார்விஸுடன் பேசுகிறீர்கள்', 'You are talking to Jarvis');
+  String get callRingSay => _('ஜார்விஸ் அழைக்கிறது', 'Jarvis is calling');
+  String get callRingUrgent => _('அவசரம்: ஜார்விஸ் அழைக்கிறது', 'Urgent: Jarvis is calling');
+  String get callUrgent => _('அவசர அழைப்பு · உங்கள் துளசி', 'Urgent call · your tulsi');
+  String get callWeekly => _('வார அறிக்கை அழைப்பு', 'Weekly report call');
+  String get callAccept => _('ஏற்க', 'Answer');
+  String get callDecline => _('நிராகரி', 'Decline');
+  String get callEnd => _('முடி', 'End');
+  String get callTalk => _('பேசு', 'Talk');
+  String get callTapToTalk => _('பேச மைக்கைத் தட்டவும்', 'Tap the mic to talk');
+  String get callEnded => _('அழைப்பு முடிந்தது', 'Call ended');
+  String get callJarvis => _('ஜார்விஸை அழை', 'Call Jarvis');
+  String get callTest => _('சோதனை: ஜார்விஸ் அழைப்பு', 'Test: Jarvis calls me');
+  String get callTestNote => _('கண்காட்சி டெமோவுக்கு', 'For the exhibition demo');
+  String get callMissed => _('ஜார்விஸ் அழைப்பைத் தவறவிட்டீர்கள்', 'You missed a call from Jarvis');
   String get weeklyTitle => _('இந்த வார சுருக்கம்', "This week's summary");
   String get weeklyButton => _('இந்த வார சுருக்கம்', "This week's summary");
 

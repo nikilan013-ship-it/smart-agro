@@ -12,8 +12,12 @@ void _collect(Object? v, List<double> out) {
   } else if (v is String) {
     out.addAll(numbersIn(v));
   } else if (v is Map) {
-    for (final x in v.values) {
-      _collect(x, out);
+    for (final e in v.entries) {
+      // Numbers inside field names are facts too: "last_24h_..." -> 24.
+      for (final m in RegExp(r'\d+').allMatches('${e.key}')) {
+        out.add(double.parse(m.group(0)!));
+      }
+      _collect(e.value, out);
     }
   } else if (v is Iterable) {
     for (final x in v) {

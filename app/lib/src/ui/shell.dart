@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +7,8 @@ import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../strings.dart';
 import '../ai/ai_kit.dart';
+import '../ai/call_watcher.dart';
+import 'call_screen.dart';
 import 'camera_screen.dart';
 import 'community_screen.dart';
 import 'dashboard.dart';
@@ -191,8 +195,10 @@ class HomeShell extends StatefulWidget {
     required this.onLanguage,
     required this.onSignOut,
     this.ai,
+    this.watchCalls = true,
   });
 
+  final bool watchCalls; // tests turn the background watcher off
   final SensorRepo repo;
   final RiskService risk;
   final AiKit? ai; // null = Jarvis/Camera show "coming soon"
@@ -207,6 +213,71 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   final _visited = <int>{0}; // build a tab only when first opened (mic permission etc.)
+  CallWatcher? _watcher;
+  StreamSubscription<CallReason>? _callSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _watch();
+  }
+
+  @override
+  void didUpdateWidget(HomeShell old) {
+    super.didUpdateWidget(old);
+    if (old.ai != widget.ai) _watch();
+  }
+
+  @override
+  void dispose() {
+    _callSub?.cancel();
+    _watcher?.dispose();
+    super.dispose();
+  }
+
+  /// Proactive Jarvis: live data -> CallWatcher -> incoming call screen.
+  void _watch() {
+    _callSub?.cancel();
+    _watcher?.dispose();
+    _watcher = null;
+    final ai = widget.ai;
+    if (ai == null || !widget.watchCalls) return;
+    final w = CallWatcher(
+      latest: ai.hub.latestStream,
+      snapshot: ai.hub.snapshot,
+      now: () => ai.hub.now,
+      // 24-hour AI helper: Gemini looks at the last day every 6 h.
+      aiCheck: ai.online
+          ? () async {
+              final r = await ai.newJarvis().ask(aiCheckQuestion);
+              return parseAiCheck(r.text, online: r.online);
+            }
+          : null,
+    );
+    _watcher = w;
+    _callSub = w.calls.listen((r) => _call(r));
+  }
+
+  Future<void> _call(CallReason reason, {bool incoming = true}) async {
+    final ai = widget.ai;
+    if (ai == null || !mounted) return;
+    _watcher?.inCall = true;
+    final result = await Navigator.of(context).push<String>(MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => JarvisCallScreen(
+        reason: reason,
+        incoming: incoming,
+        jarvis: ai.newJarvis(),
+        voice: ai.voice,
+        pump: ai.pump,
+        pumpResults: ai.hub.pumpResults,
+      ),
+    ));
+    _watcher?.inCall = false;
+    if (mounted && result == 'missed') {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).callMissed)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -233,6 +304,10 @@ class _HomeShellState extends State<HomeShell> {
           : CameraScreen(finder: ai.finder, hub: ai.hub, voice: ai.voice),
       const MarketScreen(),
       _More(
+        onTestCall: ai == null ? null : () => _call(CallReason.test),
+        onWeeklyCall: ai == null
+            ? null
+            : () => _call(CallReason.weekly(weekKey(DateTime.now()))),
         tamil: widget.tamil,
         onLanguage: widget.onLanguage,
         onSignOut: widget.onSignOut,
@@ -243,6 +318,12 @@ class _HomeShellState extends State<HomeShell> {
       appBar: AppBar(
         title: Text(titles[_tab]),
         actions: [
+          if (_tab == 1 && ai != null)
+            TextButton.icon(
+              onPressed: () => _call(CallReason.manual, incoming: false),
+              icon: const Icon(Icons.call_outlined),
+              label: Text(s.callJarvis),
+            ),
           if (_tab == 0 && ai != null)
             TextButton.icon(
               onPressed: () => showQuickReport(context, ai.newJarvis, ai.voice),
@@ -329,10 +410,14 @@ class _Soon extends StatelessWidget {
 
 class _More extends StatelessWidget {
   const _More({
+    this.onTestCall,
+    this.onWeeklyCall,
     required this.tamil,
     required this.onLanguage,
     required this.onSignOut,
   });
+  final VoidCallback? onTestCall;
+  final VoidCallback? onWeeklyCall;
   final bool tamil;
   final ValueChanged<bool> onLanguage;
   final VoidCallback onSignOut;
@@ -354,6 +439,22 @@ class _More extends StatelessWidget {
             title: Text(s.diseases),
             subtitle: Text(s.comingSoon('P5')),
           ),
+          if (onTestCall != null)
+            ListTile(
+              leading: const Icon(Icons.call_outlined),
+              title: Text(s.callTest),
+              subtitle: Text(s.callTestNote),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onTestCall,
+            ),
+          if (onWeeklyCall != null)
+            ListTile(
+              leading: const Icon(Icons.date_range_outlined),
+              title: Text(s.callWeekly),
+              subtitle: Text(s.callTestNote),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onWeeklyCall,
+            ),
           ListTile(
             leading: const Icon(Icons.map_outlined),
             title: Text(s.community),
