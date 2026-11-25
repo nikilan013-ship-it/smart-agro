@@ -72,11 +72,11 @@ class _DotPainter extends CustomPainter {
   final double t;
 
   static const _palette = [
-    Color(0xFF3FA65B), // leaf
+    Color(0xFF5BD27A), // leaf (bright, for dark panels)
     Color(0xFFE0B23A), // turmeric
     Color(0xFFD9534F), // kumkum
     Color(0xFF4FA3D9), // sky
-    Color(0xFF3FA65B),
+    Color(0xFF5BD27A),
   ];
 
   Color _colorAt(double x) {
@@ -98,7 +98,7 @@ class _DotPainter extends CustomPainter {
       double h;
       switch (mode) {
         case WaveMode.idle:
-          h = 0.12;
+          h = 0.22;
         case WaveMode.listening:
           h = 0.35 + 0.3 * math.sin(x * 9 + phase * 2) * math.sin(x * 3.1 - phase);
         case WaveMode.thinking:
@@ -112,9 +112,9 @@ class _DotPainter extends CustomPainter {
       for (var ry = 0; ry < rows; ry++) {
         final fromBottom = ry / math.max(1, rows - 1); // 0 = bottom row
         if (fromBottom > h) continue;
-        final a = (1 - fromBottom / h) * (mode == WaveMode.idle ? 0.35 : 0.95);
+        final a = (1 - fromBottom / h) * (mode == WaveMode.idle ? 0.6 : 1.0);
         paint.color = color.withValues(alpha: a.clamp(0.0, 1.0));
-        canvas.drawCircle(Offset(cx * gap + gap / 2, size.height - ry * gap - gap / 2), 1.3, paint);
+        canvas.drawCircle(Offset(cx * gap + gap / 2, size.height - ry * gap - gap / 2), 1.6, paint);
       }
     }
   }

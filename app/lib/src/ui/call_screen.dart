@@ -250,9 +250,9 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
         if (!didPop) _end();
       },
       child: Scaffold(
-        backgroundColor: c.band,
+        backgroundColor: const Color(0xFF111513), // near-black (video 648): the colour wave stays visible
         bottomNavigationBar: DotWave(
-          height: 28,
+          height: 56,
           mode: switch (_state) {
             _Call.ringing || _Call.speaking => WaveMode.speaking,
             _Call.listening => WaveMode.listening,
@@ -261,7 +261,7 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
           },
         ),
         body: CustomPaint(
-          painter: KolamPainter(ink.withValues(alpha: 0.08)),
+          painter: KolamPainter(ink.withValues(alpha: 0.05)),
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
