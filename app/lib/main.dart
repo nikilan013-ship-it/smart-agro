@@ -12,6 +12,7 @@ import 'app_check_token.dart';
 // Generated, gitignored: scripts/app_firebase_config.py
 import 'firebase_options.dart';
 import 'src/ai/ai_kit.dart';
+import 'src/ai/alert_notifier.dart';
 import 'src/ai/call_schedule.dart';
 import 'src/ai/disease_finder.dart';
 import 'src/ai/jarvis.dart';
@@ -70,6 +71,7 @@ Future<void> main() async {
   }
   await CallSchedule.instance.load();
   await PlantChoice.instance.load();
+  if (!kIsWeb) await AlertNotifier.instance.init();
   runApp(SmartAgroApp(assets: assets));
 }
 

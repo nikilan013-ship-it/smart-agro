@@ -100,7 +100,7 @@ void main() {
       w.dispose();
     });
 
-    test('medium disease risk does not call', () async {
+    test('medium disease risk notifies, does not ring', () async {
       final w = watcher(
         StreamController<Reading?>(),
         alerts: const [
@@ -118,7 +118,7 @@ void main() {
       w.calls.listen(calls.add);
       await w.tick();
       await pumpEvents();
-      expect(calls, isEmpty);
+      expect(calls.single.asCall, isFalse); // a notification with its own sound, not a call
       w.dispose();
     });
   });

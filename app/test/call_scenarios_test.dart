@@ -304,12 +304,18 @@ void main() {
     expect(p, hasLength(200));
     expect(c, hasLength(200));
   });
-  group('PROS: Jarvis must call', () {
+  group('PROS: must reach the owner (call or alert)', () {
     for (final s in p) {
       test(s.name, () async {
         final calls = await run(s);
-        expect(calls, hasLength(1), reason: 'exactly one call');
+        expect(calls, hasLength(1), reason: 'exactly one alert');
         expect(calls.single.key, startsWith(s.expectKey!));
+        // > 60 % rings as a call; rain-only sensor and a single stuck sensor
+        // (medium sensor_fault) are 50 %: a notification with its own sound.
+        final small =
+            s.name.contains('s=false rain=true') && s.name.contains('a=false') ||
+            s.name.startsWith('sensor_fault medium');
+        expect(calls.single.asCall, !small, reason: 'importance ${calls.single.importance}');
         expect(calls.single.messageTa, startsWith('வணக்கம், நான் மூலிகை நண்பன்'));
         if (s.expectKey != 'weekly:') {
           expect(calls.single.urgent, isTrue, reason: 'serious = quick urgent call');
@@ -318,10 +324,12 @@ void main() {
       });
     }
   });
-  group('CONS: Jarvis must stay quiet', () {
+  group('CONS: must never ring as a call', () {
     for (final s in c) {
       test(s.name, () async {
-        expect(await run(s), isEmpty);
+        // never rings as a call (a medium risk may notify quietly)
+        expect((await run(s)).where((r) => r.asCall), isEmpty);
+        if (s.name.startsWith('medium ')) expect(await run(s), hasLength(1), reason: 'medium risk notifies');
       });
     }
   });

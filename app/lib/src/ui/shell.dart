@@ -8,6 +8,7 @@ import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../strings.dart';
 import '../ai/ai_kit.dart';
+import '../ai/alert_notifier.dart';
 import '../ai/call_schedule.dart';
 import '../ai/call_watcher.dart';
 import 'call_screen.dart';
@@ -246,7 +247,19 @@ class _HomeShellState extends State<HomeShell> {
           : null,
     );
     _watcher = w;
-    _callSub = w.calls.listen((r) => _call(r));
+    // Important (> 60 %) rings like a call; smaller things notify with a sound.
+    _callSub = w.calls.listen((r) => r.asCall ? _call(r) : _notify(r));
+  }
+
+  void _notify(CallReason r) {
+    if (!mounted) return;
+    final s = S.of(context);
+    final title = s.ta ? r.titleTa : r.titleEn;
+    final body = s.ta ? r.messageTa : r.messageEn;
+    AlertNotifier.instance.show(title, body);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('$title · ${s.alertSmall}'), duration: const Duration(seconds: 6)));
   }
 
   Future<void> _call(CallReason reason, {bool incoming = true}) async {

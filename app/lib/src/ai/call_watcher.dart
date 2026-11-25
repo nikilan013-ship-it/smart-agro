@@ -19,7 +19,14 @@ class CallReason {
     this.urgent = false,
     this.askTa,
     this.askEn,
+    this.importance = 1.0,
   });
+
+  /// How important this is, 0..1. Above [callAbove] (60 %) the phone rings
+  /// like a call; otherwise an alert notification with its own sound.
+  final double importance;
+  static const callAbove = 0.6;
+  bool get asCall => importance > callAbove;
   final String key; // same key is not called again within the cooldown
   final String titleTa;
   final String titleEn;
@@ -72,6 +79,15 @@ class CallReason {
   static CallReason sensor(List<String> missingTa, List<String> missingEn) => CallReason(
     key: 'sensor:${missingEn.join(',')}',
     urgent: true,
+    // 2+ sensors 90 %, soil (watering depends on it) 80 %, temp/humidity 70 %,
+    // rain alone 50 % (wetness unclear: notify, do not ring).
+    importance: missingEn.length >= 2
+        ? 0.9
+        : missingEn.first.startsWith('soil')
+        ? 0.8
+        : missingEn.first.startsWith('rain')
+        ? 0.5
+        : 0.7,
     titleTa: 'சென்சார் கோளாறு',
     titleEn: 'Sensor problem',
     messageTa:
@@ -87,6 +103,7 @@ class CallReason {
   static CallReason silent(int minutes) => CallReason(
     key: 'board:silent',
     urgent: true,
+    importance: 0.8,
     titleTa: 'பலகை தகவல் அனுப்பவில்லை',
     titleEn: 'Board is silent',
     messageTa:
@@ -101,6 +118,7 @@ class CallReason {
       ? CallReason(
           key: 'risk:sensor_fault',
           urgent: true,
+          importance: a.level == 'high' ? 0.9 : 0.5,
           titleTa: a.nameTa,
           titleEn: a.nameEn,
           messageTa: 'வணக்கம், நான் மூலிகை நண்பன். ${a.adviceTa} கேள்வி இருந்தால் கேளுங்கள்.',
@@ -111,13 +129,14 @@ class CallReason {
       : CallReason(
           key: 'risk:${a.id}',
           urgent: true,
+          importance: a.level == 'high' ? 0.85 : 0.5,
           titleTa: a.nameTa,
           titleEn: a.nameEn,
           messageTa:
-              'வணக்கம், நான் மூலிகை நண்பன். உங்கள் துளசிக்கு ${a.nameTa} அபாயம் அதிகமாக உள்ளது. '
+              'வணக்கம், நான் மூலிகை நண்பன். உங்கள் துளசிக்கு ${a.nameTa} அபாயம் ${a.level == 'high' ? 'அதிகமாக' : 'நடுத்தரமாக'} உள்ளது. '
               '${a.adviceTa} இது ஒரு அபாய எச்சரிக்கை மட்டுமே. கேள்வி இருந்தால் கேளுங்கள்.',
           messageEn:
-              'Hello, I am Mooligai Nanban. Your tulsi has a high risk of ${a.nameEn}. '
+              'Hello, I am Mooligai Nanban. Your tulsi has a ${a.level == 'high' ? 'high' : 'medium'} risk of ${a.nameEn}. '
               'This is a risk alert, not a diagnosis. Ask me what to do.',
         );
 
@@ -137,6 +156,7 @@ class CallReason {
   static CallReason ai(String text, String day) => CallReason(
     key: 'ai:$day',
     urgent: true,
+    importance: 0.7,
     titleTa: 'மூலிகை நண்பன் கண்டறிந்தது',
     titleEn: 'Mooligai Nanban noticed',
     messageTa: 'வணக்கம், நான் மூலிகை நண்பன். கடந்த 24 மணி நேரத் தரவைப் பார்த்தேன். $text',
@@ -265,12 +285,14 @@ class CallWatcher {
     if (lt != null && t - lt > silentAfterSeconds) {
       if (ring(CallReason.silent((t - lt) ~/ 60))) return;
     }
-    // 2. Rule engine: high risks + sensor fault
+    // 2. Rule engine: high risks + sensor fault ring; medium ones notify.
     try {
       final d = await snapshot();
       final urgent = [
         for (final a in d.alerts)
           if (a.id == 'sensor_fault' || a.level == 'high') a,
+        for (final a in d.alerts)
+          if (a.id != 'sensor_fault' && a.level == 'medium') a,
       ];
       for (final a in urgent) {
         if (ring(CallReason.risk(a))) return; // one call at a time

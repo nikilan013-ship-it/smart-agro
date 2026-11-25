@@ -320,6 +320,7 @@ class S {
     'எதிர்காலத்தில் இதற்கும் ஒரு ESP8266 பலகையை (வெப்பநிலை, ஈரப்பதம், மண் ஈரம், மழை சென்சார்கள்) இணைத்தால், துளசியைப் போலவே இங்கே நேரடி தரவு, அபாய எச்சரிக்கை மற்றும் தானியங்கி நீர்ப்பாசனம் வரும். புதிய செடிகளையும் இந்தப் பட்டியலில் சேர்க்கலாம்.',
     'In future, connect an ESP8266 board (temperature, humidity, soil and rain sensors) to this plant and it gets live data, risk alerts and automatic watering here, just like the tulsi. More plants can be added to this list too.',
   );
+  String get alertSmall => _('சிறிய எச்சரிக்கை', 'small alert');
   String get callAccept => _('ஏற்க', 'Answer');
   String get callDecline => _('நிராகரி', 'Decline');
   String get callEnd => _('முடி', 'End');
