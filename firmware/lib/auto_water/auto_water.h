@@ -14,6 +14,15 @@ constexpr uint32_t kMinAutoGapMs = 30UL * 60UL * 1000UL;    // 30 min between au
 constexpr int kMaxPerDay = 6;                               // at most 6 automatic runs per 24 h
 constexpr uint32_t kDayMs = 24UL * 60UL * 60UL * 1000UL;
 
+// Rain hint from the app's weather forecast (Firebase /rain_hint).
+constexpr int kRainSoonPct = 70;                              // skip at 70 % or more
+constexpr int64_t kRainHintMaxAgeMs = 3LL * 60 * 60 * 1000;   // trust a hint for 3 h
+constexpr uint32_t kRainHintEveryMs = 10UL * 60UL * 1000UL;   // read it every 10 min
+
+// True = rain is likely soon, treat it like rain (no automatic watering).
+// at_ms / now_ms are real time in ms; a missing clock or an old hint -> false.
+bool rainSoon(int prob_pct, int64_t at_ms, int64_t now_ms);
+
 class Planner {
  public:
   // One new reading. soil_ok=false (missing / out of range) never waters.

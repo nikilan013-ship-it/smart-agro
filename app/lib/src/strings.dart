@@ -328,6 +328,18 @@ class S {
     'No checked care facts yet. Ask a local agriculture officer.',
   );
   String get plantSource => _('ஆதாரம்', 'Source');
+  // Weather (Open-Meteo)
+  String get wxTitle => _('வானிலை முன்னறிவிப்பு', 'Weather forecast');
+  String get wxDistrict => _('உங்கள் மாவட்டம்', 'Your district');
+  String get wxToday => _('இன்று', 'Today');
+  String get wxTomorrow => _('நாளை', 'Tomorrow');
+  String get wxDayAfter => _('நாளை மறுநாள்', 'Day after');
+  String get wxUnavailable => _('முன்னறிவிப்பு இப்போது கிடைக்கவில்லை', 'Forecast not available now');
+  String wxRainSoon(int p) => _(
+    'அடுத்த 6 மணி நேரத்தில் மழை வாய்ப்பு $p% · தானியங்கி நீர் நிறுத்தப்படும்',
+    'Rain chance $p% in the next 6 h · automatic watering pauses',
+  );
+  String get wxSource => _('வானிலை: Open-Meteo (CC BY 4.0)', 'Weather: Open-Meteo (CC BY 4.0)');
   String get callAccept => _('ஏற்க', 'Answer');
   String get callDecline => _('நிராகரி', 'Decline');
   String get callEnd => _('முடி', 'End');

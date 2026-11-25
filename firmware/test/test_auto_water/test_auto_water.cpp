@@ -98,6 +98,17 @@ void test_millis_rollover_keeps_the_gap() {
   TEST_ASSERT_TRUE(dry(p, 3, t));
 }
 
+void test_rain_hint_rules() {
+  const int64_t now = 1764000000000LL;  // ms
+  TEST_ASSERT_TRUE(autowater::rainSoon(70, now - 60000, now));
+  TEST_ASSERT_TRUE(autowater::rainSoon(95, now - 2LL * 3600 * 1000, now));
+  TEST_ASSERT_FALSE(autowater::rainSoon(69, now - 60000, now));                 // below 70 %
+  TEST_ASSERT_FALSE(autowater::rainSoon(90, now - 4LL * 3600 * 1000, now));     // older than 3 h
+  TEST_ASSERT_FALSE(autowater::rainSoon(90, now + 60LL * 60 * 1000, now));      // from the future
+  TEST_ASSERT_FALSE(autowater::rainSoon(90, now - 60000, 0));                   // clock not set
+  TEST_ASSERT_FALSE(autowater::rainSoon(150, now - 60000, now));                // nonsense value
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_three_dry_readings_water_two_do_not);
@@ -109,5 +120,6 @@ int main(int, char**) {
   RUN_TEST(test_30_minute_gap_between_automatic_runs);
   RUN_TEST(test_at_most_6_runs_per_day_then_new_day);
   RUN_TEST(test_millis_rollover_keeps_the_gap);
+  RUN_TEST(test_rain_hint_rules);
   return UNITY_END();
 }

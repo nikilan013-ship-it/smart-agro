@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import 'src/ai/llm.dart';
 import 'src/ai/voice.dart';
 import 'src/data/plant_hub.dart';
 import 'src/data/plants.dart';
+import 'src/data/weather.dart';
 import 'src/data/risk.dart';
 import 'src/data/sensor_repo.dart';
 import 'src/dev/fixture_app.dart';
@@ -71,6 +73,7 @@ Future<void> main() async {
   }
   await CallSchedule.instance.load();
   await PlantChoice.instance.load();
+  await WeatherService.instance.load();
   if (!kIsWeb) await AlertNotifier.instance.init();
   runApp(SmartAgroApp(assets: assets));
 }
@@ -115,6 +118,15 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
     _kit?.hub.dispose();
     _uid = uid;
     final repo = FirebaseSensorRepo(deviceId);
+    // Tell the board when rain is likely soon, so automatic watering pauses.
+    WeatherService.instance.onForecast = (f) {
+      final p = f.rainProbNext6h;
+      if (p == null) return;
+      FirebaseDatabase.instance
+          .ref('devices/$deviceId/rain_hint')
+          .set({'prob_6h': p.clamp(0, 100), 'at': ServerValue.timestamp})
+          .catchError((Object _) {});
+    };
     final hub = PlantHub(repo: repo, risk: _risk, rulesJson: widget.assets.rules);
     hub.history(); // load 7 days in the background so Jarvis's first answer is fast
     final backend = FirebaseLlmBackend(systemPrompt: widget.assets.prompt, toolsJson: widget.assets.tools);

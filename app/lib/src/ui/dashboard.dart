@@ -21,9 +21,11 @@ class DashboardScreen extends StatefulWidget {
     required this.risk,
     this.clock = _nowSec,
     this.pumpControl,
+    this.forecast,
   });
 
   final Widget? pumpControl; // manual pump card (owner request)
+  final Widget? forecast; // weather card
   final SensorRepo repo;
   final RiskService risk;
   final int Function() clock;
@@ -122,6 +124,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         week: _week,
         error: _error,
         pumpControl: widget.pumpControl,
+        forecast: widget.forecast,
         onMetric: (m) => setState(() => _metric = m),
         onWeek: (w) {
           setState(() => _week = w);
@@ -145,6 +148,7 @@ class DashboardView extends StatelessWidget {
     required this.week,
     required this.error,
     required this.onMetric,
+    this.forecast,
     this.pumpControl,
     required this.onWeek,
   });
@@ -160,6 +164,7 @@ class DashboardView extends StatelessWidget {
   final ValueChanged<Metric> onMetric;
   final ValueChanged<bool> onWeek;
   final Widget? pumpControl;
+  final Widget? forecast;
 
   static String num1(double? v) => v == null ? '--' : v.toStringAsFixed(1);
 
@@ -191,6 +196,7 @@ class DashboardView extends StatelessWidget {
           ),
         ),
         if (pumpControl != null) ...[const SizedBox(height: 12), Padding(padding: pad, child: pumpControl)],
+        if (forecast != null) ...[const SizedBox(height: 12), Padding(padding: pad, child: forecast)],
         const SizedBox(height: 28),
         Padding(padding: pad, child: _SectionTitle(s.risks)),
         Padding(

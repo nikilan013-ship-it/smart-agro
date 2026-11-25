@@ -50,6 +50,13 @@
           "by": { ".validate": "newData.val() === auth.uid" },
           "$other": { ".validate": false }
         },
+        "rain_hint": {
+          ".write": "auth != null && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === 'owner' && newData.exists()",
+          ".validate": "newData.hasChildren(['prob_6h', 'at'])",
+          "prob_6h": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100 && newData.val() % 1 === 0" },
+          "at": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
         "pump_result": {
           ".write": "auth != null && root.child('devices').child($deviceId).child('members').child(auth.uid).val() === 'device'",
           ".validate": "newData.hasChildren(['id', 'result', 'at'])",

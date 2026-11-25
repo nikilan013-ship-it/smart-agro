@@ -74,6 +74,8 @@ constexpr uint32_t kWifiRetryMs = 10000;
 DHT dht(PIN_DHT, SMART_AGRO_DHT_TYPE);  // set in include/board_pins.h
 pump::Controller pumpCtl;
 autowater::Planner autoPlan;  // automatic watering (soil really dry only)
+bool rainHintSoon = false;    // app forecast says rain is likely soon
+uint32_t lastRainHintMs = 0;
 sensors::WetnessTracker wetness;
 
 String idToken;
@@ -290,6 +292,20 @@ void autoWater() {
   putPumpResult(id, pump::resultText(r));
 }
 
+// Rain hint written by the app after each weather forecast (Firebase /rain_hint).
+void pollRainHint() {
+  String out;
+  int code = httpsRequest("GET", dbUrl("/rain_hint"), "", nullptr, out);
+  if (code != 200 || out == "null") { rainHintSoon = false; return; }
+  JsonDocument doc;
+  if (deserializeJson(doc, out)) { rainHintSoon = false; return; }
+  const int prob = doc["prob_6h"] | -1;
+  const int64_t at = doc["at"] | (int64_t)0;
+  const int64_t e = epochNow();
+  rainHintSoon = autowater::rainSoon(prob, at, e > 0 ? e * 1000 : 0);
+  Serial.printf("[rain] hint %d%% -> %s\n", prob, rainHintSoon ? "skip auto-watering" : "normal");
+}
+
 // ---------- sensors ----------
 void addOrNull(JsonDocument& doc, const char* key, const sensors::Value& v) {
   if (v.ok) doc[key] = v.v;
@@ -314,7 +330,7 @@ bool sendSensors(bool withHistory) {
   {
     const uint32_t ms = millis();
     const bool ready = !pumpCtl.isOn() && pumpCtl.cooldownRemainingMs(ms) == 0;
-    if (autoPlan.update(s.ok, s.v, wetness.wet(), ready, ms)) autoWater();
+    if (autoPlan.update(s.ok, s.v, wetness.wet() || rainHintSoon, ready, ms)) autoWater();
   }
   if (withHistory) {  // once a minute is enough for calibration on serial
     Serial.printf("[soil] raw %d (for calibration; serial only)\n", soilRaw);
@@ -449,6 +465,12 @@ void loop() {
   if (seededLastId && now - lastCmdMs >= kCmdEveryMs) {
     lastCmdMs = now;
     pollPumpCommand();
+  }
+
+  // 5b. Rain hint from the app's forecast, every 10 min.
+  if (lastRainHintMs == 0 || now - lastRainHintMs >= autowater::kRainHintEveryMs) {
+    lastRainHintMs = now;
+    pollRainHint();
   }
 
   // 6. Sensors: live every 2 s, history every 60 s (rollover-safe millis math).

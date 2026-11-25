@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../ai/jarvis_tools.dart';
 import 'reading.dart';
+import 'weather.dart';
 import 'risk.dart';
 import 'sensor_repo.dart';
 
@@ -67,6 +68,9 @@ class PlantHub {
 
   Future<JarvisData> snapshot() async {
     final h = await history();
+    final w = WeatherService.instance;
+    final f = await w.refresh(); // cached for an hour: fast
+
     final n = now;
     return JarvisData(
       now: n,
@@ -81,6 +85,7 @@ class PlantHub {
             ], n),
       rulesDoc: rulesDoc,
       pumpResult: pumpResult,
+      forecast: f?.toTool(w.district.nameEn),
     );
   }
 

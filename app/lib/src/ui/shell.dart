@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/plants.dart';
+import '../data/weather.dart';
 import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../strings.dart';
@@ -19,6 +20,7 @@ import 'diseases_screen.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
 import 'plant_picker.dart';
+import 'forecast_card.dart';
 import 'pump_control.dart';
 import 'schedule_screen.dart';
 import 'quick_report.dart';
@@ -299,6 +301,7 @@ class _HomeShellState extends State<HomeShell> {
                 pumpControl: ai == null
                     ? null
                     : PumpControlCard(pump: ai.pump, pumpResults: ai.hub.pumpResults),
+                forecast: ForecastCard(weather: WeatherService.instance),
               )
             : PlantNotConnected(plant: PlantChoice.instance.plant),
       ),

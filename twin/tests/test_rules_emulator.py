@@ -183,6 +183,27 @@ def test_only_owner_sends_commands(users, fresh_cmd, who):
     assert users[who].put(f"{DEV}/pump_cmd", c)[0] in DENIED
 
 
+# ---------- rain hint (app -> board: skip auto-watering before rain) ----------
+def test_owner_writes_rain_hint(users):
+    assert users["owner"].put(f"{DEV}/rain_hint", {"prob_6h": 80, "at": SERVER_TIMESTAMP})[0] == OK
+    code, saved = users["device"].get(f"{DEV}/rain_hint")
+    assert code == OK and saved["prob_6h"] == 80
+
+
+@pytest.mark.parametrize("bad", [
+    {"prob_6h": 101, "at": SERVER_TIMESTAMP}, {"prob_6h": -1, "at": SERVER_TIMESTAMP},
+    {"prob_6h": 50.5, "at": SERVER_TIMESTAMP}, {"prob_6h": "80", "at": SERVER_TIMESTAMP},
+    {"prob_6h": 80, "at": 5}, {"prob_6h": 80}, {"prob_6h": 80, "at": SERVER_TIMESTAMP, "x": 1},
+])
+def test_bad_rain_hint_refused(users, bad):
+    assert users["owner"].put(f"{DEV}/rain_hint", bad)[0] in DENIED
+
+
+@pytest.mark.parametrize("who", ["device", "stranger", "anon"])
+def test_only_owner_writes_rain_hint(users, who):
+    assert users[who].put(f"{DEV}/rain_hint", {"prob_6h": 80, "at": SERVER_TIMESTAMP})[0] in DENIED
+
+
 # ---------- pump result ----------
 def result(**kw):
     r = {"id": "c1", "result": "started", "run_s": 5, "cooldown_s": 600, "at": SERVER_TIMESTAMP}

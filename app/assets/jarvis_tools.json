@@ -40,7 +40,7 @@
     },
     {
       "name": "get_forecast",
-      "description": "Weather forecast for the plant's location. (Not connected yet: returns available=false.)",
+      "description": "Weather forecast (Open-Meteo) for the owner's district: today, tomorrow and the day after (max/min temperature, rain mm, rain chance %), plus the rain chance in the next 6 hours. Use for rain, weather or should-I-water-before-rain questions.",
       "parameters": {}
     },
     {

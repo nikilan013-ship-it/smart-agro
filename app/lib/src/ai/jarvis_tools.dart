@@ -10,6 +10,7 @@ class JarvisData {
   const JarvisData({
     required this.now,
     required this.latest,
+    this.forecast,
     required this.history,
     required this.alerts,
     required this.rulesDoc,
@@ -18,6 +19,7 @@ class JarvisData {
 
   final int now; // unix seconds
   final Reading? latest;
+  final Map<String, Object?>? forecast; // Open-Meteo facts for get_forecast
   final List<Reading> history; // last 7 days, oldest first
   final List<RiskAlert> alerts;
   final Map<String, dynamic> rulesDoc;
@@ -67,7 +69,7 @@ class JarvisTools {
       case 'get_market_advice':
         return {'available': false, 'reason': 'Market prices are not connected yet in this app version.'};
       case 'get_forecast':
-        return {'available': false, 'reason': 'Weather forecast is not connected yet in this app version.'};
+        return data.forecast ?? {'available': false, 'reason': 'Forecast not loaded (no internet?).'};
       case 'start_pump':
         return startPump(args['seconds']);
       case 'schedule_call':
