@@ -321,6 +321,13 @@ class S {
     'In future, connect an ESP8266 board (temperature, humidity, soil and rain sensors) to this plant and it gets live data, risk alerts and automatic watering here, just like the tulsi. More plants can be added to this list too.',
   );
   String get alertSmall => _('சிறிய எச்சரிக்கை', 'small alert');
+  String get camErrorDetail => _('விவரம்', 'Detail');
+  String get plantCare => _('அடிப்படை பராமரிப்பு', 'Basic care');
+  String get plantNoCare => _(
+    'சரிபார்த்த பராமரிப்பு தகவல் இன்னும் இல்லை. உள்ளூர் வேளாண்மை அலுவலரிடம் கேளுங்கள்.',
+    'No checked care facts yet. Ask a local agriculture officer.',
+  );
+  String get plantSource => _('ஆதாரம்', 'Source');
   String get callAccept => _('ஏற்க', 'Answer');
   String get callDecline => _('நிராகரி', 'Decline');
   String get callEnd => _('முடி', 'End');

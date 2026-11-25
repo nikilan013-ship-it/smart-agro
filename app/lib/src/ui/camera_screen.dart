@@ -185,6 +185,10 @@ class _ResultCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (r.error.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text('${s.camErrorDetail}: ${r.error}', style: TextStyle(color: c.muted, fontSize: 11)),
+            ],
             if (possible) ...[
               const SizedBox(height: 8),
               Row(

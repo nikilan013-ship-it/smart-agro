@@ -39,3 +39,13 @@ checks every rule id appears in this file.
 
 ## Datasets / licenses
 (none yet — add dataset name, URL, license, date before use)
+
+
+## Other herbs in the app's garden list (basic care, app/lib/src/data/plants.dart)
+Only facts stated on these pages are shown (checked 2026-11-25).
+
+| Plant | Facts used | Source | Conf. |
+|---|---|---|---|
+| Aloe vera (கற்றாழை) | 25–40 °C; well-drained laterite to loamy soil, pH 7.0–8.5; mainly rainfed, 4–5 irrigations in summer; suckers at 90 x 90 cm; harvest 6–7 months; rots in waterlogging | [TNAU Agritech – Aloe](https://agritech.tnau.ac.in/horticulture/horti_medicinal%20crops_aloe.html) | H |
+| Mint (புதினா) | well-drained loamy soil rich in organic matter, pH 6.5–7.0; irrigation twice a week; rooted stem cuttings 40 x 40 cm, June–July; first cut about 5 months, then every 3 months | [TNAU Agritech – Mint](https://agritech.tnau.ac.in/horticulture/horti_aromatic%20crops_mint.html) | H |
+| Karpooravalli (கற்பூரவல்லி, Plectranthus amboinicus) | none: TNAU has no page (its "medicinal coleus" page is Coleus forskohlii, a different plant) | none | none |

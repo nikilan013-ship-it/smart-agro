@@ -11,6 +11,29 @@ import 'llm.dart';
 
 /// Sharpness = variance of the Laplacian on a 256 px grey copy.
 /// Blurry photos score low. Returns null if the bytes are not an image.
+/// Longest side at most [maxSide] px, JPEG quality 80. Returns the input if it
+/// cannot be decoded or is already small.
+Uint8List shrinkJpeg(Uint8List bytes, {int maxSide = 1024}) {
+  try {
+    final im = img.decodeImage(bytes);
+    if (im == null) return bytes;
+    if (im.width <= maxSide && im.height <= maxSide && bytes.length < 400 * 1024) return bytes;
+    final r = im.width >= im.height
+        ? img.copyResize(im, width: maxSide)
+        : img.copyResize(im, height: maxSide);
+    return Uint8List.fromList(img.encodeJpg(r, quality: 80));
+  } catch (_) {
+    return bytes;
+  }
+}
+
+/// One short line for the screen; never shows keys.
+String shortError(Object e) {
+  var t = '$e'.replaceAll(RegExp(r'AIza[0-9A-Za-z_-]+'), '<key>').replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (t.length > 140) t = '${t.substring(0, 140)}…';
+  return t;
+}
+
 double? sharpness(Uint8List bytes) {
   final decoded = img.decodeImage(bytes);
   if (decoded == null) return null;
@@ -53,7 +76,11 @@ class DiseaseResult {
     this.cureEn = const [],
     this.sensorLevel,
     this.retakeReason = '',
+    this.error = '',
   });
+
+  /// Short reason when the AI call failed (shown small, helps fix problems).
+  final String error;
 
   /// possible | healthy | unknown | not_tulsi | retake | offline
   final String status;
@@ -112,14 +139,22 @@ visible_signs_ta: one short spoken-Tamil sentence, no symbols. Never say it is c
     }
     final b = backend;
     if (b == null) return const DiseaseResult(status: 'offline');
-    String raw;
-    try {
-      raw = await b.visionJson(prompt(data), jpeg, schema);
-    } catch (e) {
+    // Smaller photo = faster upload on mobile data; one automatic retry.
+    final small = shrinkJpeg(jpeg);
+    String? raw;
+    var err = '';
+    for (var attempt = 0; attempt < 2 && raw == null; attempt++) {
+      try {
+        raw = await b.visionJson(prompt(data), small, schema);
+      } catch (e) {
+        err = shortError(e);
+      }
+    }
+    if (raw == null) {
       // Tell the owner the real reason: the free daily Gemini limit vs no internet.
-      final t = '$e'.toLowerCase();
+      final t = err.toLowerCase();
       final quota = t.contains('quota') || t.contains('429') || t.contains('resource_exhausted');
-      return DiseaseResult(status: quota ? 'quota' : 'offline');
+      return DiseaseResult(status: quota ? 'quota' : 'offline', error: err);
     }
     return parse(raw, data);
   }

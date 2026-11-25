@@ -123,7 +123,7 @@ class FirebaseLlmBackend extends LlmBackend {
 
   /// A model that hangs is abandoned after this and the next one is tried.
   static const chatTimeout = Duration(seconds: 20);
-  static const visionTimeout = Duration(seconds: 40);
+  static const visionTimeout = Duration(seconds: 60);
 
   /// Tiny request to each model in turn until one answers (no tools, 1 token).
   @override

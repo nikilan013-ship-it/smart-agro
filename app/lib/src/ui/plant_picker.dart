@@ -108,6 +108,44 @@ class PlantNotConnected extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(s.plantCare, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 12),
+                if (plant.care.isEmpty)
+                  Text(s.plantNoCare, style: TextStyle(color: c.muted, height: 1.5))
+                else
+                  for (final (ta, en) in plant.care)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, right: 12),
+                            child: Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(shape: BoxShape.circle, color: c.leaf),
+                            ),
+                          ),
+                          Expanded(child: Text(s.ta ? ta : en, style: const TextStyle(height: 1.5))),
+                        ],
+                      ),
+                    ),
+                if (plant.source != null) ...[
+                  const SizedBox(height: 4),
+                  Text('${s.plantSource}: ${plant.source}', style: TextStyle(color: c.muted, fontSize: 12)),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(s.plantNoBoard, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 Text(s.plantNoBoardHow, style: TextStyle(color: c.muted, height: 1.5)),
