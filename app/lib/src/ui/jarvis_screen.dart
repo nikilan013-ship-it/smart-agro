@@ -104,7 +104,7 @@ class _JarvisScreenState extends State<JarvisScreen> {
     });
     var sent = false;
     await widget.voice.listen(
-      localeId: _tamilUi ? 'ta_IN' : 'en_IN',
+      localeId: _tamilUi ? widget.voice.tamilLocale : 'en_IN',
       onWords: (w, isFinal) {
         if (!mounted) return;
         setState(() => _partial = w);
@@ -135,7 +135,7 @@ class _JarvisScreenState extends State<JarvisScreen> {
       _mode = _Mode.thinking;
       _partial = '';
     });
-    final reply = await widget.jarvis.ask(q);
+    final reply = await widget.jarvis.ask(q, tamil: _tamilUi);
     if (reply.callAt != null) await CallSchedule.instance.add(reply.callAt!);
     if (!mounted) return;
     _add(_Line(reply.text, mine: false, offline: !reply.online));

@@ -24,7 +24,7 @@ const now = 1767268800;
 final rulesJson = File('assets/disease_rules.json').readAsStringSync();
 final rulesDoc = jsonDecode(rulesJson) as Map<String, dynamic>;
 
-class FakeVoice implements VoiceIO {
+class FakeVoice extends VoiceIO {
   FakeVoice({this.canListen = true, this.heard = ''});
   final bool canListen;
   final String heard;

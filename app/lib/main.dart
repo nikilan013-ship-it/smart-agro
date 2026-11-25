@@ -112,6 +112,7 @@ class _SmartAgroAppState extends State<SmartAgroApp> with WidgetsBindingObserver
     _uid = uid;
     final repo = FirebaseSensorRepo(deviceId);
     final hub = PlantHub(repo: repo, risk: _risk, rulesJson: widget.assets.rules);
+    hub.history(); // load 7 days in the background so Jarvis's first answer is fast
     final backend = FirebaseLlmBackend(systemPrompt: widget.assets.prompt, toolsJson: widget.assets.tools);
     _repo = repo;
     _backend = backend;

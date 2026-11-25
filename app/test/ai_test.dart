@@ -427,4 +427,31 @@ void rotationTests() {
       expect(() => r.run<String>((m) async => throw Exception('busy')), throwsException);
     });
   });
+  test('Tamil app: speech written in English letters is still answered in Tamil', () async {
+    final seen = <String>[];
+    final j = Jarvis(
+      backend: _Spy(seen),
+      snapshot: () async =>
+          JarvisData(now: now, latest: null, history: const [], alerts: const [], rulesDoc: rulesDoc),
+    );
+    await j.ask('chedikku thanneer thevaiya', tamil: true);
+    expect(seen.last, contains('[Reply in Tamil]'));
+    await j.ask('Is my plant okay?', tamil: false);
+    expect(seen.last, contains('[Reply in English]'));
+    await j.ask('செடிக்கு தண்ணீர் தேவையா?', tamil: true);
+    expect(seen.last, isNot(contains('[Reply in')));
+  });
+}
+
+class _Spy extends LlmBackend {
+  _Spy(this.seen);
+  final List<String> seen;
+  @override
+  Future<LlmTurn> chat(List<Msg> history) async {
+    seen.add(history.lastWhere((m) => m.role == 'user').text ?? '');
+    return const LlmTurn(text: 'சரி');
+  }
+
+  @override
+  Future<String> visionJson(String p, Uint8List j, Map<String, Object?> s) async => '{}';
 }

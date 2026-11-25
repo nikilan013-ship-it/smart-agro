@@ -15,7 +15,8 @@ import 'ai_screens_test.dart' show FakeBackend, rulesDoc, wrap;
 // 2026-11-25 10:00 local
 final morning = DateTime(2026, 11, 25, 10).millisecondsSinceEpoch ~/ 1000;
 
-JarvisData data(int now) => JarvisData(now: now, latest: null, history: const [], alerts: const [], rulesDoc: rulesDoc);
+JarvisData data(int now) =>
+    JarvisData(now: now, latest: null, history: const [], alerts: const [], rulesDoc: rulesDoc);
 
 void main() {
   group('schedule_call tool', () {
@@ -47,7 +48,11 @@ void main() {
     test('Jarvis reply carries the call time; numbers in the reply pass the guard', () async {
       final j = Jarvis(
         backend: FakeBackend([
-          LlmTurn(calls: const [ToolCall('schedule_call', {'hour': 18, 'minute': 0, 'day': 'today'})]),
+          LlmTurn(
+            calls: const [
+              ToolCall('schedule_call', {'hour': 18, 'minute': 0, 'day': 'today'}),
+            ],
+          ),
           const LlmTurn(text: 'சரி, இன்று மாலை 6 மணிக்கு அழைக்கிறேன்.'),
         ]),
         snapshot: () async => data(morning),

@@ -7,6 +7,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 abstract class VoiceIO {
+  /// The phone's own Tamil speech-recognition id (e.g. ta_IN or ta-IN).
+  String get tamilLocale => 'ta_IN';
+
   /// Returns what works on this phone.
   Future<({bool listen, bool speakTamil})> init();
 
@@ -23,10 +26,14 @@ abstract class VoiceIO {
   Future<void> stopSpeaking();
 }
 
-class DeviceVoice implements VoiceIO {
+class DeviceVoice extends VoiceIO {
   final _stt = SpeechToText();
   final _tts = FlutterTts();
   void Function()? _onEnd;
+  String _tamilLocale = 'ta_IN';
+
+  @override
+  String get tamilLocale => _tamilLocale;
 
   @override
   Future<({bool listen, bool speakTamil})> init() async {
@@ -47,6 +54,17 @@ class DeviceVoice implements VoiceIO {
         },
       );
     } catch (_) {}
+    if (listen) {
+      // Use the recogniser's real Tamil id; a wrong id makes Android fall
+      // back to English and write Tamil speech in English letters.
+      try {
+        final ids = [for (final l in await _stt.locales()) l.localeId];
+        _tamilLocale = ids.firstWhere(
+          (i) => i.toLowerCase().replaceAll('-', '_') == 'ta_in',
+          orElse: () => ids.firstWhere((i) => i.toLowerCase().startsWith('ta'), orElse: () => 'ta_IN'),
+        );
+      } catch (_) {}
+    }
     var tamil = false;
     try {
       await _tts.awaitSpeakCompletion(true);
@@ -58,7 +76,7 @@ class DeviceVoice implements VoiceIO {
         if (langs is List) tamil = langs.any((l) => '$l'.toLowerCase().startsWith('ta'));
       }
       if (!tamil) tamil = (await _tts.setLanguage('ta-IN')) == 1;
-      await _tts.setSpeechRate(0.45); // calm, clear for visitors
+      await _tts.setSpeechRate(0.5); // clear but not slow
     } catch (_) {}
     return (listen: listen, speakTamil: tamil);
   }

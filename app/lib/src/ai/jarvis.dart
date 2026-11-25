@@ -40,15 +40,25 @@ class Jarvis {
     _facts.add(said);
   }
 
-  Future<JarvisReply> ask(String question) async {
+  Future<JarvisReply> ask(String question, {bool? tamil}) async {
     final tools = JarvisTools(await snapshot());
     final b = backend;
     if (b == null) return _offline(question, tools);
 
     final start = history.length;
     // Gemini sometimes answers Tamil to an English question: tag it.
-    final english = !RegExp(r'[஀-௿]').hasMatch(question);
-    history.add(Msg.user(english ? '$question\n[Reply in English]' : question));
+    // [tamil] true (app in Tamil): always Tamil, even when speech recognition
+    // wrote Tamil speech in English letters.
+    final hasTamil = RegExp(r'[஀-௿]').hasMatch(question);
+    history.add(
+      Msg.user(
+        tamil == true && !hasTamil
+            ? '$question\n[Reply in Tamil]'
+            : (tamil == false || (tamil == null && !hasTamil))
+            ? '$question\n[Reply in English]'
+            : question,
+      ),
+    );
     _facts.add(question);
     final used = <String>[];
     var corrected = false;

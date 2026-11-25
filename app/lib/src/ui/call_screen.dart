@@ -115,7 +115,7 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
     final q = _ta ? r.askTa : r.askEn;
     if (q != null && _live) {
       setState(() => _state = _Call.thinking);
-      final reply = await widget.jarvis.ask(q);
+      final reply = await widget.jarvis.ask(q, tamil: _ta);
       if (reply.callAt != null) await CallSchedule.instance.add(reply.callAt!);
       await _say(reply.text);
     }
@@ -135,7 +135,8 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
   }
 
   void _next() {
-    if (_live && _state == _Call.idle && _canListen && _silent < 2) _listen();
+    // A call keeps listening until End (up to 6 silent tries in a row).
+    if (_live && _state == _Call.idle && _canListen && _silent < 6) _listen();
   }
 
   Future<void> _listen() async {
@@ -146,7 +147,7 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
     });
     var sent = false;
     await widget.voice.listen(
-      localeId: _ta ? 'ta_IN' : 'en_IN',
+      localeId: _ta ? widget.voice.tamilLocale : 'en_IN',
       onWords: (w, isFinal) {
         if (!_live) return;
         setState(() => _heard = w);
@@ -178,7 +179,7 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
       _state = _Call.thinking;
       _heard = q;
     });
-    final reply = await widget.jarvis.ask(q);
+    final reply = await widget.jarvis.ask(q, tamil: _ta);
     if (!_live) return;
     await _say(reply.text);
     if (reply.pumpSeconds != null) await _confirmPump(reply.pumpSeconds!);
