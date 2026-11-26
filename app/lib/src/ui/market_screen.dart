@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/mandi.dart';
 import '../market/market_calc.dart';
 import '../strings.dart';
 import 'theme.dart';
@@ -7,8 +8,9 @@ import 'theme.dart';
 /// P7 exhibition cut: owner-entered local price (no made-up prices),
 /// profit/loss with a what-if slider, and the TNAU harvest planner.
 class MarketScreen extends StatefulWidget {
-  const MarketScreen({super.key, this.today});
+  const MarketScreen({super.key, this.today, this.mandi});
   final DateTime? today; // tests pin the date
+  final Stream<MandiSnapshot?>? mandi; // live mandi prices (Agmarknet), null = not connected
   @override
   State<MarketScreen> createState() => _MarketScreenState();
 }
@@ -66,6 +68,13 @@ class _MarketScreenState extends State<MarketScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (widget.mandi != null) ...[
+          StreamBuilder<MandiSnapshot?>(
+            stream: widget.mandi,
+            builder: (context, snap) => MandiCard(data: snap.data, loading: !snap.hasData && snap.connectionState == ConnectionState.waiting, now: today),
+          ),
+          const SizedBox(height: 24),
+        ],
         // ---- harvest planner ----
         // Owner request: tap the heading 3 times to reset the harvest plan.
         GestureDetector(
@@ -211,4 +220,84 @@ class _Row extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Today's mandi prices from Agmarknet (data.gov.in), read from Firebase.
+class MandiCard extends StatelessWidget {
+  const MandiCard({super.key, required this.data, required this.now, this.loading = false});
+  final MandiSnapshot? data;
+  final DateTime now;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AgroColors.of(context);
+    final ta = s.ta;
+    const num = TextStyle(fontFeatures: [FontFeature.tabularFigures()]);
+    final d = data;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(ta ? 'இன்றைய மண்டி விலை' : "Today's mandi prices", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+            const SizedBox(height: 4),
+            if (d == null)
+              Text(
+                loading
+                    ? (ta ? 'ஏற்றுகிறது…' : 'Loading…')
+                    : (ta ? 'விலைகள் இன்னும் புதுப்பிக்கப்படவில்லை. கீழே உள்ளூர் விலையைப் பயன்படுத்துங்கள்.' : 'Prices not updated yet. Use your local rate below.'),
+                style: TextStyle(color: c.muted, height: 1.5),
+              )
+            else ...[
+              Text(
+                '${ta ? 'தமிழ்நாடு' : 'Tamil Nadu'} · ${d.source} · ${ta ? 'புதுப்பித்தது' : 'updated'} ${d.at.day}/${d.at.month}/${d.at.year}',
+                style: TextStyle(color: c.muted, fontSize: 12),
+              ),
+              if (d.isOld(now))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(ta ? 'இந்த விலைகள் பழையவை.' : 'These prices are old.', style: TextStyle(color: c.warn)),
+                ),
+              const SizedBox(height: 8),
+              for (final r in d.rows)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(r.commodity, style: const TextStyle(fontWeight: FontWeight.w500)),
+                            Text('${r.market} · ${r.date}', style: TextStyle(color: c.muted, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('₹${r.perKg.toStringAsFixed(0)}/kg', style: num.copyWith(fontWeight: FontWeight.w500)),
+                          Text('₹${r.modal.toStringAsFixed(0)}/${ta ? 'குவிண்டால்' : 'quintal'}', style: num.copyWith(color: c.muted, fontSize: 12)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 8),
+              Text(
+                ta
+                    ? 'துளசி அரசு மண்டிகளில் விற்கப்படுவதில்லை. அதற்கு கீழே உள்ளூர் விலையை உள்ளிடுங்கள்.'
+                    : 'Tulsi is not traded in government mandis. Enter its local rate below.',
+                style: TextStyle(color: c.muted, fontSize: 12, height: 1.4),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

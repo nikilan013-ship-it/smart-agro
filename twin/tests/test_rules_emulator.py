@@ -269,3 +269,34 @@ def test_old_command_never_runs_at_startup(users, fresh_cmd):
     dev.seed_last_id()
     assert dev.poll_command(time.monotonic(), time.time()) is None
     assert not dev.pump.on
+
+
+# ---- market prices (PC script writes Agmarknet rows as the owner; members read) ----
+def market(**kw):
+    m = {"at": SERVER_TIMESTAMP, "source": "Agmarknet via data.gov.in",
+         "rows": [{"commodity": "Coriander(Leaves)", "market": "Koyambedu", "district": "Chennai",
+                   "modal": 4000, "min": 3500, "max": 4500, "date": "26/11/2026"}]}
+    m.update(kw)
+    return m
+
+
+def test_owner_writes_market_and_device_reads(users):
+    assert users["owner"].put(f"{DEV}/market", market())[0] == OK
+    code, saved = users["device"].get(f"{DEV}/market")
+    assert code == OK and saved["rows"][0]["modal"] == 4000
+
+
+@pytest.mark.parametrize("bad", [
+    {"rows": [{"commodity": "", "market": "X", "modal": 1, "date": "1/1/2026"}]},
+    {"rows": [{"commodity": "A", "market": "X", "modal": -5, "date": "1/1/2026"}]},
+    {"rows": [{"commodity": "A", "market": "X", "modal": 5, "date": "1/1/2026", "evil": 1}]},
+    {"at": 123},
+    {"extra": "x"},
+])
+def test_bad_market_refused(users, bad):
+    assert users["owner"].put(f"{DEV}/market", market(**bad))[0] in DENIED
+
+
+@pytest.mark.parametrize("who", ["device", "stranger", "anon"])
+def test_only_owner_writes_market(users, who):
+    assert users[who].put(f"{DEV}/market", market())[0] in DENIED

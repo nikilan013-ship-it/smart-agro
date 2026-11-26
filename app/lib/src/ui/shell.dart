@@ -19,6 +19,7 @@ import 'dashboard.dart';
 import 'diseases_screen.dart';
 import 'iks_screen.dart';
 import 'jarvis_screen.dart';
+import '../data/mandi.dart';
 import 'market_screen.dart';
 import 'plant_picker.dart';
 import 'forecast_card.dart';
@@ -325,7 +326,7 @@ class _HomeShellState extends State<HomeShell> {
           : !_visited.contains(2)
           ? const SizedBox.shrink()
           : CameraScreen(finder: ai.finder, hub: ai.hub, voice: ai.voice),
-      const MarketScreen(),
+      MarketScreen(mandi: widget.repo is FirebaseSensorRepo ? mandiStream((widget.repo as FirebaseSensorRepo).deviceId) : null),
       _More(
         onDiseases: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
