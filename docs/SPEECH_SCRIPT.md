@@ -1,6 +1,6 @@
 # Smart Agro — exhibition speech (version 2)
 ## Topic: IKS-based Sustainable Agriculture and Herbal Medicine
-**Speakers:** Nikilan (N) and Srikaash (S) · about 580 words ≈ 3 min 35 s at a calm pace. Only section 6b and the judge answers marked NEW are new; every other line is unchanged from the version you memorised.
+**Speakers:** Nikilan (N) and Srikaash (S) · about 660 words ≈ 4 min at a calm pace (3 min 40 s without 6c). Sections 6b, 6c and the judge answers marked NEW/UPDATED are new (6c updated 2026-11-26 after the data.gov.in key test); every other line is unchanged from the version you memorised.
 Lines in *italics* are actions. Practise the demos with the real board + phone.
 Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). Do not add other numbers on stage.
 
@@ -46,6 +46,12 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 *(S presses the small FLASH button on the board once; the pump runs 5 seconds)*
 **S:** And no phone is needed to try it: one press on this button waters the plant for five seconds, with the same safety rules.
 
+### 6c. UPDATED (data.gov.in key works) — Demo 5: market prices (20 s)
+*(N opens the Market tab)*
+**N:** For selling, we connected to the government's own mandi price data, Agmarknet, on data.gov.in, with our own free key. Every day it gives thousands of prices from Tamil Nadu markets.
+**S:** But we found something real: tulsi is not sold in government mandis at all. The closest is basil, sold in Madhya Pradesh markets.
+**N:** So for tulsi we type the real local rate here, and the app works out profit or loss, the break-even price, and the TNAU harvest days. Showing live mandi prices inside the app is our next step.
+
 ### 7. Safety and trust (20 s)
 **N:** The pump can run at most twenty seconds, then must rest ten minutes. That rule lives inside the board; no app or AI can override it.
 **S:** We give risk alerts, never a medical or plant diagnosis. We tested it with more than seven hundred automated tests, and two hundred Tamil and English questions to the real AI.
@@ -75,6 +81,9 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 - **NEW: Tamil month calendar?** The IKS screen shows this Tamil month (now Karthigai) and what to do for the herbs, from Chithirai to Panguni.
 
 - **NEW: How is the whole app IKS-based?** Home shows "Today's traditional tip", picked from the live risk (neem for fungus, mulching for dry soil, a cloth cover for cold, drainage like a raised tulsi maadam) or from the Tamil month. Every disease remedy has its traditional tip, each herb page shows its traditional use, and மூலிகை நண்பன் adds the matching traditional practice to its advice.
+
+- **UPDATED: Where do the prices come from?** Agmarknet, the government's daily mandi price data ("Current Daily Price of Various Commodities from Various Markets"), through data.gov.in with our own free key. We tested it: it works and is updated daily. Tulsi is not listed; basil is, only in Madhya Pradesh mandis (prices are per quintal; 100 kg). So the app uses the farmer's local rate for profit. The key is kept secret on our PC, never inside the app.
+- **NEW: Is the mandi price live in the app?** Not yet: today the app uses the local rate you enter. Next step: a small PC script saves the daily prices to our Firebase and the app reads them, so the key never goes into the app.
 
 ## Stage checklist (5 min before)
 1. Board powered, phone online, app logged in, volume up.
