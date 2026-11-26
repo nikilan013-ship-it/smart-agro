@@ -1,0 +1,32 @@
+# Daily mandi prices for the app, even when the owner's PC is off.
+# Runs scripts/market_sync.py on GitHub's servers (free) at about 7:00 and 13:00 IST.
+# Needs repository secrets (Settings > Secrets and variables > Actions):
+#   DATA_GOV_IN_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY, FIREBASE_DB_URL,
+#   OWNER_TEST_EMAIL, OWNER_TEST_PASSWORD, DEVICE_ID
+name: market-sync
+on:
+  schedule:
+    - cron: "30 1 * * *"   # 07:00 IST
+    - cron: "30 7 * * *"   # 13:00 IST
+  workflow_dispatch: {}     # "Run workflow" button for a manual refresh
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Agmarknet prices and save to Firebase
+        env:
+          DATA_GOV_IN_API_KEY: ${{ secrets.DATA_GOV_IN_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+          FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
+          OWNER_TEST_EMAIL: ${{ secrets.OWNER_TEST_EMAIL }}
+          OWNER_TEST_PASSWORD: ${{ secrets.OWNER_TEST_PASSWORD }}
+          DEVICE_ID: ${{ secrets.DEVICE_ID }}
+        run: python scripts/market_sync.py

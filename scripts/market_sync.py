@@ -5,6 +5,7 @@ The data.gov.in key stays here on the PC (.env DATA_GOV_IN_API_KEY); the app nev
 has it. Writes as the owner account (.env OWNER_TEST_EMAIL / OWNER_TEST_PASSWORD).
 Run:  python scripts/market_sync.py          (prints no secrets)
 """
+import os
 import pathlib
 import sys
 import urllib.error
@@ -15,6 +16,12 @@ from smart_agro import mandi  # noqa: E402
 from smart_agro.rtdb_rest import SERVER_TIMESTAMP, Session, Target, load_env  # noqa: E402
 
 env = load_env(ROOT / ".env")
+# In GitHub Actions there is no .env: the same names come from encrypted repository secrets.
+NAMES = ["DATA_GOV_IN_API_KEY", "FIREBASE_PROJECT_ID", "FIREBASE_WEB_API_KEY", "FIREBASE_DB_URL",
+         "OWNER_TEST_EMAIL", "OWNER_TEST_PASSWORD", "DEVICE_ID"]
+for n in NAMES:
+    if not env.get(n) and os.environ.get(n):
+        env[n] = os.environ[n]
 key = env.get("DATA_GOV_IN_API_KEY", "")
 if not key or key.startswith("your-"):
     sys.exit("DATA_GOV_IN_API_KEY missing in .env")
