@@ -30,7 +30,7 @@ try:
 except urllib.error.HTTPError as e:
     sys.exit(f"data.gov.in replied HTTP {e.code} - their server may be down, try again later")
 except Exception as e:  # noqa: BLE001
-    sys.exit(f"data.gov.in not reachable ({type(e).__name__}) - try again later")
+    sys.exit(f"data.gov.in not reachable ({type(e).__name__}: {str(getattr(e, 'reason', e))[:120]}) - try again later")
 rows = mandi.pick_rows(records)
 print(f"fetched {len(records)} Tamil Nadu rows -> {len(rows)} for the app")
 if not rows:
