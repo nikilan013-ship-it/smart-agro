@@ -210,6 +210,7 @@ class S {
     'not_tulsi' => _('இது துளசி இலையாகத் தெரியவில்லை', 'This does not look like a tulsi leaf'),
     'offline' => _('AI இப்போது கிடைக்கவில்லை', 'AI is not available now'),
     'quota' => _('இன்றைய இலவச AI அளவு முடிந்தது', "Today's free AI limit is used up"),
+    'locked' => _('AI போன் ஆப்பில் மட்டும்', 'AI works in the phone app'),
     _ => _('உறுதியாகச் சொல்ல முடியவில்லை', 'Not sure from this photo'),
   };
   String get camHealthy => _(
@@ -227,6 +228,10 @@ class S {
   String get camQuota => _(
     'இன்றைய இலவச Gemini அளவு முடிந்துவிட்டது. சில நிமிடங்கள் கழித்து அல்லது மதியம் 1:30க்குப் பிறகு மீண்டும் முயலுங்கள்.',
     "Today's free Gemini limit is used up. Try again in a few minutes or after 1:30 pm.",
+  );
+  String get camLocked => _(
+    'பாதுகாப்புக்காக, இலை சோதனை AI எங்கள் போன் ஆப்பில் மட்டும் இயங்கும். இணையதளம் நேரடி தரவைக் காட்ட மட்டுமே.',
+    'For safety, the leaf-check AI runs only in our phone app. The website shows live data only.',
   );
   String get camOffline => _(
     'AI இப்போது கிடைக்கவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.',

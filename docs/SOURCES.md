@@ -49,3 +49,11 @@ Only facts stated on these pages are shown (checked 2026-11-25).
 | Aloe vera (கற்றாழை) | 25–40 °C; well-drained laterite to loamy soil, pH 7.0–8.5; mainly rainfed, 4–5 irrigations in summer; suckers at 90 x 90 cm; harvest 6–7 months; rots in waterlogging | [TNAU Agritech – Aloe](https://agritech.tnau.ac.in/horticulture/horti_medicinal%20crops_aloe.html) | H |
 | Mint (புதினா) | well-drained loamy soil rich in organic matter, pH 6.5–7.0; irrigation twice a week; rooted stem cuttings 40 x 40 cm, June–July; first cut about 5 months, then every 3 months | [TNAU Agritech – Mint](https://agritech.tnau.ac.in/horticulture/horti_aromatic%20crops_mint.html) | H |
 | Karpooravalli (கற்பூரவல்லி, Plectranthus amboinicus) | none: TNAU has no page (its "medicinal coleus" page is Coleus forskohlii, a different plant) | none | none |
+
+## IKS (traditional knowledge) screen — added 2026-11-26
+| Item | Source | Note |
+|---|---|---|
+| Panchagavya, Jeevamirtham, neem seed kernel extract, mulching | TNAU Agritech organic farming + crop protection sections (agritech.tnau.ac.in) | Site refused connections on 2026-11-26, so no recipe amounts are shown; app says "ask your local agriculture officer". Re-check pages before adding numbers. |
+| Herbal uses of tulsi, karpooravalli, aloe, mint | Common traditional home use (Siddha/Ayurveda tradition) | Shown as "traditional use only, not medical advice". Needs teacher/native review. |
+| Thirukkural 20, 1031 | Public-domain classical Tamil text | English lines are our own paraphrase. |
+| ஆடிப் பட்டம் தேடி விதை; Aadi ≈ 17 Jul–16 Aug | Tamil farming proverb; Tamil calendar month | Dates approximate (Aadi start varies by a day). |

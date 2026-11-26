@@ -69,6 +69,15 @@ Future<void> main() async {
   // Store), so it uses the debug provider with the token the owner registered.
   // Web (Chrome emergency view): no App Check — a debug token must never be
   // put in a public web page. There Jarvis may fall back to offline answers.
+  // Web: App Check via reCAPTCHA v3 when a (public) site key is given at build
+  // time with --dart-define=RECAPTCHA_SITE_KEY=... Without it the website
+  // shows live data and says the AI is in the phone app.
+  const webSiteKey = String.fromEnvironment('RECAPTCHA_SITE_KEY');
+  if (kIsWeb && webSiteKey.isNotEmpty) {
+    try {
+      await FirebaseAppCheck.instance.activate(providerWeb: ReCaptchaV3Provider(webSiteKey));
+    } catch (_) {}
+  }
   if (!kIsWeb) {
     try {
       await FirebaseAppCheck.instance.activate(

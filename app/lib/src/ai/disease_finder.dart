@@ -154,6 +154,7 @@ visible_signs_ta: one short spoken-Tamil sentence, no symbols. Never say it is c
       // Tell the owner the real reason: the free daily Gemini limit vs no internet.
       final t = err.toLowerCase();
       final quota = t.contains('quota') || t.contains('429') || t.contains('resource_exhausted');
+      if (t.contains('app check') || t.contains('appcheck')) return DiseaseResult(status: 'locked', error: err);
       return DiseaseResult(status: quota ? 'quota' : 'offline', error: err);
     }
     return parse(raw, data);

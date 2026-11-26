@@ -1,6 +1,6 @@
 # Smart Agro — exhibition speech (version 2)
 ## Topic: IKS-based Sustainable Agriculture and Herbal Medicine
-**Speakers:** Nikilan (N) and Srikkash (S) · about 450 words ≈ 3 minutes at a calm pace.
+**Speakers:** Nikilan (N) and Srikkash (S) · about 510 words ≈ 3 min 20 s at a calm pace. Only section 6b and two judge answers are NEW; everything else is unchanged.
 Lines in *italics* are actions. Practise the demos with the real board + phone.
 Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). Do not add other numbers on stage.
 
@@ -36,6 +36,11 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 **S:** Now the leaf. The AI looks at the photo *and* the sensor data together, and tells us what the problem *may* be, how sure it is, and an **organic** remedy, like neem or better airflow, from our checked list.
 **N:** The Diseases screen shows twelve tulsi problems with today's risk. And harvest follows TNAU: first harvest at ninety days, then every seventy-five days.
 
+### 6b. NEW — Demo 4: our ancestors' knowledge in the app (20 s)
+*(N opens More → Traditional knowledge (IKS))*
+**N:** This screen keeps our ancestors' farming knowledge: Panchagavya, Jeevamirtham, neem spray, mulching, and Aadi pattam, the traditional planting season.
+**S:** Under each one, the app shows how our sensors help it. Mulching keeps the soil wet longer, so our pump runs less. And our herb friend answers these questions in Tamil too.
+
 ### 7. Safety and trust (20 s)
 **N:** The pump can run at most twenty seconds, then must rest ten minutes. That rule lives inside the board; no app or AI can override it.
 **S:** We give risk alerts, never a medical or plant diagnosis. We tested it with more than seven hundred automated tests, and two hundred Tamil and English questions to the real AI.
@@ -56,6 +61,9 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 - **Does tulsi cure diseases?** Say: "These herbs are *traditionally used* in Siddha and Ayurveda. Our project grows healthy medicinal plants; medical advice must come from a doctor."
 - **What if Wi-Fi fails?** The pump turns OFF automatically, and the assistant falls back to offline Tamil answers.
 - **Other plants?** Four herbs are in the list; only tulsi has a board today. Each new board makes one more plant live.
+
+- **NEW: Is the IKS screen proven?** Practices are from TNAU's organic farming pages; we show no recipe amounts and say "ask your agriculture officer". Herbal uses are marked "traditional use, not medical advice". Thirukkural 20: «நீரின்றி அமையாது உலகு» — without water, the world cannot go on.
+- **NEW: Why does the website say the AI works only in the phone app?** For safety the AI is locked to our own phone app (Firebase App Check), so nobody can misuse it from a public web page. The website shows live data for emergencies.
 
 ## Stage checklist (5 min before)
 1. Board powered, phone online, app logged in, volume up.

@@ -17,6 +17,7 @@ import 'camera_screen.dart';
 import 'community_screen.dart';
 import 'dashboard.dart';
 import 'diseases_screen.dart';
+import 'iks_screen.dart';
 import 'jarvis_screen.dart';
 import 'market_screen.dart';
 import 'plant_picker.dart';
@@ -460,6 +461,12 @@ class _More extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         group([
+          ListTile(
+            leading: const Icon(Icons.spa_outlined),
+            title: Text(s.ta ? 'பாரம்பரிய அறிவு (IKS)' : 'Traditional knowledge (IKS)'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const IksScreen())),
+          ),
           ListTile(
             leading: const Icon(Icons.coronavirus_outlined),
             title: Text(s.diseases),

@@ -52,6 +52,10 @@ class JarvisTools {
     'watering': "Twice a week in the first month, then weekly, adjusted by rain and soil moisture (TNAU). Never waterlogged: it causes root rot.",
     'harvest': "First harvest at 90 days after planting, then every 75 days. Cut 15 cm above the ground on a sunny day. TNAU says at full bloom; for leaf quality some prefer just before flowering.",
     'organic_pest_control': "Neem formulations, fish-oil resin soap, botanical extracts (TNAU).",
+    'traditional_practices':
+        "Indian Knowledge Systems: Panchagavya (fermented cow products, diluted growth spray), Jeevamirtham (fermented soil food), neem seed kernel extract for sucking pests, mulching with dry leaves to save water, skipping watering before rain. Aadi pattam (mid July to mid August) is the traditional planting season. Do not give exact recipe amounts; say to ask the local agriculture officer.",
+    'traditional_herbal_use':
+        "Traditional home uses only, not medical advice: tulsi for cold and cough, karpooravalli leaf juice for children's colds, aloe gel for skin and small burns, mint for digestion. Say to ask a doctor.",
   };
 
   Map<String, Object?> call(String name, Map<String, Object?> args) {

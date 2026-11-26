@@ -78,6 +78,7 @@ class _CameraScreenState extends State<CameraScreen> {
     'not_tulsi' => s.camNotTulsi,
     'offline' => s.camOffline,
     'quota' => s.camQuota,
+    'locked' => s.camLocked,
     _ => s.camUnknown,
   };
 
