@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
@@ -54,6 +55,7 @@ Future<void> main() async {
     jsonDecode(await rootBundle.loadString('assets/jarvis_tools.json')) as Map<String, dynamic>,
   );
   if (!kReleaseMode && fixtureName == 'showcase') {
+    SemanticsBinding.instance.ensureSemantics(); // the capture robot clicks by text
     runApp(ShowcaseApp(risk: RiskService(assets.rules), rulesJson: assets.rules));
     return;
   }

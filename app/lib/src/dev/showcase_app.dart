@@ -66,15 +66,18 @@ class ShowcaseBackend extends LlmBackend {
   @override
   Future<String> visionJson(String prompt, Uint8List jpeg, Map<String, Object?> schema) async {
     await Future<void>.delayed(const Duration(milliseconds: 1500));
-    return '{"image_ok": true, "is_tulsi_leaf": true, "issue_id": "leaf_spot", "confidence": 0.62, '
-        '"visible_signs_ta": "இலையில் சிறிய கருப்பு புள்ளிகள் தெரிகின்றன"}';
+    // Real Gemini result for the owner's own leaf photo (2026-11-26, gemini-3.5-flash-lite):
+    // spider_mites_thrips, confidence 0.75. Its Tamil sentence was garbled, so the
+    // same observation is written here in clean Tamil.
+    return '{"image_ok": true, "is_tulsi_leaf": true, "issue_id": "spider_mites_thrips", "confidence": 0.75, '
+        '"visible_signs_ta": "இலைகளில் சிறிய கருப்பு பூச்சிகளும் வெளிர் புள்ளிகளும் தெரிகின்றன"}';
   }
 }
 
 /// Silent voice: the showcase never uses the microphone or speaker.
 class ShowcaseVoice extends VoiceIO {
   @override
-  Future<({bool listen, bool speakTamil})> init() async => (listen: false, speakTamil: true);
+  Future<({bool listen, bool speakTamil})> init() async => (listen: true, speakTamil: true);
   @override
   Future<void> listen({
     required String localeId,

@@ -21,6 +21,8 @@ class PlantPicker extends StatelessWidget {
         final p = choice.plant;
         return PopupMenuButton<String>(
           tooltip: s.plantPick,
+          // wide enough for the Tamil status line on one row
+          constraints: const BoxConstraints(minWidth: 300, maxWidth: 360),
           onSelected: choice.pick,
           itemBuilder: (_) => [
             PopupMenuItem<String>(
