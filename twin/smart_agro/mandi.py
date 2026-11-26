@@ -12,6 +12,7 @@ import urllib.request
 
 RESOURCE = "9ef84268-d588-465a-a308-a864a43d0070"  # Current daily price of various commodities from various markets (Mandi)
 SOURCE = "Agmarknet via data.gov.in"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 
 # Herb-like / kitchen-garden items first (tulsi itself is not traded in mandis).
 PREFERRED = [
@@ -58,5 +59,7 @@ def pick_rows(records: list[dict], max_rows: int = 12) -> list[dict]:
 def fetch(api_key: str, state: str = "Tamil Nadu", limit: int = 500, timeout: float = 150) -> list[dict]:
     q = {"api-key": api_key, "format": "json", "limit": str(limit), "filters[state]": state}
     url = f"https://api.data.gov.in/resource/{RESOURCE}?" + urllib.parse.urlencode(q)
-    with urllib.request.urlopen(url, timeout=timeout) as r:
+    # data.gov.in answers 502 to Python's default User-Agent; a normal browser one works.
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read()).get("records", [])
