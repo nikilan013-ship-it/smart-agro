@@ -1,6 +1,6 @@
 # Smart Agro — exhibition speech (version 2)
 ## Topic: IKS-based Sustainable Agriculture and Herbal Medicine
-**Speakers:** Nikilan (N) and Srikkash (S) · about 510 words ≈ 3 min 20 s at a calm pace. Only section 6b and two judge answers are NEW; everything else is unchanged.
+**Speakers:** Nikilan (N) and Srikaash (S) · about 510 words ≈ 3 min 20 s at a calm pace. Only section 6b and two judge answers are NEW; everything else is unchanged.
 Lines in *italics* are actions. Practise the demos with the real board + phone.
 Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). Do not add other numbers on stage.
 

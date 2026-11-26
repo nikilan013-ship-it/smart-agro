@@ -71,7 +71,7 @@ async function phonePng(file, cropTop = 0, cropH = null) {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE"; // 13.333 x 7.5
   pres.title = "Smart Agro";
-  pres.author = "Nikilan and Srikkash";
+  pres.author = "Nikilan and Srikaash";
   pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
   const C = pres.SchemeColor;
 
@@ -123,7 +123,7 @@ async function phonePng(file, cropTop = 0, cropH = null) {
   s.addText("Smart Agro", { x: 0.9, y: 1.75, w: 8, h: 1.4, fontFace: "Cambria", fontSize: 72, bold: true, color: "F2F5F0", margin: 0, isTextBox: true });
   s.addText("மூலிகைகளை அறிவும் தொழில்நுட்பமும் சேர்ந்து காக்கின்றன", { x: 0.9, y: 3.25, w: 7.6, h: 1.0, fontSize: 24, color: "F2F5F0", margin: 0, isTextBox: true });
   s.addText("Sensors, a small board and a Tamil AI helper look after herbal plants in a pot, a kitchen garden or a farm", { x: 0.9, y: 4.35, w: 7.4, h: 0.8, fontSize: 16, color: "A9B8AD", margin: 0, isTextBox: true });
-  s.addText("Team: Nikilan and Srikkash", { x: 0.9, y: 5.85, w: 7, h: 0.45, fontSize: 18, bold: true, color: "E0B23A", margin: 0, isTextBox: true });
+  s.addText("Team: Nikilan and Srikaash", { x: 0.9, y: 5.85, w: 7, h: 0.45, fontSize: 18, bold: true, color: "E0B23A", margin: 0, isTextBox: true });
   await phone(s, "01-home.png", 9.35, 0.6, 2.9, "Home screen");
   s.addNotes("N: Tulsi, karpooravalli, kattralai, pudhina: these herbs grow in a tulsi maadam, a kitchen garden, a terrace or a farm. Siddha and Ayurveda traditionally use them. S: That is the Indian Knowledge System, IKS, living with us. Our question: can technology protect this knowledge, instead of replacing it?");
 
@@ -390,7 +390,7 @@ async function phonePng(file, cropTop = 0, cropH = null) {
     s.addText(next[i][1], { x: 1.7, y, w: 7, h: 0.58, fontSize: 19, color: "F2F5F0", valign: "middle", margin: 0, isTextBox: true });
   }
   s.addText("Our ancestors protected these herbs with knowledge. We protect them with knowledge and technology.", { x: 0.9, y: 5.25, w: 8.4, h: 0.9, fontFace: "Cambria", fontSize: 22, color: "E0B23A", margin: 0, isTextBox: true });
-  s.addText("Smart Agro: where tradition meets technology  ·  Thank you  ·  Nikilan and Srikkash", { x: 0.9, y: 6.2, w: 9, h: 0.5, fontSize: 17, bold: true, color: "F2F5F0", margin: 0, isTextBox: true });
+  s.addText("Smart Agro: where tradition meets technology  ·  Thank you  ·  Nikilan and Srikaash", { x: 0.9, y: 6.2, w: 9, h: 0.5, fontSize: 17, bold: true, color: "F2F5F0", margin: 0, isTextBox: true });
   const qr = fs.readFileSync(path.join(PROJECT, "docs", "posters", "qr-website.png"));
   s.addImage({ data: "image/png;base64," + qr.toString("base64"), x: 10.3, y: 2.6, w: 2.3, h: 2.3, objectName: "Website QR code", altText: "QR code to smart-agro-10ae4.web.app" });
   s.addText("Scan to try the website", { x: 10.0, y: 5.0, w: 2.9, h: 0.4, fontSize: 13, color: "A9B8AD", align: "center", margin: 0, isTextBox: true });

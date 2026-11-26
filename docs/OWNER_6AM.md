@@ -46,7 +46,7 @@ Write one line, e.g. "Jarvis online works, camera works" or "Jarvis says offline
 Also: read the Tamil in the app and in `docs/SPEECH_SCRIPT.md` and tell me any odd words.
 
 ## Practise the speech
-`docs/SPEECH_SCRIPT.md` — 2½ minutes, Nikilan + Srikkash, with demo steps and judge answers.
+`docs/SPEECH_SCRIPT.md` — 2½ minutes, Nikilan + Srikaash, with demo steps and judge answers.
 
 ## Note about the video
 `docs/Smart-Agro-Video.mp4` (3 min 4 s, narrated) is fixed: slide 4 now says "sends live values to the cloud"

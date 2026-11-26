@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Agro box posters</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { margin:0; }
+  :root { --ink:#141B17; --paper:#F4F6F1; --leaf:#2E6B3F; --leaf2:#5BD27A; --gold:#E0B23A; --muted:#A9B8AD; --water:#4FA3D9; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter','Noto Sans Tamil',sans-serif; color:var(--ink); }
+  .ta { font-family:'Noto Sans Tamil',sans-serif; }
+  .p { position:relative; overflow:hidden; display:none; }
+  body[data-p="all"] .p { display:block; margin:10mm; outline:1px dashed #999; }
+  .dark { background:var(--ink); color:#EEF3EC; }
+  .light { background:var(--paper); }
+  .kolam::before { content:''; position:absolute; inset:0; opacity:.08; pointer-events:none;
+    background-image: radial-gradient(circle,currentColor 1.4px,transparent 1.8px), linear-gradient(45deg,transparent 47%,currentColor 48%,currentColor 52%,transparent 53%), linear-gradient(-45deg,transparent 47%,currentColor 48%,currentColor 52%,transparent 53%);
+    background-size:9mm 9mm; background-position:0 0,4.5mm 4.5mm,4.5mm 4.5mm; }
+  .p > * { position:relative; }
+  .p > .wave { position:absolute; }
+  .p.show { display:block; }
+  #front.show { display:grid; }
+  .k { color:var(--gold); font-weight:500; }
+  .serif { font-family:'Fraunces',Georgia,serif; font-weight:600; line-height:1; }
+  .wave { position:absolute; left:0; right:0; bottom:0; height:9mm; opacity:.9;
+    background-image: radial-gradient(circle, var(--leaf2) 1mm, transparent 1.25mm), radial-gradient(circle, var(--gold) 1mm, transparent 1.25mm), radial-gradient(circle, var(--water) 1mm, transparent 1.25mm);
+    background-size:5mm 5mm, 8mm 6.5mm, 9.5mm 7.5mm; -webkit-mask: linear-gradient(to top,#000,transparent); }
+
+  /* 1. FRONT 45 x 20.5 */
+  #front { width:450mm; height:205mm; padding:18mm 22mm; display:grid; grid-template-columns:1fr 70mm; gap:16mm; align-items:center; }
+  #front .t { font-size:46mm; }
+  #front .s { font-size:12mm; margin-top:7mm; line-height:1.3; }
+  #front .q { font-size:9mm; color:var(--muted); margin-top:5mm; }
+  #front .qr img { width:70mm; height:70mm; background:var(--paper); border-radius:5mm; padding:3mm; display:block; }
+  #front .qr div { text-align:center; color:var(--muted); font-size:5mm; margin-top:3mm; }
+  #front .team { font-size:6.5mm; margin-top:9mm; }
+
+  /* 2. BACK 45 x 20.5 : how it works */
+  #how { width:450mm; height:205mm; padding:15mm 20mm; }
+  #how h2 { font-size:18mm; }
+  .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:7mm; margin-top:14mm; }
+  .step { background:#fff; border:0.8mm solid var(--ink); border-radius:6mm; padding:7mm 6mm; position:relative; }
+  .step .n { width:13mm; height:13mm; border-radius:50%; background:var(--ink); color:var(--gold); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:7mm; }
+  .step b { display:block; font-size:9.5mm; margin-top:6mm; }
+  .step .tt { color:var(--leaf); font-size:6.5mm; margin-top:2mm; }
+  .step p { font-size:6mm; color:#45554A; margin-top:4mm; line-height:1.35; }
+  .step:not(:last-child)::after { content:'›'; position:absolute; right:-6mm; top:40%; font-size:12mm; color:var(--leaf); }
+  #how .foot { margin-top:12mm; font-size:7mm; color:#45554A; }
+
+  /* 3,4. SIDES 29 x 20.5 */
+  .side { width:290mm; height:205mm; padding:14mm 16mm; }
+  .side h2 { font-size:12.5mm; }
+  .side .sub { font-size:6mm; margin-top:3mm; }
+  .list { margin-top:9mm; display:grid; gap:6mm; }
+  .row { display:grid; grid-template-columns:62mm 1fr; gap:6mm; align-items:start; }
+  .row b { font-size:7.5mm; }
+  .row b .ta { display:block; font-size:6mm; font-weight:500; color:var(--leaf2); margin-top:1mm; }
+  .row span { font-size:6.6mm; line-height:1.4; }
+  .light .row b .ta { color:var(--leaf); }
+  .note { position:absolute; left:16mm; right:16mm; bottom:12mm; font-size:4.3mm; opacity:.75; }
+  .bubble { background:#fff; color:var(--ink); border-radius:6mm 6mm 6mm 1mm; padding:5mm 6mm; font-size:6.5mm; margin-top:6mm; display:inline-block; }
+  .bubble.r { background:var(--leaf); color:#fff; border-radius:6mm 6mm 1mm 6mm; margin-left:20mm; font-size:5.5mm; line-height:1.4; }
+
+  /* 5. BIG BACK BOARD A2 landscape 594 x 420 */
+  #board { width:594mm; height:420mm; padding:28mm 32mm; }
+  #board .t { font-size:30mm; }
+  #board .s { font-size:11mm; margin-top:6mm; }
+  .herbs { display:grid; grid-template-columns:repeat(4,1fr); gap:10mm; margin-top:20mm; }
+  .herb { background:rgba(238,243,236,.07); border:0.6mm solid rgba(238,243,236,.2); border-radius:8mm; padding:12mm; min-height:150mm; }
+  .herb .dot { width:34mm; height:34mm; border-radius:50%; background:var(--leaf); display:flex; align-items:center; justify-content:center; }
+  .herb .dot i { width:13mm; height:20mm; background:var(--leaf2); border-radius:50% 50% 50% 50% / 70% 70% 30% 30%; display:block; transform:rotate(-20deg); }
+  .herb b { display:block; font-size:14mm; margin-top:10mm; }
+  .herb .en { color:var(--muted); font-size:6.5mm; margin-top:2mm; }
+  .herb p { font-size:8mm; margin-top:8mm; line-height:1.45; }
+  .kural { margin-top:20mm; display:grid; grid-template-columns:1fr 1fr; gap:14mm; }
+  .kural > div { border-left:1.5mm solid var(--gold); padding-left:8mm; }
+  .kural .ta { font-size:13mm; color:var(--leaf2); }
+  .kural .en { font-size:7.5mm; color:var(--muted); margin-top:3mm; }
+  #board .small { position:absolute; left:32mm; bottom:18mm; font-size:5mm; color:var(--muted); }
+
+  /* LABELS on A4 */
+  #a4 { width:210mm; height:297mm; background:#fff; padding:12mm; }
+  #a4 .hint { font-size:3.2mm; color:#666; margin-bottom:5mm; }
+  .cut { border:0.25mm dashed #999; padding:2mm; display:inline-block; margin:0 3mm 4mm 0; }
+  .banner { width:100mm; height:50mm; border-radius:3mm; padding:5mm 6mm; display:flex; flex-direction:column; justify-content:center; }
+  .banner .t { font-size:13mm; }
+  .banner .q { font-size:4.2mm; margin-top:3mm; color:var(--gold); }
+  .banner .qt { font-size:3.1mm; white-space:nowrap; margin-top:1.5mm; color:var(--muted); }
+  .tag { width:100mm; height:40mm; border-radius:3mm; padding:4mm 6mm; display:grid; grid-template-columns:22mm 1fr; gap:5mm; align-items:center; }
+  .tag .ic { width:22mm; height:22mm; border-radius:50%; background:var(--ink); display:flex; align-items:center; justify-content:center; }
+  .tag b { font-size:8.5mm; display:block; }
+  .tag .ta { font-size:5mm; color:var(--leaf); font-weight:500; display:block; margin-top:1mm; }
+  .tag .d { font-size:3.4mm; color:#45554A; margin-top:1.5mm; display:block; line-height:1.3; }
+</style>
+</head>
+<body data-p="all">
+
+<section class="p dark kolam" id="front">
+  <div>
+    <div class="k" style="font-size:7mm">IKS-based Sustainable Agriculture and Herbal Medicine</div>
+    <div class="serif t" style="margin-top:6mm">Smart Agro</div>
+    <div class="s ta">மூலிகைகளை அறிவும் தொழில்நுட்பமும் சேர்ந்து காக்கின்றன</div>
+    <div class="q">Where tradition meets technology</div>
+    <div class="team">Team: <b>Nikilan · Srikaash</b></div>
+  </div>
+  <div class="qr"><img src="qr-website.png"><div>Scan: live dashboard</div></div>
+  <div class="wave"></div>
+</section>
+
+<section class="p light" id="how">
+  <div class="k" style="color:#8A6A10;font-size:6mm">How our model works</div>
+  <h2 class="serif" style="margin-top:3mm">From the soil to your phone, in Tamil</h2>
+  <div class="flow">
+    <div class="step"><div class="n">1</div><b>Sensors</b><div class="tt ta">சென்சார்கள்</div><p>Temperature, humidity, soil moisture and rain, at the plant</p></div>
+    <div class="step"><div class="n">2</div><b>ESP8266</b><div class="tt ta">பலகை</div><p>Reads them every 2 s and sends them over Wi-Fi. Safety rules live here</p></div>
+    <div class="step"><div class="n">3</div><b>Cloud</b><div class="tt ta">மேகம் (Firebase)</div><p>Keeps live values and history, safely</p></div>
+    <div class="step"><div class="n">4</div><b>App + AI</b><div class="tt ta">மூலிகை நண்பன்</div><p>Tamil answers, leaf check, risk alerts, phone calls</p></div>
+    <div class="step"><div class="n">5</div><b>Pump</b><div class="tt ta">தானியங்கி நீர்</div><p>Waters only when the soil is really dry. Max 20 s, then rest</p></div>
+  </div>
+  <div class="foot">No water by habit, only by need · organic remedies · risk alerts, never a diagnosis</div>
+</section>
+
+<section class="p dark kolam side" id="iks">
+  <div class="k" style="font-size:5.5mm">Indian Knowledge Systems</div>
+  <h2 class="serif" style="margin-top:3mm">Our ancestors' farming wisdom</h2>
+  <div class="list">
+    <div class="row"><b>Panchagavya<span class="ta">பஞ்சகவ்யா</span></b><span>Five cow products, fermented: a natural growth spray</span></div>
+    <div class="row"><b>Jeevamirtham<span class="ta">ஜீவாமிர்தம்</span></b><span>Fermented food for the life in the soil</span></div>
+    <div class="row"><b>Neem spray<span class="ta">வேப்பங்கொட்டை சாறு</span></b><span>The traditional first answer to sucking pests</span></div>
+    <div class="row"><b>Mulching<span class="ta">மூடாக்கு</span></b><span>Dry leaves keep soil moist, so the pump runs less</span></div>
+    <div class="row"><b>Aadi pattam<span class="ta">ஆடிப் பட்டம்</span></b><span>The Tamil season to plant, now shown in our app</span></div>
+  </div>
+  <div class="note">Each practice is linked to a live sensor in our app</div>
+</section>
+
+<section class="p light side" id="ai">
+  <div class="k" style="color:#8A6A10;font-size:5.5mm">Our herb friend</div>
+  <h2 class="serif ta" style="margin-top:3mm;font-family:'Noto Sans Tamil'">மூலிகை நண்பன்</h2>
+  <div class="sub">Ask in Tamil. It answers from the real sensors.</div>
+  <div class="bubble ta">செடிக்கு தண்ணீர் தேவையா?</div><br>
+  <div class="bubble r ta">மண் ஈரம் குறைவு. அதிகாலையில் நீர் ஊற்றி, மூடாக்கு போடுங்கள்.</div>
+  <div class="list" style="margin-top:7mm">
+    <div class="row"><b>It calls you</b><span>Important problems ring like a phone call</span></div>
+    <div class="row"><b>Leaf check</b><span>Photo + sensors → possible problem + organic remedy</span></div>
+    <div class="row"><b>Always safe</b><span>Asks before watering. The board's limits cannot be overridden</span></div>
+  </div>
+</section>
+
+<section class="p dark kolam" id="board">
+  <div class="k" style="font-size:9mm">Smart Agro · IKS-based Sustainable Agriculture and Herbal Medicine</div>
+  <div class="serif t" style="margin-top:8mm">Four herbs, one living garden</div>
+  <div class="s ta">துளசி · கற்பூரவல்லி · கற்றாழை · புதினா</div>
+  <div class="herbs">
+    <div class="herb"><div class="dot"><i></i></div><b class="ta">துளசி</b><div class="en">Tulsi · holy basil</div><p>Used at home for cold and cough. Our connected plant, live on the app.</p></div>
+    <div class="herb"><div class="dot"><i></i></div><b class="ta">கற்பூரவல்லி</b><div class="en">Karpooravalli</div><p>Leaf juice used for children's colds.</p></div>
+    <div class="herb"><div class="dot"><i></i></div><b class="ta">கற்றாழை</b><div class="en">Aloe vera</div><p>Gel used on skin and small burns.</p></div>
+    <div class="herb"><div class="dot"><i></i></div><b class="ta">புதினா</b><div class="en">Mint</div><p>Added to food to help digestion.</p></div>
+  </div>
+  <div class="kural">
+    <div><div class="ta">நீரின்றி அமையாது உலகு</div><div class="en">Without water, the world cannot go on. (Thirukkural 20)</div></div>
+    <div><div class="ta">சுழன்றும்ஏர்ப் பின்னது உலகம்</div><div class="en">However the world turns, it follows the plough. (Thirukkural 1031)</div></div>
+  </div>
+  <div class="small">Traditional uses only, not medical advice · Team Nikilan · Srikaash</div>
+  <div class="wave"></div>
+</section>
+
+<section class="p" id="a4">
+  <div class="hint">Smart Agro labels · print at 100% (no "fit to page") · cut on the dashed lines · banner 10 × 5 cm, labels 10 × 4 cm</div>
+  <div class="cut" id="lab-banner"><div class="banner dark kolam" style="position:relative;overflow:hidden"><div class="serif t">Smart Agro</div><div class="q">Where tradition meets technology</div><div class="qt ta">பாரம்பரியமும் தொழில்நுட்பமும் சந்திக்கும் இடம்</div></div></div>
+  <div class="cut" id="lab-compost"><div class="tag light"><div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#E0B23A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20c0-4 2-7 6-7s6 3 6 7"/><path d="M12 13V6"/><path d="M12 9c-2-2-4-2-5-1 1 2 3 2 5 1z"/><path d="M12 7c2-2 4-2 5-1-1 2-3 2-5 1z"/></svg></div><div><b>Compost</b><span class="ta">இயற்கை உரம்</span><span class="d">Kitchen and leaf waste becomes food for the soil</span></div></div></div>
+  <div class="cut" id="lab-effects"><div class="tag light"><div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#E0B23A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div><b>Effects</b><span class="ta">விளைவுகள்</span><span class="d">Less water, no chemicals, healthier herbs</span></div></div></div>
+  <div class="cut" id="lab-herbal"><div class="tag light"><div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#E0B23A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11C12 6 8 4 4 4c0 5 3 7 8 7z"/><path d="M12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/></svg></div><div><b>Herbal plant</b><span class="ta">மூலிகைச் செடி</span><span class="d">Tulsi with live sensors in the soil</span></div></div></div>
+  <div class="cut" id="lab-control"><div class="tag light"><div class="ic"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#E0B23A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><div><b>Control room</b><span class="ta">கட்டுப்பாட்டு அறை</span><span class="d">ESP8266 board and relay: the brain and the safety rules</span></div></div></div>
+</section>
+
+<script>
+  const p = new URLSearchParams(location.search).get('p');
+  if (p) { document.body.dataset.p = p; document.getElementById(p).classList.add('show'); }
+</script>
+</body>
+</html>
