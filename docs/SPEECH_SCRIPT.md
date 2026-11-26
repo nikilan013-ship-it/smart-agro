@@ -1,6 +1,6 @@
 # Smart Agro — exhibition speech (version 2)
 ## Topic: IKS-based Sustainable Agriculture and Herbal Medicine
-**Speakers:** Nikilan (N) and Srikaash (S) · about 510 words ≈ 3 min 20 s at a calm pace. Only section 6b and two judge answers are NEW; everything else is unchanged.
+**Speakers:** Nikilan (N) and Srikaash (S) · about 580 words ≈ 3 min 35 s at a calm pace. Only section 6b and the judge answers marked NEW are new; every other line is unchanged from the version you memorised.
 Lines in *italics* are actions. Practise the demos with the real board + phone.
 Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). Do not add other numbers on stage.
 
@@ -36,10 +36,15 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 **S:** Now the leaf. The AI looks at the photo *and* the sensor data together, and tells us what the problem *may* be, how sure it is, and an **organic** remedy, like neem or better airflow, from our checked list.
 **N:** The Diseases screen shows twelve tulsi problems with today's risk. And harvest follows TNAU: first harvest at ninety days, then every seventy-five days.
 
-### 6b. NEW — Demo 4: our ancestors' knowledge in the app (20 s)
+### 6b. NEW — Demo 4: our ancestors' knowledge in the app (35 s)
+*(S points at the Home screen card "இன்றைய பாரம்பரிய அறிவுரை")*
+**S:** On the Home screen, every day, the app gives one traditional tip that matches the live sensors. If fungus risk rises, it says neem spray and airflow. If the soil is dry, water at dawn and mulch.
 *(N opens More → Traditional knowledge (IKS))*
 **N:** This screen keeps our ancestors' farming knowledge: Panchagavya, Jeevamirtham, neem spray, mulching, and Aadi pattam, the traditional planting season.
+**N:** It also has a Tamil month calendar. Now it is Karthigai, so it says: spray neem on a dry day.
 **S:** Under each one, the app shows how our sensors help it. Mulching keeps the soil wet longer, so our pump runs less. And our herb friend answers these questions in Tamil too.
+*(S presses the small FLASH button on the board once; the pump runs 5 seconds)*
+**S:** And no phone is needed to try it: one press on this button waters the plant for five seconds, with the same safety rules.
 
 ### 7. Safety and trust (20 s)
 **N:** The pump can run at most twenty seconds, then must rest ten minutes. That rule lives inside the board; no app or AI can override it.
