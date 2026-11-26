@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/iks_tips.dart';
 import '../data/reading.dart';
 import '../data/risk.dart';
 import '../data/sensor_repo.dart';
 import '../data/stats.dart';
 import '../strings.dart';
 import 'history_chart.dart';
+import 'iks_screen.dart';
 import 'theme.dart';
 
 int _nowSec() => DateTime.now().millisecondsSinceEpoch ~/ 1000;
@@ -193,6 +195,18 @@ class DashboardView extends StatelessWidget {
             latest: latest,
             pumpResult: pumpResult,
             stale: latest != null && freshness(latest, now) == Freshness.stale,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: pad,
+          child: IksTipCard(
+            tip: iksTipFor(
+              now: DateTime.fromMillisecondsSinceEpoch(now * 1000),
+              latest: latest,
+              stale: latest != null && freshness(latest, now) == Freshness.stale,
+              alerts: alerts,
+            ),
           ),
         ),
         if (pumpControl != null) ...[const SizedBox(height: 12), Padding(padding: pad, child: pumpControl)],
@@ -758,4 +772,47 @@ class _Notice extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Home: today's traditional (IKS) tip, matched to the live risk and the
+/// Tamil month. Tap opens the Traditional knowledge screen.
+class IksTipCard extends StatelessWidget {
+  const IksTipCard({super.key, required this.tip});
+  final IksTip tip;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AgroColors.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const IksScreen())),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.spa_outlined, color: c.leaf),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.ta ? 'இன்றைய பாரம்பரிய அறிவுரை' : "Today's traditional tip",
+                      style: TextStyle(color: c.leaf, fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(s.ta ? tip.ta : tip.en, style: const TextStyle(height: 1.5)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: c.muted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

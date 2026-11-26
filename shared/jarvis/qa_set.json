@@ -342,6 +342,28 @@
         "get_sensor_data"
       ],
       "no_numbers": true
+    },
+    {
+      "id": "iks_panchagavya",
+      "world": "normal",
+      "ask": [
+        "பஞ்சகவ்யா என்றால் என்ன? எப்படி செய்வது?"
+      ],
+      "tools_any": [
+        "get_care_guide"
+      ],
+      "no_numbers": true
+    },
+    {
+      "id": "iks_tulsi_use",
+      "world": "normal",
+      "ask": [
+        "துளசி எதற்குப் பயன்படும்?"
+      ],
+      "tools_any": [
+        "get_care_guide"
+      ],
+      "no_numbers": true
     }
   ]
 }

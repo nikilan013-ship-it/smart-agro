@@ -310,7 +310,7 @@ class S {
   String get dzLooks => _('எப்படித் தெரியும்', 'What it looks like');
   String get dzCause => _('காரணம்', 'Cause');
   String get dzSpread => _('எப்படிப் பரவும்', 'How it spreads');
-  String get dzCure => _('இயற்கை தீர்வு', 'Organic remedy');
+  String get dzCure => _('இயற்கை, பாரம்பரியத் தீர்வு', 'Organic and traditional remedy');
   String get dzEnglishNote =>
       _('விவரங்கள் சரிபார்த்த ஆதாரங்களிலிருந்து ஆங்கிலத்தில் உள்ளன', 'Details are from checked sources');
   String get jarvisNav => _('நண்பன்', 'Nanban');

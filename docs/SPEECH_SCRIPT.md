@@ -69,6 +69,8 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 - **NEW: What does the board light mean?** One short blink every 2 s = all good. Double blink = a sensor reading is broken. Steady = pump on. Fast blink = looking for Wi-Fi.
 - **NEW: Tamil month calendar?** The IKS screen shows this Tamil month (now Karthigai) and what to do for the herbs, from Chithirai to Panguni.
 
+- **NEW: How is the whole app IKS-based?** Home shows "Today's traditional tip", picked from the live risk (neem for fungus, mulching for dry soil, a cloth cover for cold, drainage like a raised tulsi maadam) or from the Tamil month. Every disease remedy has its traditional tip, each herb page shows its traditional use, and மூலிகை நண்பன் adds the matching traditional practice to its advice.
+
 ## Stage checklist (5 min before)
 1. Board powered, phone online, app logged in, volume up.
 2. Home shows "updated … ago" (green), not "board silent".

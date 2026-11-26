@@ -60,6 +60,9 @@ const iksHerbs = <(String, String, String, String)>[
   ('புதினா', 'Mint', 'செரிமானத்துக்காக உணவில் சேர்க்கப்பட்டது', 'Added to food to help digestion'),
 ];
 
+/// Plant id (lib/src/data/plants.dart) -> row in [iksHerbs].
+const iksHerbIndex = {'tulsi': 0, 'karpooravalli': 1, 'kattralai': 2, 'pudhina': 3};
+
 /// Classical Tamil sayings on farming (public domain).
 const iksSayings = <(String, String)>[
   ('நீரின்றி அமையாது உலகு', 'Without water, the world cannot go on. (Thirukkural 20)'),

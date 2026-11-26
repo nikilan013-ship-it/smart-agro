@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/plants.dart';
 import '../strings.dart';
+import 'iks_screen.dart';
 import 'theme.dart';
 
 /// Home title: the selected plant + a dropdown of every plant in the garden,
@@ -155,6 +156,41 @@ class PlantNotConnected extends StatelessWidget {
             ),
           ),
         ),
+        if (iksHerbIndex[plant.id] != null) ...[
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.spa_outlined, size: 18, color: c.leaf),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          s.ta ? 'பாரம்பரியப் பயன் (IKS)' : 'Traditional use (IKS)',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    s.ta ? iksHerbs[iksHerbIndex[plant.id]!].$3 : iksHerbs[iksHerbIndex[plant.id]!].$4,
+                    style: const TextStyle(height: 1.5),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    s.ta ? 'பாரம்பரியப் பயன் மட்டும், மருத்துவ ஆலோசனை அல்ல.' : 'Traditional use only, not medical advice.',
+                    style: TextStyle(color: c.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

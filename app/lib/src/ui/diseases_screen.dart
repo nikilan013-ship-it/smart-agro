@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/iks_tips.dart';
 import '../data/risk.dart';
 import '../strings.dart';
 import 'theme.dart';
@@ -143,6 +144,20 @@ class _DiseaseDetail extends StatelessWidget {
                           ),
                         ),
                         Expanded(child: Text(x)),
+                      ],
+                    ),
+                  ),
+                if (iksTipForRule('${rule['id']}') case final tip?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, right: 8),
+                          child: Icon(Icons.spa_outlined, size: 16, color: c.leaf),
+                        ),
+                        Expanded(child: Text(s.ta ? tip.ta : tip.en, style: TextStyle(color: c.leaf, height: 1.4))),
                       ],
                     ),
                   ),
