@@ -65,11 +65,16 @@ Every fact below comes from our project or our sources (TNAU Agritech, CIMAP). D
 - **NEW: Is the IKS screen proven?** Practices are from TNAU's organic farming pages; we show no recipe amounts and say "ask your agriculture officer". Herbal uses are marked "traditional use, not medical advice". Thirukkural 20: «நீரின்றி அமையாது உலகு» — without water, the world cannot go on.
 - **NEW: Why does the website say the AI works only in the phone app?** For safety the AI is locked to our own phone app (Firebase App Check), so nobody can misuse it from a public web page. The website shows live data for emergencies.
 
+- **NEW: Can I try it without the phone?** Yes: press the small FLASH button on the board once. It waters for 5 seconds, through the same safety rules. Press again within 10 minutes and the light flashes 3 times: "resting, refused".
+- **NEW: What does the board light mean?** One short blink every 2 s = all good. Double blink = a sensor reading is broken. Steady = pump on. Fast blink = looking for Wi-Fi.
+- **NEW: Tamil month calendar?** The IKS screen shows this Tamil month (now Karthigai) and what to do for the herbs, from Chithirai to Panguni.
+
 ## Stage checklist (5 min before)
 1. Board powered, phone online, app logged in, volume up.
 2. Home shows "updated … ago" (green), not "board silent".
 3. Mooligai Nanban tab: tap one suggestion once to warm up.
 4. Keep one tulsi leaf + wet tissue ready.
+4b. Board light: one short blink every 2 s means ready. Do not hold FLASH for 3 s (that opens Wi-Fi setup).
 5. Backup: website https://smart-agro-10ae4.web.app on a laptop; offline answers if the internet is down.
 
 *Please read the Tamil lines and the whole speech aloud once, and change any words so they sound like you.*

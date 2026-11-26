@@ -5,6 +5,29 @@ import 'package:smart_agro/src/ui/iks_screen.dart';
 import 'ai_screens_test.dart' show wrap, tall;
 
 void main() {
+  test('Tamil month: today is Karthigai, edges are right', () {
+    String m(int y, int mo, int d) => tamilMonths[tamilMonthIndex(DateTime(y, mo, d))].en;
+    expect(m(2026, 11, 26), 'Karthigai');
+    expect(m(2026, 1, 13), 'Margazhi');
+    expect(m(2026, 1, 14), 'Thai');
+    expect(m(2026, 4, 13), 'Panguni');
+    expect(m(2026, 4, 14), 'Chithirai');
+    expect(m(2026, 7, 17), 'Aadi');
+    expect(m(2026, 12, 31), 'Margazhi');
+  });
+
+  testWidgets('calendar shows this month, expands to all 12', (t) async {
+    tall(t);
+    await t.pumpWidget(wrap(IksScreen(now: DateTime(2026, 11, 26))));
+    expect(find.text('கார்த்திகை'), findsOneWidget);
+    expect(find.text('இந்த மாதம்'), findsOneWidget);
+    expect(find.text('தை'), findsNothing);
+    await t.tap(find.text('12 மாதங்களையும் காட்டு'));
+    await t.pump();
+    expect(find.text('தை'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   test('Aadi pattam: 17 July to 16 August only', () {
     expect(isAadi(DateTime(2026, 7, 16)), isFalse);
     expect(isAadi(DateTime(2026, 7, 17)), isTrue);

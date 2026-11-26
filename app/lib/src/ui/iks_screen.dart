@@ -71,6 +71,47 @@ const iksSayings = <(String, String)>[
 bool isAadi(DateTime d) =>
     (d.month == 7 && d.day >= 17) || (d.month == 8 && d.day <= 16);
 
+
+/// Tamil solar months (start day is approximate, can shift by one day) and
+/// what to do for the herbs in each season. Season facts are general Tamil
+/// Nadu weather: hot Chithirai–Vaikasi, northeast monsoon Aippasi–Margazhi.
+class TamilMonth {
+  const TamilMonth(this.ta, this.en, this.month, this.day, this.doTa, this.doEn);
+  final String ta, en;
+  final int month, day; // starts on this Gregorian date (approx.)
+  final String doTa, doEn;
+}
+
+const tamilMonths = <TamilMonth>[
+  TamilMonth('சித்திரை', 'Chithirai', 4, 14, 'கடும் வெயில்: மூடாக்கு போட்டு, அதிகாலையில் நீர்.', 'Hottest weeks: mulch and water early morning.'),
+  TamilMonth('வைகாசி', 'Vaikasi', 5, 15, 'வெயில் தொடரும்: இளம் செடிக்கு நிழல், இலைகளைக் காலையில் பறிக்கவும்.', 'Still hot: shade young plants, pick leaves in the morning.'),
+  TamilMonth('ஆனி', 'Aani', 6, 15, 'காற்று அதிகம்: உயரமான செடிக்குக் குச்சி கட்டவும்.', 'Windy: tie tall plants to a stick.'),
+  TamilMonth('ஆடி', 'Aadi', 7, 17, 'ஆடிப் பட்டம்: புதிய செடி நட நல்ல காலம்.', 'Aadi pattam: the traditional time to plant.'),
+  TamilMonth('ஆவணி', 'Avani', 8, 17, 'புதிய செடி வேர் பிடிக்கும்: களை எடுக்கவும்.', 'New plants take root: remove weeds.'),
+  TamilMonth('புரட்டாசி', 'Purattasi', 9, 17, 'மழை தொடங்கும்: தொட்டியில் நீர் வடிகிறதா பாருங்கள்.', 'Rains begin: check the pot drains well.'),
+  TamilMonth('ஐப்பசி', 'Aippasi', 10, 18, 'வடகிழக்கு பருவமழை: நீர் தேங்காமல் பாருங்கள், பூஞ்சை கவனம்.', 'Northeast monsoon: no standing water, watch for fungus.'),
+  TamilMonth('கார்த்திகை', 'Karthigai', 11, 17, 'மழையும் ஈரமும்: மழை இல்லாத நாளில் வேம்புத் தெளிப்பு.', 'Rain and damp: spray neem on a dry day.'),
+  TamilMonth('மார்கழி', 'Margazhi', 12, 16, 'பனிக் காலம்: மாலையில் நீர் வேண்டாம். கோலம் போடும் மாதம்.', 'Cool, dewy mornings: no evening watering. The month of kolam.'),
+  TamilMonth('தை', 'Thai', 1, 14, 'பொங்கல்: அறுவடை, செடியைக் கவாத்து செய்யவும்.', 'Pongal: harvest and trim the plants.'),
+  TamilMonth('மாசி', 'Maasi', 2, 13, 'வறட்சி தொடங்கும்: சென்சார் சொல்வதைப் பார்த்து நீர்.', 'Dry season starts: water by the soil sensor.'),
+  TamilMonth('பங்குனி', 'Panguni', 3, 15, 'வெப்பம் கூடும்: கோடைக்கு மூடாக்கு தயார் செய்யவும்.', 'Getting hot: get mulch ready for summer.'),
+];
+
+/// Index into [tamilMonths] for a date.
+int tamilMonthIndex(DateTime d) {
+  final key = d.month * 100 + d.day;
+  var best = -1, bestKey = -1;
+  for (var i = 0; i < tamilMonths.length; i++) {
+    final m = tamilMonths[i];
+    final k = m.month * 100 + m.day;
+    if (k <= key && k > bestKey) {
+      best = i;
+      bestKey = k;
+    }
+  }
+  return best >= 0 ? best : tamilMonths.indexWhere((m) => m.en == 'Margazhi'); // 1 Jan – 13 Jan
+}
+
 class IksScreen extends StatelessWidget {
   const IksScreen({super.key, this.now});
   final DateTime? now;
@@ -116,6 +157,8 @@ class IksScreen extends StatelessWidget {
               ),
             ),
           ),
+          head(ta ? 'தமிழ் மாத மூலிகை நாட்காட்டி' : 'Tamil month herb calendar'),
+          _MonthCalendar(current: tamilMonthIndex(now ?? DateTime.now())),
           head(ta ? 'இயற்கை வேளாண் முறைகள்' : 'Natural farming practices'),
           for (final p in iksPractices)
             Card(
@@ -197,6 +240,71 @@ class IksScreen extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _MonthCalendar extends StatefulWidget {
+  const _MonthCalendar({required this.current});
+  final int current;
+
+  @override
+  State<_MonthCalendar> createState() => _MonthCalendarState();
+}
+
+class _MonthCalendarState extends State<_MonthCalendar> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AgroColors.of(context);
+    final ta = s.ta;
+    final n = tamilMonths.length;
+    final order = [for (var k = 0; k < n; k++) (widget.current + k) % n];
+    final shown = _all ? order : order.take(1).toList();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final i in shown)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 96,
+                      child: Text(
+                        ta ? tamilMonths[i].ta : tamilMonths[i].en,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: i == widget.current ? c.leaf : null,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (i == widget.current)
+                            Text(ta ? 'இந்த மாதம்' : 'This month', style: TextStyle(color: c.leaf, fontSize: 12)),
+                          Text(ta ? tamilMonths[i].doTa : tamilMonths[i].doEn, style: const TextStyle(height: 1.4)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            TextButton(
+              onPressed: () => setState(() => _all = !_all),
+              child: Text(_all ? (ta ? 'சுருக்கு' : 'Show less') : (ta ? '12 மாதங்களையும் காட்டு' : 'Show all 12 months')),
+            ),
+          ],
+        ),
       ),
     );
   }

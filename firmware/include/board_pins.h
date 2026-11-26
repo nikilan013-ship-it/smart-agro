@@ -8,6 +8,8 @@ constexpr uint8_t PIN_SOIL = 34;   // ADC1 (12-bit, scaled to 0..1023 in code)
 constexpr uint8_t PIN_RAIN = 27;
 constexpr uint8_t PIN_RELAY = 26;
 constexpr uint8_t PIN_SETUP_BTN = 0;  // BOOT button
+constexpr uint8_t PIN_LED = 2;        // on-board LED
+constexpr bool LED_ACTIVE_LOW = false;
 #else
 constexpr uint8_t PIN_DHT = D4;    // GPIO2, 10k pull-up to 3.3 V (also a boot pin: pull-up is OK)
 constexpr uint8_t PIN_SOIL = A0;   // only analog pin on the NodeMCU
@@ -16,6 +18,10 @@ constexpr uint8_t PIN_RELAY = D1;  // GPIO5, safe at boot (no boot glitch)
 // On-board FLASH button (GPIO0). Hold 3 s while running -> Wi-Fi setup hotspot.
 // (Holding it while pressing RESET enters upload mode instead — don't do that.)
 constexpr uint8_t PIN_SETUP_BTN = D3;
+// On-board LED next to the USB port (GPIO16, ON when LOW). No wiring needed.
+// (The other blue LED is on GPIO2 = D4, used by the DHT, so we leave it alone.)
+constexpr uint8_t PIN_LED = D0;
+constexpr bool LED_ACTIVE_LOW = true;
 #endif
 
 // Temperature/humidity sensor model: DHT11 (owner's prototype) or DHT22 (better: reads

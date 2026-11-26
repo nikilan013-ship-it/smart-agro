@@ -28,6 +28,7 @@
 
 #include "auto_water.h"
 #include "board_pins.h"
+#include "board_ui.h"
 #include "google_roots.h"
 #include "pump_logic.h"
 #include "safety_config.h"
@@ -77,6 +78,10 @@ autowater::Planner autoPlan;  // automatic watering (soil really dry only)
 bool rainHintSoon = false;    // app forecast says rain is likely soon
 uint32_t lastRainHintMs = 0;
 sensors::WetnessTracker wetness;
+boardui::Tap flashTap;              // short press of FLASH = water 5 s
+bool sensorFault = false;           // last sensor read had a broken value
+uint32_t lastRefusedMs = 0;         // button watering refused (cooldown)
+bool refusedShown = false;
 
 String idToken;
 String refreshToken;
@@ -292,6 +297,34 @@ void autoWater() {
   putPumpResult(id, pump::resultText(r));
 }
 
+// FLASH button short press: one 5 s watering for visitors, through the same
+// pump controller, so the hard 20 s / 10 min limits apply. Refused in cooldown.
+void buttonWater() {
+  const int64_t e = epochNow();
+  if (e <= 0) return;
+  String id = String("button-") + String((long)e);
+  pump::Command cmd{id.c_str(), true, (int)boardui::kTapWaterS, e};
+  pump::Result r = pumpCtl.handle(cmd, millis(), e);
+  if (r == pump::Result::Started || r == pump::Result::Clamped) {
+    relayOnGuarded(pumpCtl.runMs());
+    runningId = id;
+    runStartedMs = millis();
+    Serial.println("[button] FLASH pressed -> watering 5 s");
+  } else {
+    lastRefusedMs = millis();
+    refusedShown = true;
+    Serial.printf("[button] refused: %s\n", pump::resultText(r));
+  }
+  putPumpResult(id, pump::resultText(r));
+}
+
+void showLed(uint32_t now, bool setup, bool wifi) {
+  if (refusedShown && now - lastRefusedMs >= boardui::kRefusedShowMs) refusedShown = false;
+  const boardui::State st = boardui::pick(setup, wifi, loggedIn, pumpCtl.isOn(), refusedShown, sensorFault);
+  const bool on = boardui::ledOn(st, now);
+  digitalWrite(PIN_LED, (on != LED_ACTIVE_LOW) ? HIGH : LOW);
+}
+
 // Rain hint written by the app after each weather forecast (Firebase /rain_hint).
 void pollRainHint() {
   String out;
@@ -327,6 +360,7 @@ bool sendSensors(bool withHistory) {
   sensors::Value h = sensors::checkHumidity(dht.readHumidity());
   int soilRaw = readSoilRaw();
   sensors::Value s = sensors::soilPercent(soilRaw);
+  sensorFault = !(t.ok && h.ok && s.ok);
   {
     const uint32_t ms = millis();
     const bool ready = !pumpCtl.isOn() && pumpCtl.cooldownRemainingMs(ms) == 0;
@@ -394,6 +428,8 @@ void setup() {
   Serial.println("\n[boot] Smart Agro firmware, pump OFF");
   pinMode(PIN_RAIN, INPUT);
   pinMode(PIN_SETUP_BTN, INPUT_PULLUP);
+  pinMode(PIN_LED, OUTPUT);
+  digitalWrite(PIN_LED, LED_ACTIVE_LOW ? HIGH : LOW);  // LED off
   dht.begin();
   guardTicker.attach_ms(100, guardCheck);
   configTime(0, 0, "pool.ntp.org", "time.google.com");  // UTC
@@ -415,6 +451,8 @@ void loop() {
   }
   // Keep the pin in sync; the guard may already have switched it OFF.
   writeRelay(pumpCtl.isOn() && guardArmed);
+
+  showLed(now, portal::active(), WiFi.status() == WL_CONNECTED);
 
   // 2. Wi-Fi setup hotspot: pump OFF, no commands, nothing else runs.
   if (portal::active()) {
@@ -459,6 +497,9 @@ void loop() {
     if (!refreshIdToken()) loggedIn = false;
   }
   if (!seededLastId) seedLastId();
+
+  // 4b. FLASH button short press -> one safe 5 s watering.
+  if (flashTap.update(digitalRead(PIN_SETUP_BTN) == LOW, now) && seededLastId) buttonWater();
 
   // 5. Pump command (only after we know the last handled id, so a reboot
   //    can never repeat a command).
