@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart Agro walkthrough</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#141B17; --on-ink:#EEF3EC; --muted:#A9B8AD; --turmeric:#E0B23A; --leaf:#5BD27A; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1920px; height:1080px; overflow:hidden; background:var(--ink); color:var(--on-ink); font-family:'Inter','Noto Sans Tamil',sans-serif; }
+  body::before { content:''; position:absolute; inset:0; opacity:.07;
+    background-image: radial-gradient(circle,#EEF3EC 1.8px,transparent 2.2px), linear-gradient(45deg,transparent 47%,#EEF3EC 48%,#EEF3EC 52%,transparent 53%), linear-gradient(-45deg,transparent 47%,#EEF3EC 48%,#EEF3EC 52%,transparent 53%);
+    background-size:34px 34px; background-position:0 0,17px 17px,17px 17px; }
+  .phone { position:absolute; left:250px; top:62px; width:440px; height:956px; background:#0B100D; border-radius:58px; padding:14px; box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 2px #2A352E; }
+  .phone iframe { width:412px; height:928px; border:0; border-radius:46px; background:#F2F5F0; display:block; }
+  .cap { position:absolute; left:820px; top:300px; width:960px; transition:opacity .45s ease, transform .45s ease; }
+  .cap.hide { opacity:0; transform:translateY(14px); }
+  .num { color:var(--turmeric); font-size:24px; font-weight:600; letter-spacing:.02em; }
+  .title { font-family:'Fraunces',Georgia,serif; font-size:76px; line-height:1.05; margin-top:14px; }
+  .ta { font-family:'Noto Sans Tamil',sans-serif; color:var(--leaf); font-size:38px; margin-top:18px; font-weight:500; line-height:1.4; }
+  .desc { color:var(--muted); font-size:28px; line-height:1.5; margin-top:22px; max-width:900px; }
+  .brand { position:absolute; left:820px; bottom:64px; font-family:'Fraunces',serif; font-size:30px; color:var(--on-ink); }
+  .brand span { color:var(--muted); font-family:'Inter'; font-size:20px; margin-left:16px; }
+  .dots { position:absolute; right:140px; bottom:76px; display:flex; gap:12px; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:#2F3B33; display:block; transition:background .3s; }
+  .dots i.on { background:var(--turmeric); }
+  .card { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 200px; background:var(--ink); transition:opacity .7s ease; z-index:5; }
+  .card.hide { opacity:0; pointer-events:none; }
+  .card .k { color:var(--turmeric); font-size:30px; font-weight:500; }
+  .card .t { font-family:'Fraunces',serif; font-size:170px; line-height:1; margin-top:18px; }
+  .card .s { font-family:'Noto Sans Tamil',sans-serif; font-size:52px; margin-top:28px; line-height:1.35; }
+  .card .d { color:var(--muted); font-size:32px; margin-top:28px; }
+  .card .row { display:flex; align-items:center; gap:60px; }
+  .card img { width:300px; height:300px; border-radius:18px; background:#F2F5F0; padding:10px; }
+  .wave { position:absolute; left:0; right:0; bottom:0; height:40px; opacity:.85;
+    background-image: radial-gradient(circle, var(--leaf) 2px, transparent 2.5px), radial-gradient(circle, var(--turmeric) 2px, transparent 2.5px), radial-gradient(circle, #4FA3D9 2px, transparent 2.5px);
+    background-size:10px 10px, 16px 13px, 19px 15px; -webkit-mask: linear-gradient(to top, #000, transparent); }
+</style>
+</head>
+<body>
+  <div class="phone"><iframe id="app" src="index.html"></iframe></div>
+  <div class="cap hide" id="cap"><div class="num" id="num"></div><div class="title" id="title"></div><div class="ta" id="ta"></div><div class="desc" id="desc"></div></div>
+  <div class="brand">Smart Agro<span>Nikilan · Srikkash</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="card" id="intro"><div class="k">IKS-based Sustainable Agriculture and Herbal Medicine</div><div class="t">Smart Agro</div><div class="s">மூலிகைகளை அறிவும் தொழில்நுட்பமும் சேர்ந்து காக்கின்றன</div><div class="d">A walkthrough of the app · Nikilan and Srikkash</div><div class="wave"></div></div>
+  <div class="card hide" id="outro"><div class="row"><div><div class="k">Smart Agro</div><div class="t" style="font-size:110px">Where tradition<br>meets technology</div><div class="s" style="font-size:44px">பாரம்பரியமும் தொழில்நுட்பமும் சந்திக்கும் இடம்</div><div class="d">smart-agro-10ae4.web.app</div></div><img src="qr-website.png"></div><div class="wave"></div></div>
+<script>
+  const STEPS = [
+    null,
+    ['1 · Live dashboard', 'Live plant data', 'நேரடி தரவு, தமிழில்', 'Temperature, humidity, soil and rain every few seconds, with one sentence on what needs attention.'],
+    ['2 · Water and weather', 'Water only when needed', 'தேவையானபோது மட்டும் நீர்', 'Manual watering is always confirmed. The 3-day forecast pauses automatic watering before rain.'],
+    ['3 · Herbal garden', 'Four herbs, one app', 'மூலிகைத் தோட்டம்', 'Tulsi is connected; aloe vera and mint show care facts from TNAU.'],
+    ['4 · மூலிகை நண்பன்', 'Our herb friend', '«செடிக்கு தண்ணீர் தேவையா?»', 'It reads the live sensors and answers in Tamil, using only real numbers.'],
+    ['5 · Leaf health check', 'Photo + sensors', 'இலை சோதனை', 'Our own leaf: possible spider mites / thrips, 75 %, with an organic remedy.'],
+    ['6 · Diseases', '12 tulsi problems', 'நோய்கள்', "Today's risk for each. A risk alert, never a diagnosis."],
+    ['7 · It calls you', 'Important problems ring', 'முக்கியமானது அழைப்பு', 'It explains in Tamil and keeps listening. Smaller problems come as an alert sound.'],
+  ];
+  const dots = document.getElementById('dots');
+  for (let i = 1; i < STEPS.length; i++) dots.appendChild(document.createElement('i'));
+  window.setStep = (i) => {
+    const cap = document.getElementById('cap');
+    cap.classList.add('hide');
+    setTimeout(() => {
+      const s = STEPS[i];
+      if (!s) return;
+      document.getElementById('num').textContent = s[0];
+      document.getElementById('title').textContent = s[1];
+      document.getElementById('ta').textContent = s[2];
+      document.getElementById('desc').textContent = s[3];
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i - 1));
+      cap.classList.remove('hide');
+    }, 450);
+  };
+  window.showIntro = (on) => document.getElementById('intro').classList.toggle('hide', !on);
+  window.showOutro = (on) => document.getElementById('outro').classList.toggle('hide', !on);
+</script>
+</body>
+</html>
