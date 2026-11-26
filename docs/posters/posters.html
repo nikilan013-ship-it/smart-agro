@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<title>Smart Agro posters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Tamil:wght@500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* A3 portrait = 297 x 420 mm = 1123 x 1587 CSS px. Rendered at 3x for print. */
+  :root {
+    --ink: #141B17; --ink-2: #1D2620; --paper: #F2F5F0; --card: #FFFFFF;
+    --leaf: #2E6B3F; --leaf-bright: #5BD27A; --turmeric: #C9962A; --turmeric-bright: #E0B23A;
+    --kumkum: #C0392B; --sky: #2F6F8F; --muted: #5B6B60; --line: #D6DED3; --on-ink: #EEF3EC; --on-ink-muted: #A9B8AD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #888; font-family: 'Inter', 'Noto Sans Tamil', 'Nirmala UI', sans-serif; color: var(--ink); }
+  .poster { width: 1123px; height: 1587px; background: var(--paper); position: relative; overflow: hidden; margin: 0 auto 40px; page-break-after: always; }
+  .ta { font-family: 'Noto Sans Tamil', 'Nirmala UI', sans-serif; }
+  .serif-ta { font-family: 'Noto Serif Tamil', 'Nirmala UI', serif; }
+  .display { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* Header band with a pulli-kolam dot lattice */
+  .band { background: var(--ink); color: var(--on-ink); position: relative; padding: 44px 64px 40px; }
+  .band::before { content: ''; position: absolute; inset: 0; opacity: .10;
+    background-image:
+      radial-gradient(circle, #EEF3EC 1.6px, transparent 2px),
+      linear-gradient(45deg, transparent 47%, #EEF3EC 48%, #EEF3EC 52%, transparent 53%),
+      linear-gradient(-45deg, transparent 47%, #EEF3EC 48%, #EEF3EC 52%, transparent 53%);
+    background-size: 28px 28px, 28px 28px, 28px 28px; background-position: 0 0, 14px 14px, 14px 14px; }
+  .band > * { position: relative; }
+  .kicker { font-size: 15px; letter-spacing: .02em; color: var(--turmeric-bright); font-weight: 500; }
+  .title { font-size: 96px; line-height: .95; margin-top: 10px; }
+  .title-ta { font-size: 30px; margin-top: 14px; color: var(--on-ink); font-weight: 500; line-height: 1.35; }
+  .topic { margin-top: 16px; display: flex; gap: 14px; align-items: center; color: var(--on-ink-muted); font-size: 17px; }
+  .topic b { color: var(--on-ink); font-weight: 500; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf-bright); display: inline-block; }
+  .wave { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; opacity: .9;
+    background-image: radial-gradient(circle, var(--leaf-bright) 1.4px, transparent 1.8px), radial-gradient(circle, var(--turmeric-bright) 1.4px, transparent 1.8px), radial-gradient(circle, #4FA3D9 1.4px, transparent 1.8px);
+    background-size: 7px 7px, 11px 9px, 13px 11px; background-position: 0 0, 3px 4px, 6px 2px;
+    -webkit-mask: linear-gradient(to top, #000, transparent); mask: linear-gradient(to top, #000, transparent); }
+
+  .body { padding: 32px 64px 0; }
+  h2 { font-size: 30px; font-weight: 600; margin-bottom: 6px; }
+  h2 .ta { font-weight: 500; color: var(--muted); font-size: 22px; margin-left: 10px; white-space: nowrap; }
+  .lead { color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 900px; }
+
+  /* Phones */
+  .phones { display: flex; gap: 28px; justify-content: center; align-items: flex-start; }
+  .phone { width: 206px; border-radius: 34px; background: #0E1310; padding: 9px; box-shadow: 0 18px 40px rgba(20,27,23,.25); }
+  .phone img { width: 100%; display: block; border-radius: 26px; }
+  .phone.big { width: 206px; }
+  .cap { text-align: center; font-size: 14px; color: var(--muted); margin-top: 12px; line-height: 1.4; }
+  .cap b { color: var(--ink); font-weight: 600; display: block; font-size: 15px; }
+
+  /* Flow */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 18px; position: relative; }
+  .step { background: var(--card); border: 1px solid var(--line); padding: 14px 14px; border-radius: 0; min-height: 0; }
+  .step:first-child { border-radius: 16px 0 0 16px; }
+  .step:last-child { border-radius: 0 16px 16px 0; }
+  .step + .step { border-left: none; }
+  .step .n { font-size: 13px; color: var(--turmeric); font-weight: 600; }
+  .step .h { font-size: 17px; font-weight: 600; margin: 6px 0 4px; }
+  .step .t { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .step .tt { font-size: 13px; color: var(--leaf); margin-top: 6px; }
+
+  /* Feature grid */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 14px; }
+  .card .h { font-size: 18px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+  .card .hta { font-size: 14px; color: var(--leaf); margin: 2px 0 6px; font-weight: 500; }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .chip { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+  /* Numbers */
+  .numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .num { border-top: 3px solid var(--ink); padding-top: 12px; }
+  .num .v { font-size: 38px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+  .num .l { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  .footer { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--on-ink); padding: 20px 64px; display: flex; align-items: center; gap: 28px; }
+  .footer img { width: 96px; height: 96px; border-radius: 10px; background: var(--paper); padding: 6px; }
+  .footer .big { font-size: 22px; font-weight: 600; }
+  .footer .small { font-size: 14px; color: var(--on-ink-muted); margin-top: 6px; line-height: 1.5; }
+  .team { margin-left: auto; text-align: right; }
+  .team .names { font-size: 20px; font-weight: 600; white-space: nowrap; }
+
+  /* Poster 2 */
+  .circuit { background: #F7F9F5; border: 1px solid var(--line); border-radius: 18px; padding: 10px; margin-top: 16px; }
+  .circuit img { width: 100%; display: block; border-radius: 10px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+  .rules { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px; }
+  .rules h3 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .rules .hta { color: var(--leaf); font-size: 15px; margin-bottom: 12px; font-weight: 500; }
+  .rule { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+  .rule:first-of-type { border-top: none; }
+  .rule .k { min-width: 92px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .rule .d { color: var(--muted); }
+  .safety { background: var(--ink); color: var(--on-ink); }
+  .safety .hta { color: var(--turmeric-bright); }
+  .safety .rule { border-top-color: #2A352E; }
+  .safety .rule .k { color: var(--turmeric-bright); }
+  .safety .rule .d { color: var(--on-ink-muted); }
+
+  /* Poster 3 */
+  .assistant-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+  .callflow { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .tier { border-radius: 16px; padding: 16px 18px; border: 1px solid var(--line); background: var(--card); }
+  .tier .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .tier .h { font-size: 18px; font-weight: 600; }
+  .tier .p { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tier ul { list-style: none; margin-top: 8px; }
+  .tier li { font-size: 14px; color: var(--muted); padding: 3px 0 3px 16px; position: relative; line-height: 1.4; }
+  .tier li::before { content: ''; position: absolute; left: 0; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .6; }
+  .tier.call { border-color: #E8C7C2; background: #FDF6F4; }
+  .tier.call .p { color: var(--kumkum); }
+  .tier.note { border-color: #EBDDB8; background: #FCF8EE; }
+  .tier.note .p { color: var(--turmeric); }
+  .tier.ask { border-color: #CFE3D4; background: #F4FAF5; }
+  .tier.ask .p { color: var(--leaf); }
+  .quote { font-size: 24px; line-height: 1.45; font-weight: 500; }
+  .bubble { background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 14px 18px; font-size: 17px; line-height: 1.5; }
+  .bubble.me { background: #E8F1EA; border-radius: 18px 18px 4px 18px; margin-left: 60px; }
+  .small-muted { font-size: 13px; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ============================== POSTER 1 ============================== -->
+<section class="poster" id="p1">
+  <div class="band">
+    <div class="kicker">IKS-based Sustainable Agriculture and Herbal Medicine</div>
+    <div class="title display">Smart Agro</div>
+    <div class="title-ta serif-ta">மூலிகைகளை அறிவும் தொழில்நுட்பமும் சேர்ந்து காக்கின்றன</div>
+    <div class="topic"><span class="dot"></span><b>Sensors, a small board and a Tamil AI helper</b> look after herbal plants in a pot, a kitchen garden or a farm</div>
+    <div class="wave"></div>
+  </div>
+
+  <div class="body">
+    <div class="phones" style="margin-top:6px">
+      <div><div class="phone"><img src="../media/screens/01-home.png"></div><div class="cap"><b>Live plant dashboard</b>Temperature, humidity, soil, rain</div></div>
+      <div><div class="phone big"><img src="../media/screens/08-assistant-answer.png"></div><div class="cap"><b class="ta">மூலிகை நண்பன் · herb friend</b>Answers in Tamil from real sensor data</div></div>
+      <div><div class="phone"><img src="../media/screens/10-camera-result.png"></div><div class="cap"><b>Leaf health check</b>Photo + sensors → possible problem + organic remedy</div></div>
+    </div>
+
+    <h2 style="margin-top:22px">How it works <span class="ta">எப்படி வேலை செய்கிறது</span></h2>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div class="h">Sensors</div><div class="t">Temperature, humidity, soil moisture and rain at the plant</div><div class="tt ta">சென்சார்கள்</div></div>
+      <div class="step"><div class="n">2</div><div class="h">ESP8266 board</div><div class="t">Reads them and sends live values every few seconds</div><div class="tt ta">பலகை</div></div>
+      <div class="step"><div class="n">3</div><div class="h">Firebase cloud</div><div class="t">Stores live values and history securely</div><div class="tt ta">மேகம்</div></div>
+      <div class="step"><div class="n">4</div><div class="h">App + AI</div><div class="t">Tamil dashboard; Gemini answers only from the data</div><div class="tt ta">ஆப் + மூலிகை நண்பன்</div></div>
+      <div class="step"><div class="n">5</div><div class="h">Safe pump</div><div class="t">Waters only when needed; limits live in the board</div><div class="tt ta">பாதுகாப்பான பம்ப்</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="h"><span class="chip" style="background:var(--leaf)"></span>Water only when needed</div><div class="hta ta">தேவையானபோது மட்டும் நீர்</div><p>The board waters by itself only after 3 dry readings in a row. Never in rain, never with a broken sensor, and it skips when the forecast says rain is coming.</p></div>
+      <div class="card"><div class="h"><span class="chip" style="background:var(--kumkum)"></span>It calls you</div><div class="hta ta">அது உங்களை அழைக்கும்</div><p>Important problems ring like a phone call and are explained in Tamil. Smaller ones arrive as an alert with their own sound. A weekly report call, and calls at any time you ask.</p></div>
+      <div class="card"><div class="h"><span class="chip" style="background:var(--turmeric)"></span>Organic remedies</div><div class="hta ta">இயற்கை தீர்வுகள்</div><p>Risk alerts for 12 tulsi problems from checked sources (TNAU), with neem-based and airflow remedies. A risk alert, never a diagnosis.</p></div>
+      <div class="card"><div class="h"><span class="chip" style="background:var(--sky)"></span>Weather-aware</div><div class="hta ta">வானிலை அறிவு</div><p>3-day forecast for your district. The assistant answers «நாளை மழை வருமா?» from it, and watering pauses before rain.</p></div>
+      <div class="card"><div class="h"><span class="chip" style="background:var(--leaf-bright)"></span>A herbal garden</div><div class="hta ta">மூலிகைத் தோட்டம்</div><p>Tulsi, karpooravalli, aloe vera and mint, with care facts from TNAU. Tulsi is connected today; each new board makes one more herb live.</p></div>
+      <div class="card"><div class="h"><span class="chip" style="background:var(--ink)"></span>Tamil first</div><div class="hta ta">தமிழில் முதலில்</div><p>Voice questions, spoken answers, alerts and reports in Tamil, so traditional knowledge stays in our language. English too.</p></div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <img src="qr-website.png">
+    <div>
+      <div class="big">Try it: smart-agro-10ae4.web.app</div>
+      <div class="small">Pump max 20 s then 10 min rest, inside the board · 800+ automated tests · 198/204 real AI answers correct · ₹0 cloud cost<br>Android app + the same dashboard in any browser · Sources: TNAU Agritech, CIMAP · Weather: Open-Meteo (CC BY 4.0)</div>
+    </div>
+    <div class="team"><div class="small">Team</div><div class="names">Nikilan · Srikkash</div><div class="small ta">பாரம்பரியமும் தொழில்நுட்பமும் சந்திக்கும் இடம்</div></div>
+  </div>
+</section>
+
+<!-- ============================== POSTER 2 ============================== -->
+<section class="poster" id="p2">
+  <div class="band" style="padding-bottom:40px">
+    <div class="kicker">Smart Agro · inside the model</div>
+    <div class="title display" style="font-size:84px">How it works</div>
+    <div class="title-ta serif-ta">சென்சார் முதல் பம்ப் வரை: ஒவ்வொரு முடிவும் உண்மைத் தரவிலிருந்து</div>
+    <div class="wave"></div>
+  </div>
+  <div class="body" style="padding-top:24px">
+    <h2>The circuit <span class="ta">மின்சுற்று</span></h2>
+    <div class="lead">An ESP8266 NodeMCU reads three sensors and switches a relay. The pump runs on its own low-voltage battery, never on mains power.</div>
+    <div class="circuit" style="padding:6px 150px"><img src="../circuit/Smart-Agro-Circuit.png"></div>
+
+    <div class="two" style="margin-top:16px">
+      <div class="rules">
+        <h3>Automatic watering</h3>
+        <div class="hta ta">தானியங்கி நீர்ப்பாசனம்</div>
+        <div class="rule"><div class="k">&lt; 30 %</div><div class="d">Soil counts as dry below 30&nbsp;%, read 3 times in a row</div></div>
+        <div class="rule"><div class="k">10 s</div><div class="d">One short drink per automatic run</div></div>
+        <div class="rule"><div class="k">30 min</div><div class="d">At least 30 minutes between automatic runs</div></div>
+        <div class="rule"><div class="k">6 / day</div><div class="d">At most 6 automatic runs in 24 hours</div></div>
+        <div class="rule"><div class="k">Rain</div><div class="d">Never while it rains, or when the forecast gives 70&nbsp;% or more in the next 6 hours</div></div>
+        <div class="rule"><div class="k">Sensor</div><div class="d">A missing or broken soil reading never waters</div></div>
+      </div>
+      <div class="rules safety">
+        <h3>Safety that cannot be overridden</h3>
+        <div class="hta ta">யாரும் மாற்ற முடியாத பாதுகாப்பு</div>
+        <div class="rule"><div class="k">20 s</div><div class="d">Longest single pump run; longer requests are cut to 20 s</div></div>
+        <div class="rule"><div class="k">10 min</div><div class="d">Rest after every run before the next one</div></div>
+        <div class="rule"><div class="k">OFF</div><div class="d">Pump off at boot, on Wi-Fi loss and on any error</div></div>
+        <div class="rule"><div class="k">Confirm</div><div class="d">The app and the AI must ask the owner before watering</div></div>
+        <div class="rule"><div class="k">In board</div><div class="d">Limits are written into the firmware: no app, cloud or AI can change them</div></div>
+        <div class="rule"><div class="k">Tested</div><div class="d">38 firmware safety tests run on the PC before every upload</div></div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:18px">From reading to action <span class="ta">தரவிலிருந்து செயல்</span></h2>
+    <div class="flow" style="grid-template-columns:repeat(4,1fr)">
+      <div class="step"><div class="n">Every few seconds</div><div class="h">Live values</div><div class="t">The board sends temperature, humidity, soil and rain to Firebase</div></div>
+      <div class="step"><div class="n">Every minute</div><div class="h">History</div><div class="t">Saved for 24-hour and 7-day graphs and the weekly report</div></div>
+      <div class="step"><div class="n">Every 2 minutes</div><div class="h">Risk rules</div><div class="t">12 tulsi problem rules from checked sources check the last 72 hours</div></div>
+      <div class="step"><div class="n">When it matters</div><div class="h">Alert or call</div><div class="t">Important problems ring as a call; smaller ones notify with a sound</div></div>
+    </div>
+  </div>
+  <div class="footer" style="padding:22px 64px">
+    <div><div class="big" style="font-size:19px">Hardware: ESP8266 NodeMCU · DHT11 · capacitive soil sensor v2 · rain sensor · 5 V relay · DC pump</div>
+    <div class="small">Software: Flutter app · Firebase Realtime Database + Auth · Gemini via Firebase AI Logic · PlatformIO firmware</div></div>
+    <div class="team"><div class="names">Nikilan · Srikkash</div></div>
+  </div>
+</section>
+
+<!-- ============================== POSTER 3 ============================== -->
+<section class="poster" id="p3">
+  <div class="band" style="padding-bottom:40px">
+    <div class="kicker">Smart Agro · AI assistant</div>
+    <div class="title serif-ta" style="font-size:78px; line-height:1.15; font-weight:600">மூலிகை நண்பன்</div>
+    <div class="title-ta" style="font-family:'Fraunces',serif; font-size:32px">Herb friend: it listens, answers in Tamil and calls you</div>
+    <div class="wave"></div>
+  </div>
+  <div class="body" style="padding-top:34px">
+    <div class="assistant-hero">
+      <div>
+        <h2>It talks from real data <span class="ta">உண்மைத் தரவு</span></h2>
+        <div class="lead" style="margin-bottom:16px">Every answer comes from the live sensors through tools, and the app checks that every number it speaks is in the data.</div>
+        <div class="bubble me ta">செடிக்கு தண்ணீர் தேவையா?</div>
+        <div class="bubble ta" style="margin-top:10px">மண் ஈரம் 52 சதவீதம், வெப்பநிலை 31 டிகிரி. இப்போது தண்ணீர் தேவையில்லை.</div>
+        <div class="small-muted" style="margin-top:8px">Does the plant need water? · "Soil 52&nbsp;%, temperature 31 degrees. No water needed now."</div>
+
+        <h2 style="margin-top:28px">When it calls <span class="ta">எப்போது அழைக்கும்</span></h2>
+        <div class="callflow">
+          <div class="tier call"><div class="top"><div class="h">Rings like a phone call</div><div class="p">&gt; 60 %</div></div>
+            <ul><li>Two sensors broken, or the soil sensor (90&nbsp;%, 80&nbsp;%)</li><li>Board silent for 10 minutes (80&nbsp;%)</li><li>High disease or stress risk (85&nbsp;%)</li><li>The 24-hour AI check finds something urgent (70&nbsp;%)</li></ul></div>
+          <div class="tier note"><div class="top"><div class="h">Alert with its own sound</div><div class="p">≤ 60 %</div></div>
+            <ul><li>Only the rain sensor unclear</li><li>One sensor stuck on a value</li><li>A medium risk</li></ul></div>
+          <div class="tier ask"><div class="top"><div class="h">Calls you asked for</div><div class="p">Always</div></div>
+            <ul><li>Weekly report call, Sunday 6 pm</li><li>«இன்று மாலை 6 மணிக்கு அழை» — any time you set</li></ul></div>
+        </div>
+      </div>
+      <div>
+        <div class="phones" style="gap:18px">
+          <div><div class="phone" style="width:196px"><img src="../media/screens/15-call-ringing.png"></div><div class="cap"><b>Incoming call</b>Answer or decline</div></div>
+          <div><div class="phone" style="width:196px"><img src="../media/screens/16-call-talking.png"></div><div class="cap"><b>Hands-free talk</b>Mic off while it speaks</div></div>
+        </div>
+        <div class="phones" style="gap:18px; margin-top:22px">
+          <div><div class="phone" style="width:196px"><img src="../media/screens/10-camera-result.png"></div><div class="cap"><b>Our own leaf photo</b>"Possible spider mites / thrips, 75 %"</div></div>
+          <div><div class="phone" style="width:196px"><img src="../media/screens/14-diseases.png"></div><div class="cap"><b>12 tulsi problems</b>Today's risk for each</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="numbers" style="margin-top:18px">
+      <div class="num"><div class="v">400</div><div class="l">Call situations tested: 200 must reach you, 200 must never ring</div></div>
+      <div class="num"><div class="v">204</div><div class="l">Tamil and English questions tested on the real Gemini AI</div></div>
+      <div class="num"><div class="v">2</div><div class="l">Languages: Tamil first, English too</div></div>
+      <div class="num"><div class="v">0</div><div class="l">Invented numbers: answers that fail the check fall back to safe offline answers</div></div>
+    </div>
+  </div>
+  <div class="footer" style="padding:22px 64px">
+    <div><div class="big" style="font-size:19px">A risk alert, never a medical or plant diagnosis.</div>
+      <div class="small">For serious cases the assistant suggests the local agriculture officer. Herbs are traditionally used in Siddha and Ayurveda; medical advice comes from a doctor.</div></div>
+    <div class="team"><div class="names">Nikilan · Srikkash</div></div>
+  </div>
+</section>
+
+</body>
+</html>
