@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "app/build/web"],
       "port": 8765
+    },
+    {
+      "name": "web-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "C:/Users/USER/AppData/Local/Temp/claude/2e3f7ebb5528fe02/dcbcdd15-99f6-47e7-b1b8-9df0fdd90f48/scratchpad/webdemo"],
+      "port": 8766
     }
   ]
 }
