@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IKS in Smart Agro</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: 297mm 420mm; margin: 0; }
+  :root { --ink:#141B17; --paper:#F6F3EA; --leaf:#2E6B3F; --leaf2:#5BD27A; --gold:#E0B23A; --turmeric:#C98A12; --kumkum:#B5382F; --water:#3E8FC6; --muted:#5D6B62; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter','Noto Sans Tamil',sans-serif; color:var(--ink); }
+  .ta { font-family:'Noto Sans Tamil','Nirmala UI',sans-serif; }
+  #poster { width:297mm; height:420mm; background:var(--paper); position:relative; overflow:hidden; }
+  /* header band */
+  .head { background:var(--ink); color:#EEF3EC; padding:12mm 16mm 9mm; position:relative; overflow:hidden; }
+  .head::before { content:''; position:absolute; inset:0; opacity:.09;
+    background-image: radial-gradient(circle,#EEF3EC 1.3px,transparent 1.7px), linear-gradient(45deg,transparent 47%,#EEF3EC 48%,#EEF3EC 52%,transparent 53%), linear-gradient(-45deg,transparent 47%,#EEF3EC 48%,#EEF3EC 52%,transparent 53%);
+    background-size:9mm 9mm; background-position:0 0,4.5mm 4.5mm,4.5mm 4.5mm; }
+  .head > * { position:relative; }
+  .k { color:var(--gold); font-size:5mm; font-weight:500; }
+  .t { font-family:'Fraunces',Georgia,serif; font-weight:600; font-size:14mm; line-height:1; margin-top:4mm; }
+  .s { font-size:7.5mm; margin-top:4mm; }
+  .lead { font-size:4.6mm; color:#C8D3CB; margin-top:4mm; line-height:1.45; max-width:230mm; }
+  .body { padding:7mm 14mm 0; }
+  h2 { font-size:6.4mm; font-weight:600; display:flex; align-items:center; gap:3mm; }
+  h2 .n { width:8mm; height:8mm; border-radius:50%; background:var(--ink); color:var(--gold); font-size:4.2mm; display:flex; align-items:center; justify-content:center; }
+  h2 .ta { color:var(--leaf); font-size:5mm; font-weight:500; }
+  .sec { margin-bottom:4.5mm; }
+  /* herbs */
+  .herbs { display:grid; grid-template-columns:repeat(4,1fr); gap:4mm; margin-top:4mm; }
+  .herb { background:#fff; border-radius:5mm; padding:5mm; border-top:2.5mm solid var(--leaf); }
+  .herb:nth-child(2){border-color:var(--turmeric)} .herb:nth-child(3){border-color:var(--water)} .herb:nth-child(4){border-color:var(--kumkum)}
+  .herb b { font-size:6mm; display:block; }
+  .herb .en { font-size:3.6mm; color:var(--muted); }
+  .herb p { font-size:3.8mm; margin-top:2.5mm; line-height:1.4; }
+  /* practices with sensor link */
+  .prac { display:grid; grid-template-columns:1fr 1fr; gap:4mm; margin-top:4mm; }
+  .pr { background:#fff; border-radius:5mm; padding:4.5mm 5mm; display:grid; grid-template-columns:1fr; gap:1.5mm; }
+  .pr b { font-size:5mm; } .pr b .ta { font-size:4.2mm; color:var(--leaf); font-weight:500; margin-left:2mm; }
+  .pr p { font-size:3.8mm; line-height:1.4; }
+  .pr .tech { font-size:3.7mm; color:var(--water); font-weight:500; line-height:1.4; }
+  .pr .tech::before { content:'Sensor link: '; color:var(--muted); font-weight:400; }
+  /* calendar */
+  .cal { display:grid; grid-template-columns:repeat(6,1fr); gap:2.5mm; margin-top:4mm; }
+  .m { background:#fff; border-radius:3.5mm; padding:3mm; min-height:18mm; }
+  .m b { font-size:4.4mm; display:block; } .m span { font-size:3.2mm; color:var(--muted); line-height:1.35; display:block; margin-top:1mm; }
+  .m.hot { background:#FBEBD0; } .m.rain { background:#DDEBF5; } .m.plant { background:#DDEFE2; outline:0.6mm solid var(--leaf); } .m.dew { background:#ECEAF3; }
+  /* bottom row */
+  .two { display:grid; grid-template-columns:1.15fr 1fr; gap:6mm; }
+  .app li { font-size:3.9mm; line-height:1.45; margin:0 0 2.2mm 5mm; }
+  .kural { background:var(--ink); color:#EEF3EC; border-radius:5mm; padding:6mm; }
+  .kural .ta { font-size:6.2mm; color:var(--leaf2); line-height:1.35; }
+  .kural .en { font-size:3.6mm; color:#C8D3CB; margin:1.5mm 0 4mm; }
+  .foot { position:absolute; left:14mm; right:14mm; bottom:7mm; display:flex; justify-content:space-between; font-size:3.4mm; color:var(--muted); }
+  .wave { position:absolute; left:0; right:0; bottom:0; height:4mm;
+    background-image: radial-gradient(circle, var(--leaf) 0.8mm, transparent 1mm), radial-gradient(circle, var(--gold) 0.8mm, transparent 1mm), radial-gradient(circle, var(--water) 0.8mm, transparent 1mm);
+    background-size:4mm 4mm, 6mm 4mm, 7mm 4mm; opacity:.8; }
+</style>
+</head>
+<body>
+<section id="poster">
+  <div class="head">
+    <div class="k">Smart Agro · IKS-based Sustainable Agriculture and Herbal Medicine</div>
+    <div class="t">Indian Knowledge Systems in Smart Agro</div>
+    <div class="s ta">முன்னோர் அறிவு + நவீன சென்சார் = பாதுகாப்பான மூலிகைத் தோட்டம்</div>
+    <div class="lead">Our ancestors grew medicinal herbs with careful observation. Smart Agro keeps that knowledge and adds live sensors, so each traditional practice is done at the right time.</div>
+  </div>
+  <div class="body">
+    <div class="sec">
+      <h2><span class="n">1</span>Four medicinal herbs <span class="ta">மூலிகைகள்</span></h2>
+      <div class="herbs">
+        <div class="herb"><b class="ta">துளசி</b><div class="en">Tulsi · holy basil</div><p>Traditionally used at home for cold and cough. Grown in the tulsi maadam of Tamil homes. Our connected plant.</p></div>
+        <div class="herb"><b class="ta">கற்பூரவல்லி</b><div class="en">Karpooravalli</div><p>Leaf juice traditionally given for children's colds. Grows easily in a pot.</p></div>
+        <div class="herb"><b class="ta">கற்றாழை</b><div class="en">Aloe vera</div><p>Gel traditionally used on skin and small burns. Needs little water.</p></div>
+        <div class="herb"><b class="ta">புதினா</b><div class="en">Mint</div><p>Added to food to help digestion. Likes moist soil.</p></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">2</span>Traditional practices, made smart <span class="ta">பாரம்பரிய முறைகள்</span></h2>
+      <div class="prac">
+        <div class="pr"><b>Panchagavya<span class="ta">பஞ்சகவ்யா</span></b><p>Five cow products, fermented: a natural growth spray.</p><div class="tech">humidity sensor picks a dry morning to spray</div></div>
+        <div class="pr"><b>Jeevamirtham<span class="ta">ஜீவாமிர்தம்</span></b><p>Fermented food for the life in the soil.</p><div class="tech">soil sensor shows how long moisture stays</div></div>
+        <div class="pr"><b>Neem spray<span class="ta">வேப்பங்கொட்டை சாறு</span></b><p>The first organic answer to sucking pests and fungus.</p><div class="tech">risk engine warns before the problem spreads</div></div>
+        <div class="pr"><b>Mulching<span class="ta">மூடாக்கு</span></b><p>Dry leaves keep the soil moist and cool.</p><div class="tech">pump runs less: water saved, shown live</div></div>
+        <div class="pr"><b>Reading the rain<span class="ta">மழை அறிதல்</span></b><p>Elders watched sky and wind and skipped watering.</p><div class="tech">rain sensor + 3-day forecast pause watering</div></div>
+        <div class="pr"><b>Raised tulsi maadam<span class="ta">துளசி மாடம்</span></b><p>A raised bed: water drains, roots stay healthy.</p><div class="tech">overwatering alert: "keep it draining"</div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2><span class="n">3</span>Tamil month calendar in the app <span class="ta">தமிழ் மாத நாட்காட்டி</span></h2>
+      <div class="cal">
+        <div class="m hot"><b class="ta">சித்திரை</b><span>Hottest: mulch, water at dawn</span></div>
+        <div class="m hot"><b class="ta">வைகாசி</b><span>Shade young plants</span></div>
+        <div class="m"><b class="ta">ஆனி</b><span>Windy: tie tall plants</span></div>
+        <div class="m plant"><b class="ta">ஆடி</b><span>Aadi pattam: time to plant</span></div>
+        <div class="m"><b class="ta">ஆவணி</b><span>Roots settle: weed</span></div>
+        <div class="m rain"><b class="ta">புரட்டாசி</b><span>Rains begin: check drainage</span></div>
+        <div class="m rain"><b class="ta">ஐப்பசி</b><span>Monsoon: no standing water</span></div>
+        <div class="m rain"><b class="ta">கார்த்திகை</b><span>Damp: neem on a dry day</span></div>
+        <div class="m dew"><b class="ta">மார்கழி</b><span>Dew: no evening water · kolam month</span></div>
+        <div class="m"><b class="ta">தை</b><span>Pongal: harvest and trim</span></div>
+        <div class="m hot"><b class="ta">மாசி</b><span>Dry: water by sensor</span></div>
+        <div class="m hot"><b class="ta">பங்குனி</b><span>Get mulch ready</span></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="sec app">
+        <h2><span class="n">4</span>IKS everywhere in the app</h2>
+        <ul style="margin-top:4mm">
+          <li><b>Today's traditional tip</b> on Home, picked from the live sensors</li>
+          <li><b class="ta">மூலிகை நண்பன்</b> answers IKS questions in Tamil by voice</li>
+          <li>Every disease remedy is <b>organic and traditional</b>, never chemical</li>
+          <li>Each herb page shows its traditional use (not medical advice)</li>
+          <li><b>Tamil first</b>: the knowledge stays in our language</li>
+          <li>Design uses the <b>kolam</b> pattern of Tamil doorsteps</li>
+        </ul>
+      </div>
+      <div class="kural">
+        <div class="ta">நீரின்றி அமையாது உலகு</div>
+        <div class="en">Without water, the world cannot go on. (Thirukkural 20)</div>
+        <div class="ta">சுழன்றும்ஏர்ப் பின்னது உலகம்</div>
+        <div class="en">However the world turns, it follows the plough. (Thirukkural 1031)</div>
+        <div class="ta">ஆடிப் பட்டம் தேடி விதை</div>
+        <div class="en" style="margin-bottom:0">Seek the Aadi season to sow. (Tamil proverb)</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Traditional uses only, not medical advice · Sources: TNAU Agritech, CIMAP</span><span>Smart Agro · Team Nikilan · Srikaash</span></div>
+  <div class="wave"></div>
+</section>
+</body>
+</html>
