@@ -1,4 +1,5 @@
 # Daily mandi prices for the app, even when the owner's PC is off.
+# Times are in UTC on GitHub: 01:30 UTC = 07:00 IST, 07:30 UTC = 13:00 IST.
 # Runs scripts/market_sync.py on GitHub's servers (free) at about 7:00 and 13:00 IST.
 # Needs repository secrets (Settings > Secrets and variables > Actions):
 #   DATA_GOV_IN_API_KEY, FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY, FIREBASE_DB_URL,
