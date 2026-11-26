@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true, args: ['--allow-file-access-from-files'], defaultViewport: { width: 1100, height: 1400, deviceScaleFactor: 2 } });
+const pg = await b.newPage();
+await pg.goto('file:///C:/Users/USER/WPS%20Cloud%20Files/smart-agro/docs/judges-guide/Smart-Agro-Feature-Guide.html', { waitUntil: 'networkidle0' });
+await pg.evaluate(() => document.fonts.ready);
+await pg.pdf({ path: 'C:/Users/USER/WPS Cloud Files/smart-agro/docs/judges-guide/Smart-Agro-Feature-Guide.pdf', format: 'A4', printBackground: true, margin: { top: '10mm', bottom: '10mm', left: '10mm', right: '10mm' } });
+await pg.screenshot({ path: 'guide-top.png', fullPage: false });
+const pages = await pg.evaluate(() => document.body.scrollHeight);
+console.log('pdf ok, page height', pages);
+await b.close();

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Agro feature guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#141B17; --paper:#F2F5F0; --card:#fff; --leaf:#2E6B3F; --leaf-bright:#5BD27A; --turmeric:#B8860B; --turmeric-bright:#E0B23A;
+          --kumkum:#C0392B; --sky:#2F6F8F; --muted:#5B6B60; --line:#D6DED3; --on-ink:#EEF3EC; --on-ink-muted:#A9B8AD; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Inter','Noto Sans Tamil','Nirmala UI',sans-serif; background:var(--paper); color:var(--ink); line-height:1.5; }
+  .ta { font-family:'Noto Sans Tamil','Nirmala UI',sans-serif; }
+  header { background:var(--ink); color:var(--on-ink); padding:40px 48px 32px; position:relative; overflow:hidden; }
+  header::before { content:''; position:absolute; inset:0; opacity:.09;
+    background-image: radial-gradient(circle,#EEF3EC 1.5px,transparent 2px), linear-gradient(45deg,transparent 47%,#EEF3EC 48%,#EEF3EC 52%,transparent 53%), linear-gradient(-45deg,transparent 47%,#EEF3EC 48%,#EEF3EC 52%,transparent 53%);
+    background-size:26px 26px; background-position:0 0,13px 13px,13px 13px; }
+  header > * { position:relative; }
+  .kicker { color:var(--turmeric-bright); font-size:14px; font-weight:500; }
+  h1 { font-family:'Fraunces',Georgia,serif; font-size:56px; line-height:1; margin:10px 0 10px; }
+  header p { color:var(--on-ink-muted); max-width:760px; font-size:16px; }
+  header .meta { margin-top:16px; display:flex; gap:24px; flex-wrap:wrap; font-size:14px; color:var(--on-ink); }
+  nav { background:var(--card); border-bottom:1px solid var(--line); padding:12px 48px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13.5px; position:sticky; top:0; z-index:2; }
+  nav a { color:var(--leaf); text-decoration:none; }
+  nav a:hover { text-decoration:underline; }
+  main { max-width:1040px; margin:0 auto; padding:28px 24px 48px; }
+  .intro { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px; }
+  .stat { border-top:3px solid var(--ink); padding-top:10px; }
+  .stat .v { font-size:30px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .stat .l { font-size:13px; color:var(--muted); }
+  section.f { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:24px; margin-bottom:18px;
+              display:grid; grid-template-columns:auto 1fr; gap:26px; break-inside:avoid; page-break-inside:avoid; }
+  .shots { display:flex; gap:12px; }
+  .phone { width:168px; border-radius:26px; background:#0E1310; padding:7px; box-shadow:0 10px 24px rgba(20,27,23,.18); }
+  .phone img { width:100%; display:block; border-radius:20px; }
+  .num { font-size:13px; color:var(--turmeric); font-weight:600; }
+  h2 { font-size:24px; line-height:1.25; margin:2px 0 2px; }
+  h2 + .ta { color:var(--leaf); font-weight:500; margin-bottom:10px; }
+  h3 { font-size:14px; font-weight:600; margin:12px 0 4px; color:var(--ink); }
+  p, li { font-size:14.5px; color:#2B3630; }
+  ul { padding-left:18px; }
+  li { margin:3px 0; }
+  .why { margin-top:12px; background:var(--paper); border-radius:12px; padding:10px 14px; font-size:14px; color:var(--ink); }
+  .why b { color:var(--leaf); }
+  .rules { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:14px; margin-top:6px; }
+  .rules .k { font-weight:600; font-variant-numeric:tabular-nums; }
+  .tier { display:flex; gap:10px; align-items:baseline; margin:4px 0; font-size:14px; }
+  .tag { font-weight:600; padding:1px 8px; border-radius:8px; font-size:12.5px; white-space:nowrap; }
+  .tag.call { background:#FBE9E6; color:var(--kumkum); } .tag.note { background:#FBF3DF; color:#8A6A12; } .tag.ask { background:#E6F2E9; color:var(--leaf); }
+  .faq { background:var(--ink); color:var(--on-ink); border-radius:18px; padding:26px 28px; margin-top:26px; }
+  .faq h2 { color:var(--on-ink); margin-bottom:12px; }
+  .faq dt { font-weight:600; margin-top:12px; color:var(--turmeric-bright); }
+  .faq dd { color:var(--on-ink-muted); font-size:14.5px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
+  @media (max-width:760px) { section.f { grid-template-columns:1fr; } .intro { grid-template-columns:repeat(2,1fr); } h1 { font-size:42px; } header, nav { padding-left:20px; padding-right:20px; } }
+  @media print {
+    nav { display:none; } body { background:#fff; } main { padding:12px 0; max-width:none; }
+    header { padding:26px 30px 22px; } h1 { font-size:44px !important; }
+    .intro { grid-template-columns:repeat(4,1fr) !important; margin-bottom:16px; }
+    section.f { grid-template-columns:auto 1fr !important; gap:18px; padding:16px; margin-bottom:12px; }
+    .phone { width:118px; border-radius:18px; padding:5px; box-shadow:none; } .phone img { border-radius:14px; }
+    h2 { font-size:19px; } p, li, .rules, .tier { font-size:12.5px; } .why { font-size:12.5px; padding:8px 12px; }
+    .faq { break-inside:avoid; padding:18px 22px; } .faq dd { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Feature guide for judges · IKS-based Sustainable Agriculture and Herbal Medicine</div>
+  <h1>Smart Agro</h1>
+  <p>Sensors, a small ESP8266 board and a Tamil AI helper look after herbal plants in a pot, a kitchen garden or a farm. Every screen below is the real app (sample data where shown); every number comes from our tests or our sources.</p>
+  <div class="meta"><span>Team: <b>Nikilan · Srikkash</b></span><span>Website: <b>smart-agro-10ae4.web.app</b></span><span class="ta">பாரம்பரியமும் தொழில்நுட்பமும் சந்திக்கும் இடம்</span></div>
+</header>
+<nav>
+  <a href="#dash">Dashboard</a><a href="#water">Automatic watering</a><a href="#weather">Weather</a><a href="#garden">Herb garden</a>
+  <a href="#assistant">மூலிகை நண்பன்</a><a href="#calls">Calls &amp; alerts</a><a href="#leaf">Leaf check</a><a href="#diseases">Diseases</a>
+  <a href="#market">Market</a><a href="#safety">Safety</a><a href="#tests">Testing</a><a href="#faq">Questions</a>
+</nav>
+<main>
+  <div class="intro">
+    <div class="stat"><div class="v">Every few s</div><div class="l">Live sensor values from the board to the app</div></div>
+    <div class="stat"><div class="v">20 s / 10 min</div><div class="l">Pump limit and rest, enforced inside the board</div></div>
+    <div class="stat"><div class="v">810</div><div class="l">Automated tests across app, rules, firmware, engine</div></div>
+    <div class="stat"><div class="v">198 / 204</div><div class="l">Tamil + English questions correct on the real AI</div></div>
+  </div>
+
+  <section class="f" id="dash">
+    <div class="shots"><div class="phone"><img src="../media/screens/01-home.png" alt="Home dashboard"></div><div class="phone"><img src="../media/screens/03-home-risks-history.png" alt="Risks and history"></div></div>
+    <div>
+      <div class="num">1 · Live dashboard</div><h2>Numbers become early warnings</h2><div class="ta">நேரடி தரவு, தமிழில்</div>
+      <p>Temperature, air humidity, soil moisture and rain arrive from the board every few seconds. The top band says what needs attention in one Tamil sentence.</p>
+      <h3>How it works</h3>
+      <ul><li>ESP8266 → Firebase Realtime Database (login per device, strict security rules)</li><li>12 tulsi disease and stress rules check the last 72 hours</li><li>24-hour and 7-day graphs; if the board goes silent, values are marked "old" instead of pretending to be live</li></ul>
+      <div class="why"><b>Why it matters:</b> problems are seen hours before leaves change colour, and it is a risk alert, never a diagnosis.</div>
+    </div>
+  </section>
+
+  <section class="f" id="water">
+    <div class="shots"><div class="phone"><img src="../media/screens/02-home-pump-forecast.png" alt="Pump control and forecast"></div></div>
+    <div>
+      <div class="num">2 · Water only when needed</div><h2>Automatic, weather-aware watering</h2><div class="ta">தேவையானபோது மட்டும் நீர்</div>
+      <p>The board itself decides, so it works even without the phone.</p>
+      <div class="rules">
+        <div class="k">&lt; 30&nbsp;%</div><div>soil counts as dry, read 3 times in a row</div>
+        <div class="k">10 s</div><div>one short drink per automatic run</div>
+        <div class="k">30 min</div><div>at least 30 minutes between automatic runs, at most 6 a day</div>
+        <div class="k">Rain</div><div>never while it rains, or when the forecast gives 70&nbsp;% or more in the next 6 hours</div>
+        <div class="k">Sensor</div><div>a missing or broken soil reading never waters</div>
+        <div class="k">Manual</div><div>"Water now" (5, 10 or 20 s) is always confirmed on a sentence screen first</div>
+      </div>
+      <div class="why"><b>Why it matters:</b> water by need, not by habit: sustainable agriculture, and no flooding if a sensor is wrong.</div>
+    </div>
+  </section>
+
+  <section class="f" id="weather">
+    <div class="shots"><div class="phone"><img src="../media/screens/02-home-pump-forecast.png" alt="Weather forecast card" style="object-fit:cover"></div></div>
+    <div>
+      <div class="num">3 · Weather forecast</div><h2>3 days for your district</h2><div class="ta">வானிலை முன்னறிவிப்பு</div>
+      <p>Rain chance, rain in mm and min–max temperature for today, tomorrow and the day after, for the district you choose (Open-Meteo, free, CC BY 4.0).</p>
+      <ul><li>The assistant answers «நாளை மழை வருமா?» from the real forecast</li><li>When rain is likely soon, the app tells the board to pause automatic watering</li></ul>
+    </div>
+  </section>
+
+  <section class="f" id="garden">
+    <div class="shots"><div class="phone"><img src="../media/screens/04-plant-dropdown.png" alt="Plant list"></div><div class="phone"><img src="../media/screens/05-plant-aloe.png" alt="Aloe vera care"></div></div>
+    <div>
+      <div class="num">4 · A herbal garden</div><h2>Tulsi, karpooravalli, aloe vera, mint</h2><div class="ta">மூலிகைத் தோட்டம்</div>
+      <p>Choose a herb at the top of Home. Tulsi has a board today and gets everything on this page. The other herbs show basic care facts taken only from TNAU Agritech pages (karpooravalli honestly says "no checked facts yet").</p>
+      <div class="why"><b>Why it matters:</b> works for a pot, a kitchen garden, a terrace or a farm; one more board makes one more herb live.</div>
+    </div>
+  </section>
+
+  <section class="f" id="assistant">
+    <div class="shots"><div class="phone"><img src="../media/screens/08-assistant-answer.png" alt="Assistant answer"></div></div>
+    <div>
+      <div class="num">5 · மூலிகை நண்பன் (herb friend)</div><h2>A Tamil voice assistant that answers from real data</h2><div class="ta">«செடிக்கு தண்ணீர் தேவையா?»</div>
+      <ul>
+        <li>Speak or type; it answers aloud in Tamil (English too)</li>
+        <li>Calls tools for sensors, risks, history, forecast and care guides; the app checks that every number it speaks is in the data</li>
+        <li>Remembers the conversation ("How do I fix it?" works); always Tamil in a Tamil app</li>
+        <li>Works offline for basic questions; always asks before watering</li>
+        <li>AI report button: a short Tamil report, and a weekly summary</li>
+      </ul>
+      <div class="why"><b>How:</b> Google Gemini through Firebase AI Logic with App Check, so no AI key is stored inside the app.</div>
+    </div>
+  </section>
+
+  <section class="f" id="calls">
+    <div class="shots"><div class="phone"><img src="../media/screens/15-call-ringing.png" alt="Incoming call"></div><div class="phone"><img src="../media/screens/16-call-talking.png" alt="Call in progress"></div></div>
+    <div>
+      <div class="num">6 · It calls you</div><h2>Important problems ring like a phone call</h2><div class="ta">முக்கியமானது அழைப்பு, சிறியது எச்சரிக்கை ஒலி</div>
+      <div class="tier"><span class="tag call">Call &gt; 60&nbsp;%</span><span>two sensors or the soil sensor broken · board silent 10 minutes · high disease risk · the 24-hour AI check finds something urgent</span></div>
+      <div class="tier"><span class="tag note">Alert ≤ 60&nbsp;%</span><span>only the rain sensor unclear · one stuck sensor · a medium risk: a notification with its own sound</span></div>
+      <div class="tier"><span class="tag ask">You ask</span><span>weekly report call (Sunday 6 pm) and any time you set, by voice («இன்று மாலை 6 மணிக்கு அழை») or in Settings</span></div>
+      <p style="margin-top:8px">Answer, and it explains the problem in Tamil and keeps listening hands-free until you end the call; the mic is off while it speaks.</p>
+      <div class="why"><b>Tested:</b> 400 situations: 200 that must reach the owner and 200 that must never ring as a call.</div>
+    </div>
+  </section>
+
+  <section class="f" id="leaf">
+    <div class="shots"><div class="phone"><img src="../media/screens/10-camera-result.png" alt="Leaf check result"></div><div class="phone"><img src="../media/screens/11-camera-result-advice.png" alt="Remedy"></div></div>
+    <div>
+      <div class="num">7 · Leaf health check</div><h2>Photo + sensors → possible problem + organic remedy</h2><div class="ta">இலை சோதனை</div>
+      <p>Photograph one leaf. A blurry photo asks for a retake. The AI looks at the photo and the live sensor data together and chooses only from our list of 12 tulsi problems.</p>
+      <p style="margin-top:6px">Our own plant's leaf (shown): <b>possible spider mites / thrips, 75&nbsp;%</b>. The remedy comes from our checked rules (spray water under the leaves, check for small insects; neem with an adult's help).</p>
+      <div class="why"><b>Honest by design:</b> always "may be", never "confirmed"; serious cases → local agriculture officer.</div>
+    </div>
+  </section>
+
+  <section class="f" id="diseases">
+    <div class="shots"><div class="phone"><img src="../media/screens/14-diseases.png" alt="Diseases"></div></div>
+    <div>
+      <div class="num">8 · Diseases</div><h2>12 tulsi problems with today's risk</h2><div class="ta">நோய்கள்</div>
+      <p>Downy mildew, botrytis, leaf spot, powdery mildew, root rot, fusarium wilt, spider mites and thrips, sap-sucking insects, heat and cold stress, under- and over-watering. Each has its cause, how it spreads, an organic remedy and Tamil advice, with thresholds recorded in our sources file (TNAU and others).</p>
+    </div>
+  </section>
+
+  <section class="f" id="market">
+    <div class="shots"><div class="phone"><img src="../media/screens/12-market.png" alt="Market"></div></div>
+    <div>
+      <div class="num">9 · Market and harvest planner</div><h2>Profit, what-if price, next harvest day</h2><div class="ta">சந்தை</div>
+      <p>Type your local price, yield and cost: profit or loss, a what-if price slider and the break-even price. Pick the planting date: the next harvest day (TNAU: first at 90 days, then every 75 days). Tap the heading 3 times to reset the plan.</p>
+      <p style="margin-top:6px">Live mandi prices are a next step: herbs are rarely traded in government mandi data.</p>
+    </div>
+  </section>
+
+  <section class="f" id="safety">
+    <div class="shots"><div class="phone"><img src="../media/screens/13-more.png" alt="More and settings"></div></div>
+    <div>
+      <div class="num">10 · Safety and trust</div><h2>The board has the final word</h2><div class="ta">யாரும் மாற்ற முடியாத பாதுகாப்பு</div>
+      <ul>
+        <li>Pump: at most 20 seconds, then a 10 minute rest; OFF at boot, on Wi-Fi loss and on any error</li>
+        <li>Limits are compiled into the firmware: no app, cloud or AI can change them</li>
+        <li>Database rules: only our board writes readings; only the owner can request the pump or send the rain hint</li>
+        <li>Pump on its own low-voltage battery, never mains power</li>
+        <li>Emergency: the same dashboard opens in any browser at smart-agro-10ae4.web.app</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="f" id="tests" style="grid-template-columns:1fr">
+    <div>
+      <div class="num">11 · Testing</div><h2>810 automated tests, plus the real AI</h2>
+      <div class="rules" style="grid-template-columns:auto 1fr auto 1fr; gap:6px 18px">
+        <div class="k">522</div><div>Android app (screens, assistant, calls, weather, pump)</div><div class="k">128</div><div>Python digital twin and disease engine</div>
+        <div class="k">65</div><div>Firebase security rules (emulator)</div><div class="k">57</div><div>Dart disease engine</div>
+        <div class="k">38</div><div>Firmware: pump safety and automatic watering</div><div class="k">204</div><div>Tamil + English questions on the real Gemini: 198 correct, the rest fixed</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="faq" id="faq">
+    <h2>Questions judges often ask</h2>
+    <dl>
+      <dt>Where is IKS in this project?</dt><dd>Herbs used in Siddha and Ayurveda; the tulsi maadam and kolam in our design; organic remedies like neem; watering by need, now measured by sensors; Tamil first, so the knowledge stays in our language.</dd>
+      <dt>What makes it sustainable?</dt><dd>Water only when the soil is really dry, organic remedies instead of chemicals, early warnings so fewer plants are lost, low-cost parts and free cloud services.</dd>
+      <dt>Is the AI always right?</dt><dd>No. It says "possible", shows confidence, uses only sensor data, falls back to safe offline answers if a number cannot be checked, and suggests an agriculture officer for serious cases.</dd>
+      <dt>Does tulsi cure diseases?</dt><dd>These herbs are traditionally used in Siddha and Ayurveda. Our project grows healthy medicinal plants; medical advice must come from a doctor.</dd>
+      <dt>What if Wi-Fi fails?</dt><dd>The pump turns OFF automatically, and the assistant falls back to offline Tamil answers.</dd>
+      <dt>When does it call, exactly?</dt><dd>Above 60&nbsp;% importance it rings; at 60&nbsp;% or below it sends an alert with its own sound. It rings while the app is open or in recent apps.</dd>
+    </dl>
+  </div>
+</main>
+<footer>Smart Agro · Nikilan and Srikkash · Sources: TNAU Agritech, CIMAP · Weather: Open-Meteo (CC BY 4.0) · A risk alert, never a diagnosis</footer>
+</body>
+</html>
