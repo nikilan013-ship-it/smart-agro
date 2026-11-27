@@ -55,6 +55,7 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
   String _heard = '';
   int _seconds = 0;
   int _silent = 0; // listens in a row that heard nothing
+  bool _muted = false; // mic off: the friend keeps talking, but does not listen
   Timer? _ringTimer, _timeout, _clock;
 
   bool get _ta => S.of(context).ta;
@@ -136,11 +137,11 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
 
   void _next() {
     // A call keeps listening until End (up to 6 silent tries in a row).
-    if (_live && _state == _Call.idle && _canListen && _silent < 6) _listen();
+    if (_live && !_muted && _state == _Call.idle && _canListen && _silent < 6) _listen();
   }
 
   Future<void> _listen() async {
-    if (!_live || !_canListen) return;
+    if (!_live || !_canListen || _muted) return;
     setState(() {
       _state = _Call.listening;
       _heard = '';
@@ -210,6 +211,17 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
       await widget.voice.stopSpeaking();
       if (_live) setState(() => _state = _Call.idle);
     } else if (_state == _Call.idle) {
+      _silent = 0;
+      _listen();
+    }
+  }
+
+  Future<void> _toggleMute() async {
+    setState(() => _muted = !_muted);
+    if (_muted && _state == _Call.listening) {
+      await widget.voice.stopListening();
+      if (_live) setState(() => _state = _Call.idle);
+    } else if (!_muted && _state == _Call.idle) {
       _silent = 0;
       _listen();
     }
@@ -289,9 +301,20 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                             s.jarvisName,
                             style: TextStyle(color: ink, fontSize: 32, fontWeight: FontWeight.w500),
                           ),
+                          if (!ringing && _state != _Call.ended) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              _clockText,
+                              style: TextStyle(
+                                color: ink,
+                                fontSize: 22,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Text(
-                            ringing || _state == _Call.connecting ? status : '$_clockText  ·  $status',
+                            _muted && !ringing ? '${s.ta ? 'மைக் அணைக்கப்பட்டது' : 'Mic off'}  ·  $status' : status,
                             style: TextStyle(
                               color: ink.withValues(alpha: 0.8),
                               fontSize: 16,
@@ -349,7 +372,16 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                     ),
                   ),
                   const SizedBox(height: 16),
-                  if (ringing)
+                  if (ringing) ...[
+                    _SwipeToAnswer(
+                      ink: ink,
+                      good: c.good,
+                      bad: c.bad,
+                      hint: s.ta ? 'ஏற்க வலப்பக்கம் தள்ளுங்கள் · மறுக்க இடப்பக்கம்' : 'Swipe right to answer · left to decline',
+                      onAnswer: _answer,
+                      onDecline: _end,
+                    ),
+                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -368,17 +400,24 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                           onTap: _answer,
                         ),
                       ],
-                    )
-                  else
+                    ),
+                  ] else
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
+                        _RoundButton(
+                          icon: _muted ? Icons.mic_off : Icons.mic_external_on_outlined,
+                          color: _muted ? c.bad : ink.withValues(alpha: 0.18),
+                          label: _muted ? (s.ta ? 'மைக் ஆன்' : 'Mic on') : (s.ta ? 'மைக் ஆஃப்' : 'Mute'),
+                          ink: ink,
+                          onTap: _canListen ? _toggleMute : null,
+                        ),
                         _RoundButton(
                           icon: _state == _Call.listening ? Icons.mic : Icons.mic_none,
                           color: _state == _Call.listening ? c.turmeric : ink.withValues(alpha: 0.18),
                           label: _state == _Call.listening || _state == _Call.speaking ? s.stop : s.callTalk,
                           ink: ink,
-                          onTap: _canListen && _state != _Call.thinking && _state != _Call.connecting
+                          onTap: _canListen && !_muted && _state != _Call.thinking && _state != _Call.connecting
                               ? _tapMic
                               : null,
                         ),
@@ -508,6 +547,83 @@ class _RoundButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Swipe the phone knob right to answer, left to decline (like a real call).
+class _SwipeToAnswer extends StatefulWidget {
+  const _SwipeToAnswer({required this.ink, required this.good, required this.bad, required this.hint, required this.onAnswer, required this.onDecline});
+  final Color ink, good, bad;
+  final String hint;
+  final VoidCallback onAnswer, onDecline;
+  @override
+  State<_SwipeToAnswer> createState() => _SwipeToAnswerState();
+}
+
+class _SwipeToAnswerState extends State<_SwipeToAnswer> {
+  double _dx = 0; // -1 (decline) .. 1 (answer)
+  bool _done = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const knob = 64.0;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final half = (box.maxWidth - knob) / 2;
+        final tint = _dx >= 0 ? widget.good : widget.bad;
+        return Semantics(
+          label: widget.hint,
+          child: Column(
+            children: [
+              Container(
+                height: knob + 12,
+                decoration: BoxDecoration(
+                  color: Color.lerp(widget.ink.withValues(alpha: 0.08), tint.withValues(alpha: 0.35), _dx.abs()),
+                  borderRadius: BorderRadius.circular(40),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(left: 20, child: Icon(Icons.call_end, color: widget.bad)),
+                    Positioned(right: 20, child: Icon(Icons.call, color: widget.good)),
+                    Transform.translate(
+                      offset: Offset(_dx * half, 0),
+                      child: GestureDetector(
+                        key: const Key('swipe-knob'),
+                        onHorizontalDragUpdate: (d) {
+                          if (_done || half <= 0) return;
+                          setState(() => _dx = (_dx + d.delta.dx / half).clamp(-1.0, 1.0));
+                        },
+                        onHorizontalDragEnd: (_) {
+                          if (_done) return;
+                          if (_dx > 0.7) {
+                            _done = true;
+                            widget.onAnswer();
+                          } else if (_dx < -0.7) {
+                            _done = true;
+                            widget.onDecline();
+                          } else {
+                            setState(() => _dx = 0);
+                          }
+                        },
+                        child: Container(
+                          width: knob,
+                          height: knob,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: tint),
+                          child: const Icon(Icons.call, color: Colors.white, size: 30),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(widget.hint, textAlign: TextAlign.center, style: TextStyle(color: widget.ink.withValues(alpha: 0.7), fontSize: 13)),
+            ],
+          ),
+        );
+      },
     );
   }
 }

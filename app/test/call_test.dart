@@ -198,6 +198,43 @@ void main() {
       expect(find.byType(JarvisCallScreen), findsNothing);
     });
 
+    testWidgets('swipe right answers, live timer runs, mute stops listening, swipe left declines', (t) async {
+      phone(t);
+      final voice = FakeVoice(heard: 'சரி');
+      final jarvis = Jarvis(backend: FakeBackend([const LlmTurn(text: 'சரி, நன்றி.')]), snapshot: snap);
+      final reason = CallReason.sensor(['மண் ஈரம்'], ['soil moisture']);
+      Widget screen() => JarvisCallScreen(reason: reason, jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty());
+      await open(t, screen());
+      expect(find.textContaining('வலப்பக்கம் தள்ளுங்கள்'), findsWidgets);
+      // a short drag snaps back and does not answer
+      await t.drag(find.byKey(const Key('swipe-knob')), const Offset(40, 0));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.text('ஏற்க'), findsOneWidget);
+      // a full swipe right answers
+      await t.drag(find.byKey(const Key('swipe-knob')), const Offset(400, 0));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 250));
+      }
+      expect(find.text('ஏற்க'), findsNothing);
+      expect(find.textContaining('00:0'), findsWidgets); // live call timer
+      // mute: mic off, friend stops listening
+      await t.tap(find.text('மைக் ஆஃப்'));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining('மைக் அணைக்கப்பட்டது'), findsOneWidget);
+      expect(find.text('மைக் ஆன்'), findsOneWidget);
+      await t.tap(find.text('முடி'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      // a new call: swipe left declines
+      await open(t, screen());
+      await t.drag(find.byKey(const Key('swipe-knob')), const Offset(-400, 0));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      expect(find.byType(JarvisCallScreen), findsNothing);
+    });
+
     testWidgets('weekly report call: intro, then Jarvis report from 7-day tools', (t) async {
       phone(t);
       final voice = FakeVoice();

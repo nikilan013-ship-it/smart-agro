@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_app_check/firebase_app_check.dart';
@@ -15,6 +16,7 @@ import 'app_check_token.dart';
 import 'firebase_options.dart';
 import 'src/ai/ai_kit.dart';
 import 'src/ai/alert_notifier.dart';
+import 'src/ai/keep_alive.dart';
 import 'src/ai/call_schedule.dart';
 import 'src/ai/disease_finder.dart';
 import 'src/ai/jarvis.dart';
@@ -92,6 +94,8 @@ Future<void> main() async {
   await WeatherService.instance.load();
   if (!kIsWeb) await AlertNotifier.instance.init();
   runApp(SmartAgroApp(assets: assets));
+  // Keep the plant watcher alive with the screen locked (Android foreground service).
+  if (!kIsWeb) unawaited(PlantWatchService.start(tamil: true));
 }
 
 class SmartAgroApp extends StatefulWidget {

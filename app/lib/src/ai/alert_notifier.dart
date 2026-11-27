@@ -25,6 +25,27 @@ class AlertNotifier {
     enableVibration: true,
   );
 
+  // Important problems (above 60 %): a full-screen call alert that shows over the
+  // lock screen, rings with the phone's ringtone and opens the call screen.
+  static const _callChannel = AndroidNotificationDetails(
+    'smart_agro_calls_v1',
+    'Plant calls',
+    channelDescription: 'Important plant problems ring like a phone call',
+    importance: Importance.max,
+    priority: Priority.max,
+    category: AndroidNotificationCategory.call,
+    fullScreenIntent: true,
+    ongoing: true,
+    autoCancel: true,
+    timeoutAfter: 40000,
+    playSound: true,
+    sound: UriAndroidNotificationSound('content://settings/system/ringtone'),
+    audioAttributesUsage: AudioAttributesUsage.notificationRingtone,
+    enableVibration: true,
+    visibility: NotificationVisibility.public,
+  );
+  static const callId = 9001;
+
   Future<void> init() async {
     if (_ready) return;
     try {
@@ -35,6 +56,9 @@ class AlertNotifier {
         await _plugin
             .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
             ?.requestNotificationsPermission();
+        await _plugin
+            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+            ?.requestFullScreenIntentPermission();
       }
       _ready = true;
     } catch (_) {}
@@ -49,6 +73,27 @@ class AlertNotifier {
         body: body,
         notificationDetails: const NotificationDetails(android: _channel),
       );
+    } catch (_) {}
+  }
+
+  /// Rings over the lock screen. Tapping it (or Android showing it full screen)
+  /// brings the app to the front, where the call screen is already open.
+  Future<void> showCall(String title, String body) async {
+    if (!_ready || kIsWeb) return;
+    try {
+      await _plugin.show(
+        id: callId,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(android: _callChannel),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> cancelCall() async {
+    if (!_ready || kIsWeb) return;
+    try {
+      await _plugin.cancel(id: callId);
     } catch (_) {}
   }
 }

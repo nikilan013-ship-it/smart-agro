@@ -270,6 +270,11 @@ class _HomeShellState extends State<HomeShell> {
     final ai = widget.ai;
     if (ai == null || !mounted) return;
     _watcher?.inCall = true;
+    // Phone locked or app in the background: ring over the lock screen too.
+    if (incoming && WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      final s = S.of(context);
+      AlertNotifier.instance.showCall(s.ta ? reason.titleTa : reason.titleEn, s.ta ? reason.messageTa : reason.messageEn);
+    }
     final result = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -283,6 +288,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
       ),
     );
+    AlertNotifier.instance.cancelCall();
     _watcher?.inCall = false;
     if (mounted && result == 'missed') {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).callMissed)));
@@ -337,6 +343,17 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
         onTestCall: ai == null ? null : () => _call(CallReason.test),
+        onTestCallLater: ai == null
+            ? null
+            : () {
+                final s = S.of(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(s.ta ? '10 விநாடியில் அழைக்கும். இப்போது போனைப் பூட்டுங்கள்.' : 'Calling in 10 seconds. Lock the phone now.')),
+                );
+                Future.delayed(const Duration(seconds: 10), () {
+                  if (mounted) _call(CallReason.test);
+                });
+              },
         onWeeklyCall: ai == null ? null : () => _call(CallReason.weekly(weekKey(DateTime.now()))),
         tamil: widget.tamil,
         onLanguage: widget.onLanguage,
@@ -438,6 +455,7 @@ class _More extends StatelessWidget {
   const _More({
     this.onDiseases,
     this.onTestCall,
+    this.onTestCallLater,
     this.onWeeklyCall,
     required this.tamil,
     required this.onLanguage,
@@ -445,6 +463,7 @@ class _More extends StatelessWidget {
   });
   final VoidCallback? onDiseases;
   final VoidCallback? onTestCall;
+  final VoidCallback? onTestCallLater;
   final VoidCallback? onWeeklyCall;
   final bool tamil;
   final ValueChanged<bool> onLanguage;
@@ -481,6 +500,14 @@ class _More extends StatelessWidget {
               subtitle: Text(s.callTestNote),
               trailing: const Icon(Icons.chevron_right),
               onTap: onTestCall,
+            ),
+          if (onTestCallLater != null)
+            ListTile(
+              leading: const Icon(Icons.lock_clock_outlined),
+              title: Text(s.ta ? 'பூட்டிய திரையில் சோதனை அழைப்பு' : 'Lock-screen test call'),
+              subtitle: Text(s.ta ? '10 விநாடியில் அழைக்கும்; அதற்குள் போனைப் பூட்டுங்கள்' : 'Rings in 10 seconds; lock the phone first'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: onTestCallLater,
             ),
           if (onWeeklyCall != null)
             ListTile(
