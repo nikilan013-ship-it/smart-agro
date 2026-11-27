@@ -44,7 +44,8 @@ class JarvisCallScreen extends StatefulWidget {
   State<JarvisCallScreen> createState() => _JarvisCallScreenState();
 }
 
-class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerProviderStateMixin {
+class _JarvisCallScreenState extends State<JarvisCallScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
@@ -64,7 +65,9 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    widget.voice.init().then((v) => _canListen = v.listen);
+    widget.voice.init().then((v) {
+      if (mounted) setState(() => _canListen = v.listen);
+    });
     if (widget.incoming) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _ring());
       _timeout = Timer(widget.ringFor, () => _end(missed: true));
@@ -92,7 +95,10 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
     });
     while (mounted && _state == _Call.ringing) {
       try {
-        await widget.voice.speak(widget.reason.urgent ? s.callRingUrgent : s.callRingSay, tamil: s.ta);
+        await widget.voice.speak(
+          widget.reason.urgent ? s.callRingUrgent : s.callRingSay,
+          tamil: s.ta,
+        );
       } catch (_) {}
       for (var i = 0; i < 15 && mounted && _state == _Call.ringing; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -106,6 +112,14 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
     await widget.voice.stopSpeaking();
     if (!mounted) return;
     setState(() => _state = _Call.connecting);
+    // The call may have started while the phone was locked, when Android does not
+    // allow the mic. Set it up again now that the app is in front.
+    if (!_canListen) {
+      try {
+        final v = await widget.voice.init();
+        if (mounted) setState(() => _canListen = v.listen);
+      } catch (_) {}
+    }
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _seconds++);
     });
@@ -137,7 +151,9 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
 
   void _next() {
     // A call keeps listening until End (up to 6 silent tries in a row).
-    if (_live && !_muted && _state == _Call.idle && _canListen && _silent < 6) _listen();
+    if (_live && !_muted && _state == _Call.idle && _canListen && _silent < 6) {
+      _listen();
+    }
   }
 
   Future<void> _listen() async {
@@ -193,7 +209,10 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
     if (!_live) return;
     if (!ok) return _say(s.pumpCancelled);
     try {
-      final first = widget.pumpResults.where((r) => r != null).first.timeout(const Duration(seconds: 30));
+      final first = widget.pumpResults
+          .where((r) => r != null)
+          .first
+          .timeout(const Duration(seconds: 30));
       await widget.pump.request(seconds);
       await _say(s.pumpSent);
       final r = await first;
@@ -206,6 +225,29 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
   }
 
   Future<void> _tapMic() async {
+    if (!_canListen) {
+      try {
+        final v = await widget.voice.init();
+        if (mounted) setState(() => _canListen = v.listen);
+      } catch (_) {}
+      if (!_canListen) {
+        if (mounted) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(
+              content: Text(
+                _ta
+                    ? 'மைக் அனுமதி இல்லை: Settings → Apps → Smart Agro → Microphone → Allow'
+                    : 'Mic not allowed: Settings → Apps → Smart Agro → Microphone → Allow',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+    }
+    if (_muted) {
+      setState(() => _muted = false);
+    }
     if (_state == _Call.listening || _state == _Call.speaking) {
       await widget.voice.stopListening();
       await widget.voice.stopSpeaking();
@@ -285,8 +327,13 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                       child: Column(
                         children: [
                           Text(
-                            r.key == 'manual' ? s.callOutgoing : (r.urgent ? s.callUrgent : s.callFromJarvis),
-                            style: TextStyle(color: ink.withValues(alpha: 0.7), fontSize: 14),
+                            r.key == 'manual'
+                                ? s.callOutgoing
+                                : (r.urgent ? s.callUrgent : s.callFromJarvis),
+                            style: TextStyle(
+                              color: ink.withValues(alpha: 0.7),
+                              fontSize: 14,
+                            ),
                           ),
                           const SizedBox(height: 32),
                           _Avatar(
@@ -299,7 +346,11 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                           const SizedBox(height: 24),
                           Text(
                             s.jarvisName,
-                            style: TextStyle(color: ink, fontSize: 32, fontWeight: FontWeight.w500),
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 32,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                           if (!ringing && _state != _Call.ended) ...[
                             const SizedBox(height: 4),
@@ -308,32 +359,45 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                               style: TextStyle(
                                 color: ink,
                                 fontSize: 22,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
                           const SizedBox(height: 8),
                           Text(
-                            _muted && !ringing ? '${s.ta ? 'மைக் அணைக்கப்பட்டது' : 'Mic off'}  ·  $status' : status,
+                            _muted && !ringing
+                                ? '${s.ta ? 'மைக் அணைக்கப்பட்டது' : 'Mic off'}  ·  $status'
+                                : status,
                             style: TextStyle(
                               color: ink.withValues(alpha: 0.8),
                               fontSize: 16,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                           if (r.key != 'manual') ...[
                             const SizedBox(height: 16),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
-                                border: Border.all(color: ink.withValues(alpha: 0.3)),
+                                border: Border.all(
+                                  color: ink.withValues(alpha: 0.3),
+                                ),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    r.urgent ? Icons.warning_amber_outlined : Icons.date_range_outlined,
+                                    r.urgent
+                                        ? Icons.warning_amber_outlined
+                                        : Icons.date_range_outlined,
                                     size: 16,
                                     color: c.turmeric,
                                   ),
@@ -341,7 +405,10 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                                   Flexible(
                                     child: Text(
                                       s.ta ? r.titleTa : r.titleEn,
-                                      style: TextStyle(color: ink, fontSize: 14),
+                                      style: TextStyle(
+                                        color: ink,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -355,14 +422,21 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                                 Text(
                                   _jarvisText,
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: ink, fontSize: 18, height: 1.5),
+                                  style: TextStyle(
+                                    color: ink,
+                                    fontSize: 18,
+                                    height: 1.5,
+                                  ),
                                 ),
                               if (_heard.isNotEmpty) ...[
                                 const SizedBox(height: 16),
                                 Text(
                                   '“$_heard”',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(color: ink.withValues(alpha: 0.7), fontSize: 16),
+                                  style: TextStyle(
+                                    color: ink.withValues(alpha: 0.7),
+                                    fontSize: 16,
+                                  ),
                                 ),
                               ],
                             ],
@@ -373,51 +447,66 @@ class _JarvisCallScreenState extends State<JarvisCallScreen> with SingleTickerPr
                   ),
                   const SizedBox(height: 16),
                   if (ringing) ...[
-                    _SwipeToAnswer(
-                      ink: ink,
-                      good: c.good,
-                      bad: c.bad,
-                      hint: s.ta ? 'ஏற்க வலப்பக்கம் தள்ளுங்கள் · மறுக்க இடப்பக்கம்' : 'Swipe right to answer · left to decline',
-                      onAnswer: _answer,
-                      onDecline: _end,
-                    ),
-                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _RoundButton(
+                        _SwipeUpButton(
+                          key: const Key('swipe-decline'),
                           icon: Icons.call_end,
                           color: c.bad,
                           label: s.callDecline,
                           ink: ink,
-                          onTap: _end,
+                          onAction: _end,
                         ),
-                        _RoundButton(
+                        _SwipeUpButton(
+                          key: const Key('swipe-answer'),
                           icon: Icons.call,
                           color: c.good,
                           label: s.callAccept,
                           ink: ink,
-                          onTap: _answer,
+                          onAction: _answer,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      s.ta ? 'மேலே தள்ளுங்கள்' : 'Swipe up',
+                      style: TextStyle(
+                        color: ink.withValues(alpha: 0.6),
+                        fontSize: 13,
+                      ),
                     ),
                   ] else
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         _RoundButton(
-                          icon: _muted ? Icons.mic_off : Icons.mic_external_on_outlined,
+                          icon: _muted
+                              ? Icons.mic_off
+                              : Icons.mic_external_on_outlined,
                           color: _muted ? c.bad : ink.withValues(alpha: 0.18),
-                          label: _muted ? (s.ta ? 'மைக் ஆன்' : 'Mic on') : (s.ta ? 'மைக் ஆஃப்' : 'Mute'),
+                          label: _muted
+                              ? (s.ta ? 'மைக் ஆன்' : 'Mic on')
+                              : (s.ta ? 'மைக் ஆஃப்' : 'Mute'),
                           ink: ink,
-                          onTap: _canListen ? _toggleMute : null,
+                          onTap: _toggleMute,
                         ),
                         _RoundButton(
-                          icon: _state == _Call.listening ? Icons.mic : Icons.mic_none,
-                          color: _state == _Call.listening ? c.turmeric : ink.withValues(alpha: 0.18),
-                          label: _state == _Call.listening || _state == _Call.speaking ? s.stop : s.callTalk,
+                          icon: _state == _Call.listening
+                              ? Icons.mic
+                              : Icons.mic_none,
+                          color: _state == _Call.listening
+                              ? c.turmeric
+                              : ink.withValues(alpha: 0.18),
+                          label:
+                              _state == _Call.listening ||
+                                  _state == _Call.speaking
+                              ? s.stop
+                              : s.callTalk,
                           ink: ink,
-                          onTap: _canListen && !_muted && _state != _Call.thinking && _state != _Call.connecting
+                          onTap:
+                              _state != _Call.thinking &&
+                                  _state != _Call.connecting
                               ? _tapMic
                               : null,
                         ),
@@ -532,7 +621,11 @@ class _RoundButton extends StatelessWidget {
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onTap,
-                  child: SizedBox(width: 72, height: 72, child: Icon(icon, size: 32, color: Colors.white)),
+                  child: SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: Icon(icon, size: 32, color: Colors.white),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -551,79 +644,112 @@ class _RoundButton extends StatelessWidget {
   }
 }
 
-/// Swipe the phone knob right to answer, left to decline (like a real call).
-class _SwipeToAnswer extends StatefulWidget {
-  const _SwipeToAnswer({required this.ink, required this.good, required this.bad, required this.hint, required this.onAnswer, required this.onDecline});
-  final Color ink, good, bad;
-  final String hint;
-  final VoidCallback onAnswer, onDecline;
+/// One call button you swipe up (a tap also works, for accessibility).
+class _SwipeUpButton extends StatefulWidget {
+  const _SwipeUpButton({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.ink,
+    required this.onAction,
+  });
+  final IconData icon;
+  final Color color, ink;
+  final String label;
+  final VoidCallback onAction;
   @override
-  State<_SwipeToAnswer> createState() => _SwipeToAnswerState();
+  State<_SwipeUpButton> createState() => _SwipeUpButtonState();
 }
 
-class _SwipeToAnswerState extends State<_SwipeToAnswer> {
-  double _dx = 0; // -1 (decline) .. 1 (answer)
+class _SwipeUpButtonState extends State<_SwipeUpButton>
+    with SingleTickerProviderStateMixin {
+  static const _travel = 90.0;
+  double _dy = 0; // 0 .. -_travel
   bool _done = false;
+  late final AnimationController _hint = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _hint.dispose();
+    super.dispose();
+  }
+
+  void _fire() {
+    if (_done) return;
+    _done = true;
+    widget.onAction();
+  }
 
   @override
   Widget build(BuildContext context) {
-    const knob = 64.0;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final half = (box.maxWidth - knob) / 2;
-        final tint = _dx >= 0 ? widget.good : widget.bad;
-        return Semantics(
-          label: widget.hint,
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: widget.label,
+        onTap: _fire,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _fire,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                height: knob + 12,
-                decoration: BoxDecoration(
-                  color: Color.lerp(widget.ink.withValues(alpha: 0.08), tint.withValues(alpha: 0.35), _dx.abs()),
-                  borderRadius: BorderRadius.circular(40),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(left: 20, child: Icon(Icons.call_end, color: widget.bad)),
-                    Positioned(right: 20, child: Icon(Icons.call, color: widget.good)),
-                    Transform.translate(
-                      offset: Offset(_dx * half, 0),
-                      child: GestureDetector(
-                        key: const Key('swipe-knob'),
-                        onHorizontalDragUpdate: (d) {
-                          if (_done || half <= 0) return;
-                          setState(() => _dx = (_dx + d.delta.dx / half).clamp(-1.0, 1.0));
-                        },
-                        onHorizontalDragEnd: (_) {
-                          if (_done) return;
-                          if (_dx > 0.7) {
-                            _done = true;
-                            widget.onAnswer();
-                          } else if (_dx < -0.7) {
-                            _done = true;
-                            widget.onDecline();
-                          } else {
-                            setState(() => _dx = 0);
-                          }
-                        },
-                        child: Container(
-                          width: knob,
-                          height: knob,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: tint),
-                          child: const Icon(Icons.call, color: Colors.white, size: 30),
-                        ),
-                      ),
+              AnimatedBuilder(
+                animation: _hint,
+                builder: (_, _) => Transform.translate(
+                  offset: Offset(0, -8 * _hint.value),
+                  child: Opacity(
+                    opacity: (1 - _hint.value) * (_dy == 0 ? 1 : 0),
+                    child: Icon(
+                      Icons.keyboard_arrow_up,
+                      color: widget.ink.withValues(alpha: 0.8),
+                      size: 28,
                     ),
-                  ],
+                  ),
+                ),
+              ),
+              Transform.translate(
+                offset: Offset(0, _dy),
+                child: GestureDetector(
+                  onTap: _fire,
+                  onVerticalDragUpdate: (d) {
+                    if (_done) return;
+                    setState(
+                      () => _dy = (_dy + d.delta.dy).clamp(-_travel, 0.0),
+                    );
+                  },
+                  onVerticalDragEnd: (d) {
+                    if (_done) return;
+                    if (_dy < -_travel * 0.6 ||
+                        (d.primaryVelocity ?? 0) < -800) {
+                      _fire();
+                    } else {
+                      setState(() => _dy = 0);
+                    }
+                  },
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: widget.color,
+                    ),
+                    child: Icon(widget.icon, color: Colors.white, size: 32),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
-              Text(widget.hint, textAlign: TextAlign.center, style: TextStyle(color: widget.ink.withValues(alpha: 0.7), fontSize: 13)),
+              Text(
+                widget.label,
+                style: TextStyle(color: widget.ink, fontSize: 14),
+              ),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

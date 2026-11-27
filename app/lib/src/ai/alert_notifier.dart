@@ -90,6 +90,13 @@ class AlertNotifier {
     } catch (_) {}
   }
 
+  Future<void> askFullScreen() async {
+    if (kIsWeb) return;
+    try {
+      await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.requestFullScreenIntentPermission();
+    } catch (_) {}
+  }
+
   Future<void> cancelCall() async {
     if (!_ready || kIsWeb) return;
     try {

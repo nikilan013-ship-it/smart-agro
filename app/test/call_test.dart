@@ -198,20 +198,21 @@ void main() {
       expect(find.byType(JarvisCallScreen), findsNothing);
     });
 
-    testWidgets('swipe right answers, live timer runs, mute stops listening, swipe left declines', (t) async {
+    testWidgets('swipe up on green answers, live timer runs, mute stops listening, swipe up on red declines', (t) async {
       phone(t);
       final voice = FakeVoice(heard: 'சரி');
       final jarvis = Jarvis(backend: FakeBackend([const LlmTurn(text: 'சரி, நன்றி.')]), snapshot: snap);
       final reason = CallReason.sensor(['மண் ஈரம்'], ['soil moisture']);
       Widget screen() => JarvisCallScreen(reason: reason, jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty());
       await open(t, screen());
-      expect(find.textContaining('வலப்பக்கம் தள்ளுங்கள்'), findsWidgets);
+      expect(find.text('மேலே தள்ளுங்கள்'), findsOneWidget);
+      expect(find.byIcon(Icons.call), findsOneWidget, reason: 'one answer button, no duplicates');
       // a short drag snaps back and does not answer
-      await t.drag(find.byKey(const Key('swipe-knob')), const Offset(40, 0));
+      await t.drag(find.byIcon(Icons.call), const Offset(0, -20));
       await t.pump(const Duration(milliseconds: 200));
       expect(find.text('ஏற்க'), findsOneWidget);
-      // a full swipe right answers
-      await t.drag(find.byKey(const Key('swipe-knob')), const Offset(400, 0));
+      // a full swipe up answers
+      await t.drag(find.byIcon(Icons.call), const Offset(0, -200));
       for (var i = 0; i < 12; i++) {
         await t.pump(const Duration(milliseconds: 250));
       }
@@ -226,13 +227,56 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
-      // a new call: swipe left declines
+      // a new call: swipe up on red declines
       await open(t, screen());
-      await t.drag(find.byKey(const Key('swipe-knob')), const Offset(-400, 0));
+      await t.drag(find.byIcon(Icons.call_end), const Offset(0, -200));
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
       expect(find.byType(JarvisCallScreen), findsNothing);
+    });
+
+    testWidgets('mic not ready when the call starts (phone locked) -> set up again on answer; buttons never dead', (t) async {
+      phone(t);
+      final voice = _LateMicVoice();
+      final jarvis = Jarvis(backend: FakeBackend([const LlmTurn(text: 'சரி.')]), snapshot: snap);
+      await open(t, JarvisCallScreen(reason: CallReason.test, jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty()));
+      voice.ready = true; // user unlocked and answered: the app is in front now
+      await t.tap(find.text('ஏற்க'));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 250));
+      }
+      expect(voice.inits, greaterThanOrEqualTo(2), reason: 'mic set up again on answer');
+      expect(voice.listens, greaterThan(0), reason: 'the call listens after answering');
+      // mute and talk both respond
+      await t.tap(find.text('மைக் ஆஃப்'));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.text('மைக் ஆன்'), findsOneWidget);
+      await t.tap(find.text('மைக் ஆன்'));
+      await t.pump(const Duration(milliseconds: 200));
+      expect(find.text('மைக் ஆஃப்'), findsOneWidget);
+      await t.tap(find.text('முடி'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+    });
+
+    testWidgets('mic never allowed -> Talk explains how to allow it (not a dead button)', (t) async {
+      phone(t);
+      final voice = FakeVoice(canListen: false);
+      final jarvis = Jarvis(backend: FakeBackend([const LlmTurn(text: 'சரி.')]), snapshot: snap);
+      await open(t, JarvisCallScreen(reason: CallReason.test, jarvis: jarvis, voice: voice, pump: FakePump(), pumpResults: const Stream.empty()));
+      await t.tap(find.text('ஏற்க'));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 250));
+      }
+      await t.tap(find.byIcon(Icons.mic_none));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.textContaining('மைக் அனுமதி இல்லை'), findsOneWidget);
+      await t.tap(find.text('முடி'));
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
     });
 
     testWidgets('weekly report call: intro, then Jarvis report from 7-day tools', (t) async {
@@ -366,3 +410,15 @@ void main() {
 }
 
 Future<void> pumpEvents() => Future<void>.delayed(Duration.zero);
+
+/// Mic is not available until the app comes to the front (like a locked phone).
+class _LateMicVoice extends FakeVoice {
+  _LateMicVoice() : super(heard: '');
+  bool ready = false;
+  int inits = 0;
+  @override
+  Future<({bool listen, bool speakTamil})> init() async {
+    inits++;
+    return (listen: ready, speakTamil: true);
+  }
+}
