@@ -393,7 +393,9 @@ Please do not include secrets, generated Firebase configuration, private keys, o
 
 ## 📄 License
 
-No root-level `LICENSE` file was present in the inspected repository snapshot. Until a license is added, all rights remain with the copyright holder; do not assume the project is open-source or reuse it under an unstated license. Third-party components retain their own licenses.
+Smart Agro is released under the [MIT License](LICENSE). You may use, modify and share it, provided you keep the copyright notice.
+
+Third-party components keep their own licenses, including the bundled files under `.claude/skills/`.
 
 ---
 
