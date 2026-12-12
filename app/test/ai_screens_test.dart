@@ -364,6 +364,44 @@ void main() {
       h.dispose();
     });
 
+    testWidgets('English app: leaf result is fully in English, shown and spoken', (t) async {
+      tall(t);
+      final b = VisionSpy(
+        '{"is_tulsi_leaf":true,"image_ok":true,"issue_id":"powdery_mildew","confidence":0.55,"visible_signs_en":"White powder on the leaf"}',
+      );
+      final voice = FakeVoice();
+      final h = hub();
+      await t.pumpWidget(
+        MaterialApp(
+          theme: agroTheme(Brightness.light),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ta'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Scaffold(
+            body: CameraScreen(
+              finder: DiseaseFinder(backend: b, rulesDoc: rulesDoc),
+              hub: h,
+              voice: voice,
+              picker: (_) async => jpeg(sharp: true),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('Take photo'));
+      await t.pumpAndSettle();
+      final tamil = RegExp(r'[\u0B80-\u0BFF]');
+      expect(find.text('White powder on the leaf'), findsOneWidget);
+      expect(find.textContaining('- '), findsWidgets); // English cure from the rules
+      expect(find.textContaining(tamil), findsNothing);
+      expect(voice.spoken.single, startsWith('This may be '));
+      expect(voice.spoken.single, isNot(contains(tamil)));
+      // The model is asked for English, not Tamil, signs.
+      expect(b.prompt, contains('visible_signs_en'));
+      expect(b.schema!['required'], contains('visible_signs_en'));
+      expect(b.schema!['required'], isNot(contains('visible_signs_ta')));
+      h.dispose();
+    });
+
     testWidgets('blurry photo -> retake message, no AI call needed', (t) async {
       tall(t);
       final h = hub();
@@ -383,6 +421,22 @@ void main() {
       h.dispose();
     });
   });
+}
+
+/// Remembers what the camera asked the model for.
+class VisionSpy extends FakeBackend {
+  VisionSpy(String reply) : super([]) {
+    vision = reply;
+  }
+  String prompt = '';
+  Map<String, Object?>? schema;
+
+  @override
+  Future<String> visionJson(String prompt, Uint8List jpeg, Map<String, Object?> schema) {
+    this.prompt = prompt;
+    this.schema = schema;
+    return super.visionJson(prompt, jpeg, schema);
+  }
 }
 
 // break-ui: worst realistic text in the new screens, 320 dp, 200 % font, Tamil, dark.

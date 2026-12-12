@@ -32,7 +32,7 @@ class Jarvis {
   void seedCall(String why, String said) {
     history.add(
       Msg.user(
-        '(Mooligai Nanban phoned the owner because: $why. Continue this voice call. '
+        '(Herb Friend phoned the owner because: $why. Continue this voice call. '
         'Keep answers short for speech.)',
       ),
     );

@@ -87,7 +87,7 @@ class DiseaseResult {
   final String? id;
   final String nameTa, nameEn;
   final double confidence; // 0..1, after sensor fusion
-  final String signs; // what the model saw (Tamil)
+  final String signs; // what the model saw, in the app language
   final String adviceTa; // from rules
   final List<String> cureEn; // from rules
   final String? sensorLevel; // engine risk level for the same issue, if any
@@ -103,7 +103,8 @@ class DiseaseFinder {
 
   List<Map<String, dynamic>> get _rules => (rulesDoc['rules'] as List).cast<Map<String, dynamic>>();
 
-  static const schema = <String, Object?>{
+  /// [tamil] false (app in English): the model describes the photo in English.
+  static Map<String, Object?> schema({bool tamil = true}) => {
     'type': 'object',
     'properties': {
       'is_tulsi_leaf': {'type': 'boolean'},
@@ -111,12 +112,17 @@ class DiseaseFinder {
       'retake_reason_ta': {'type': 'string'},
       'issue_id': {'type': 'string', 'description': 'one id from the list, or healthy, or unknown'},
       'confidence': {'type': 'number', 'description': '0 to 1'},
-      'visible_signs_ta': {'type': 'string', 'description': 'one short Tamil sentence: what you see'},
+      _signsKey(tamil): {
+        'type': 'string',
+        'description': 'one short ${tamil ? 'Tamil' : 'English'} sentence: what you see',
+      },
     },
-    'required': ['is_tulsi_leaf', 'image_ok', 'issue_id', 'confidence', 'visible_signs_ta'],
+    'required': ['is_tulsi_leaf', 'image_ok', 'issue_id', 'confidence', _signsKey(tamil)],
   };
 
-  String prompt(JarvisData data) {
+  static String _signsKey(bool tamil) => tamil ? 'visible_signs_ta' : 'visible_signs_en';
+
+  String prompt(JarvisData data, {bool tamil = true}) {
     final tools = JarvisTools(data);
     final list = [
       for (final r in _rules) {'id': r['id'], 'name': r['name_en'], 'looks_like': r['effect']},
@@ -129,10 +135,10 @@ Current sensor readings and sensor-based risks (context only, the photo decides)
 ${jsonEncode({'sensors': tools.sensorData(), 'risks': tools.diseaseRisks()})}
 Rules: if it is not a tulsi/basil leaf, is_tulsi_leaf=false. If the photo is too dark, blurry or far, image_ok=false and give retake_reason_ta in simple Tamil.
 confidence is how sure you are from the photo (0 to 1); be modest, below 0.8 unless the signs are very clear.
-visible_signs_ta: one short spoken-Tamil sentence, no symbols. Never say it is confirmed.''';
+${_signsKey(tamil)}: one short ${tamil ? 'spoken-Tamil' : 'simple English'} sentence, no symbols. Never say it is confirmed.''';
   }
 
-  Future<DiseaseResult> analyze(Uint8List jpeg, JarvisData data) async {
+  Future<DiseaseResult> analyze(Uint8List jpeg, JarvisData data, {bool tamil = true}) async {
     final sharp = sharpness(jpeg);
     if (sharp == null || sharp < blurLimit) {
       return const DiseaseResult(status: 'retake', retakeReason: 'blur');
@@ -145,7 +151,7 @@ visible_signs_ta: one short spoken-Tamil sentence, no symbols. Never say it is c
     var err = '';
     for (var attempt = 0; attempt < 2 && raw == null; attempt++) {
       try {
-        raw = await b.visionJson(prompt(data), small, schema);
+        raw = await b.visionJson(prompt(data, tamil: tamil), small, schema(tamil: tamil));
       } catch (e) {
         err = shortError(e);
       }
@@ -173,7 +179,7 @@ visible_signs_ta: one short spoken-Tamil sentence, no symbols. Never say it is c
       return DiseaseResult(status: 'retake', retakeReason: '${j['retake_reason_ta'] ?? ''}');
     }
     if (j['is_tulsi_leaf'] == false) return const DiseaseResult(status: 'not_tulsi');
-    final signs = '${j['visible_signs_ta'] ?? ''}';
+    final signs = '${j['visible_signs_ta'] ?? j['visible_signs_en'] ?? ''}';
     final c = (j['confidence'] is num ? (j['confidence'] as num).toDouble() : 0.0).clamp(0.0, 1.0);
     final id = '${j['issue_id'] ?? 'unknown'}';
     if (id == 'healthy') return DiseaseResult(status: 'healthy', confidence: c, signs: signs);

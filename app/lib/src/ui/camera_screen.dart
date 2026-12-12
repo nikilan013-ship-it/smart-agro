@@ -55,8 +55,9 @@ class _CameraScreenState extends State<CameraScreen> {
       _result = null;
       _busy = true;
     });
+    final tamil = S.of(context).ta;
     final data = await widget.hub.snapshot();
-    final r = await widget.finder.analyze(bytes, data);
+    final r = await widget.finder.analyze(bytes, data, tamil: tamil);
     if (!mounted) return;
     setState(() {
       _result = r;
@@ -67,7 +68,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
   String _spoken(DiseaseResult r, S s) => switch (r.status) {
     'possible' => s.camSpokenPossible(
-      r.nameTa,
+      s.ta ? r.nameTa : r.nameEn,
       r.percent,
       r.adviceTa,
       sensor: r.sensorLevel != null,
@@ -238,8 +239,9 @@ class _ResultCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(s.camWhatToDo, style: TextStyle(color: c.muted, fontSize: 13)),
               const SizedBox(height: 4),
-              Text(r.adviceTa, style: const TextStyle(height: 1.45)),
-              if (!s.ta)
+              if (s.ta)
+                Text(r.adviceTa, style: const TextStyle(height: 1.45))
+              else
                 for (final x in r.cureEn)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),

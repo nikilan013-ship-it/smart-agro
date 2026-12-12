@@ -12,7 +12,7 @@ class S {
   String get appName => 'Smart Agro';
   // Tabs
   String get home => _('முகப்பு', 'Home');
-  String get jarvis => _('மூலிகை நண்பன்', 'Mooligai Nanban');
+  String get jarvis => _('மூலிகை நண்பன்', 'Herb Friend');
   String get camera => _('கேமரா', 'Camera');
   String get market => _('சந்தை', 'Market');
   String get more => _('மேலும்', 'More');
@@ -40,7 +40,7 @@ class S {
   String get tagline => _('உங்கள் துளசி செடியின் அறிவார்ந்த பாதுகாவலர்', 'Smart care for your tulsi plant');
   String get showPw => _('கடவுச்சொல்லை காட்டு', 'Show password');
   String get hidePw => _('கடவுச்சொல்லை மறை', 'Hide password');
-  String get jarvisSoon => _('மூலிகை நண்பனுடன் தமிழில் பேசுங்கள்', 'Talk to Mooligai Nanban in Tamil');
+  String get jarvisSoon => _('மூலிகை நண்பனுடன் தமிழில் பேசுங்கள்', 'Talk to Herb Friend');
   String get cameraSoon => _('இலை படம் எடுத்து அபாயம் பாருங்கள்', 'Photo a leaf to check for risks');
   String get marketSoon => _('துளசி விலை மற்றும் விற்பனை ஆலோசனை', 'Tulsi prices and selling advice');
 
@@ -127,8 +127,8 @@ class S {
   String get noHistory => _('இந்த நேரத்தில் தரவு இல்லை', 'No data in this time range');
   String rainHours(String h) => _('மழை: $h மணி நேரம்', 'Rain: $h hours');
 
-  // Mooligai Nanban
-  String get jarvisHint => _('மைக்கை அழுத்தி தமிழில் கேளுங்கள்', 'Tap the mic and ask in Tamil');
+  // Herb Friend
+  String get jarvisHint => _('மைக்கை அழுத்தி தமிழில் கேளுங்கள்', 'Tap the mic and ask');
   String get listening => _('கேட்கிறேன்…', 'Listening…');
   String get thinking => _('யோசிக்கிறேன்…', 'Thinking…');
   String get speaking => _('பேசுகிறேன்…', 'Speaking…');
@@ -145,7 +145,7 @@ class S {
   );
   String get noTamilVoice => _(
     'குறிப்பு: மூலிகை நண்பனின் தமிழ் குரல் கேட்கவில்லை என்றால், போன் அமைப்புகள் > உரை-குரல் > Google > தமிழ் குரலை நிறுவுங்கள்.',
-    'Tip: if Mooligai Nanban does not speak Tamil, install the Tamil voice in phone Settings > Text-to-speech > Google.',
+    'Tip: if Herb Friend does not speak Tamil, install the Tamil voice in phone Settings > Text-to-speech > Google.',
   );
   String get aiUnreachable =>
       _('Gemini இப்போது கிடைக்கவில்லை · அடிப்படை பதில்கள்', 'Gemini not reachable now · basic answers');
@@ -258,15 +258,15 @@ class S {
   // Quick report (P4b)
   String get reportButton => _('AI அறிக்கை', 'AI report');
   String get reportTitle => _('செடியின் AI அறிக்கை', 'AI plant report');
-  // Mooligai Nanban call screen (needs native Tamil review)
-  String get jarvisName => _('மூலிகை நண்பன்', 'Mooligai Nanban');
+  // Herb Friend call screen (needs native Tamil review)
+  String get jarvisName => _('மூலிகை நண்பன்', 'Herb Friend');
   String get callIncoming => _('அழைக்கிறது…', 'Calling…');
   String get callConnecting => _('இணைக்கிறது…', 'Connecting…');
   String get callFromJarvis =>
-      _('மூலிகை நண்பன் அழைப்பு · உங்கள் துளசி பற்றி', 'Mooligai Nanban call · about your tulsi');
-  String get callOutgoing => _('மூலிகை நண்பனுடன் பேசுகிறீர்கள்', 'You are talking to Mooligai Nanban');
-  String get callRingSay => _('மூலிகை நண்பன் அழைக்கிறது', 'Mooligai Nanban is calling');
-  String get callRingUrgent => _('அவசரம்: மூலிகை நண்பன் அழைக்கிறது', 'Urgent: Mooligai Nanban is calling');
+      _('மூலிகை நண்பன் அழைப்பு · உங்கள் துளசி பற்றி', 'Herb Friend call · about your tulsi');
+  String get callOutgoing => _('மூலிகை நண்பனுடன் பேசுகிறீர்கள்', 'You are talking to Herb Friend');
+  String get callRingSay => _('மூலிகை நண்பன் அழைக்கிறது', 'Herb Friend is calling');
+  String get callRingUrgent => _('அவசரம்: மூலிகை நண்பன் அழைக்கிறது', 'Urgent: Herb Friend is calling');
   String get callUrgent => _('அவசர அழைப்பு · உங்கள் துளசி', 'Urgent call · your tulsi');
   String get callWeekly => _('வார அறிக்கை அழைப்பு', 'Weekly report call');
   // Pump sentence sheet
@@ -283,18 +283,18 @@ class S {
   );
   String get pumpWater => _('தண்ணீர் விடு', 'Water now');
   String pumpSecs(int n) => _('$n விநாடி', '$n s');
-  // Scheduled Mooligai Nanban calls
-  String get schedTitle => _('மூலிகை நண்பன் அழைப்பு நேரங்கள்', 'Mooligai Nanban call times');
+  // Scheduled Herb Friend calls
+  String get schedTitle => _('மூலிகை நண்பன் அழைப்பு நேரங்கள்', 'Herb Friend call times');
   String get schedSub =>
-      _('குறிப்பிட்ட நேரத்தில் மூலிகை நண்பன் அழைக்கும்', 'Mooligai Nanban calls you at the times you set');
+      _('குறிப்பிட்ட நேரத்தில் மூலிகை நண்பன் அழைக்கும்', 'Herb Friend calls you at the times you set');
   String get schedAdd => _('அழைப்பு நேரம் சேர்', 'Add a call time');
   String get schedEmpty => _(
     'நேரம் எதுவும் இல்லை. சேர்க்கவும், அல்லது மூலிகை நண்பனிடம் "இன்று மாலை 6 மணிக்கு அழை" என்று சொல்லுங்கள்.',
-    'No call times yet. Add one, or tell Mooligai Nanban "call me today at 6 pm".',
+    'No call times yet. Add one, or tell Herb Friend "call me today at 6 pm".',
   );
   String get schedNote => _(
     'ஆப் திறந்திருக்கும்போது அல்லது சமீபத்திய ஆப்களில் இருக்கும்போது அழைக்கும்.',
-    'Mooligai Nanban calls while the app is open or in recent apps.',
+    'Herb Friend calls while the app is open or in recent apps.',
   );
   String get schedChange => _('நேரத்தை மாற்று', 'Change time');
   String get schedDelete => _('நீக்கு', 'Delete');
@@ -313,7 +313,7 @@ class S {
   String get dzCure => _('இயற்கை, பாரம்பரியத் தீர்வு', 'Organic and traditional remedy');
   String get dzEnglishNote =>
       _('விவரங்கள் சரிபார்த்த ஆதாரங்களிலிருந்து ஆங்கிலத்தில் உள்ளன', 'Details are from checked sources');
-  String get jarvisNav => _('நண்பன்', 'Nanban');
+  String get jarvisNav => _('நண்பன்', 'Friend');
   String get dzSource =>
       _('ஆதாரம்: TNAU மற்றும் பிற (docs/SOURCES.md)', 'Source: TNAU and others (docs/SOURCES.md)');
   // Garden: more plants (dropdown on Home)
@@ -354,11 +354,11 @@ class S {
   String get callTalk => _('பேசு', 'Talk');
   String get callTapToTalk => _('பேச மைக்கைத் தட்டவும்', 'Tap the mic to talk');
   String get callEnded => _('அழைப்பு முடிந்தது', 'Call ended');
-  String get callJarvis => _('மூலிகை நண்பனை அழை', 'Call Mooligai Nanban');
-  String get callTest => _('சோதனை: மூலிகை நண்பன் அழைப்பு', 'Test: Mooligai Nanban calls me');
+  String get callJarvis => _('மூலிகை நண்பனை அழை', 'Call Herb Friend');
+  String get callTest => _('சோதனை: மூலிகை நண்பன் அழைப்பு', 'Test: Herb Friend calls me');
   String get callTestNote => _('கண்காட்சி டெமோவுக்கு', 'For the exhibition demo');
   String get callMissed =>
-      _('மூலிகை நண்பன் அழைப்பைத் தவறவிட்டீர்கள்', 'You missed a call from Mooligai Nanban');
+      _('மூலிகை நண்பன் அழைப்பைத் தவறவிட்டீர்கள்', 'You missed a call from Herb Friend');
   String get weeklyTitle => _('இந்த வார சுருக்கம்', "This week's summary");
   String get weeklyButton => _('இந்த வார சுருக்கம்', "This week's summary");
 
