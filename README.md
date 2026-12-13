@@ -9,6 +9,13 @@
   <em>Monitor your Tulsi plant. Understand its condition. Get practical guidance in Tamil or English.</em>
 </p>
 
+<p align="center">
+  <img src="docs/media/readme/01-home.png" width="23%" alt="Home screen with sensor readings">
+  <img src="docs/media/readme/08-assistant-answer.png" width="23%" alt="The Jarvis assistant answering a question">
+  <img src="docs/media/readme/10-camera-result.png" width="23%" alt="Result of a leaf photo check">
+  <img src="docs/media/readme/12-market.png" width="23%" alt="Market price and profit screen">
+</p>
+
 ---
 
 ## Contents
@@ -28,7 +35,7 @@
 - [Safety](#-safety)
 - [Current scope and known limitations](#-current-scope-and-known-limitations)
 - [Documentation](#-documentation)
-- [Contributing](#-contributing)
+- [Questions and problems](#-questions-and-problems)
 - [License](#-license)
 
 ## 🌿 Overview
@@ -379,17 +386,9 @@ This is an actively developed prototype, not a certified agricultural or medical
 - [`PROGRESS.md`](PROGRESS.md) — development phases, implemented work, pending tasks, and verification notes.
 - [`docs/judges-guide/Smart-Agro-Feature-Guide.pdf`](docs/judges-guide/Smart-Agro-Feature-Guide.pdf) — exhibition feature guide.
 
-## 🤝 Contributing
+## 💬 Questions and problems
 
-Contributions and suggestions are welcome.
-
-1. Fork the repository.
-2. Create a focused branch: `git checkout -b feature/your-change`.
-3. Make the change and add/update tests.
-4. Run the relevant checks (Flutter, Dart engine, Python twin, or PlatformIO native tests).
-5. Open a pull request describing the change, test results, and any hardware/backend configuration required.
-
-Please do not include secrets, generated Firebase configuration, private keys, or personal data in commits or issue attachments.
+[Open an issue](https://github.com/nikilan013-ship-it/smart-agro/issues). This project does not take pull requests. Please leave out keys, passwords and personal data.
 
 ## 📄 License
 
